@@ -20,7 +20,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
 | Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ |
 | Editing | `Editing/` | config edits, `PartSelection`, `UndoStack`, `DraftState`, `DraftChange`, `EditError` | ✅ |
-| Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
+| Names | `Validation/` | `NameValidator`, `BlockedWords` | ✅ |
 | Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper` | Planned (T11) |
 | Storage | `Storage/` | `FileLayout`, `OrphanFinder` | Planned (T12) |
@@ -220,6 +220,29 @@ stateDiagram-v2
 
 **Sorpresa:** `PartSelection.random(from: catalog, using: &rng)` picks a random part per slot (wings may be "Sin alas"), then `draft.apply(.replaceParts(selection))`.
 
+### Names: profile and alebrije names
+
+`NameValidator` applies PDF §5 Screen 2 "Username rules" and Screen 6 "Name rules". The app runs `sanitize` on every keystroke and `validate` when the child taps ¡A crear! or a save button.
+
+```swift
+let validator = NameValidator(blockedWords: BlockedWords.parse(blockedWordsFileText))
+field.text = NameValidator.sanitize(field.text)                       // while typing
+switch validator.validate(field.text, maxLength: NameValidator.Limits.profile, existingNames: otherProfileNames) {
+case .success(let name): createProfile(name)
+case .failure(let failure): ghost.say(failure.messageKey)             // shake + friendly message, never an error
+}
+```
+
+| Step | Rule |
+|---|---|
+| Clean | Keep a–z, A–Z, á é í ó ú ü ñ (and capitals), spaces and hyphens. Remove everything else (emoji, digits, symbols) silently. Accents typed as two code points are combined first. Repeated spaces collapse; ends are trimmed |
+| Length | Cut to 12 (profiles) or 15 (alebrijes) |
+| `.empty` | No letters left → "¡Escribe tu nombre!" / "¡Ponle un nombre!" |
+| `.alreadyTaken` | Profiles only: same as another profile ignoring case and accents → "¡Ese nombre ya existe! Prueba otro" |
+| `.blocked` | A word, or a run of consecutive words joined, is on the blocked list → "Prueba otro nombre" |
+
+**Blocked words** live in `MiAlebrije/Resources/blocked-words.txt`: one entry per line, `#` for comments. Entries and names are compared after folding case and accents and removing spaces and hyphens, so `hijo de puta` also catches "Hijo-de-Puta" and "pen dejo" is caught as "pendejo". Matching is **whole words only**: "Computadora" and "Disputa" are fine. The list is a **draft** that the product owner and cultural adviser must review before release; words that are also ordinary names or objects (concha, perra, pito…) are deliberately left out and listed in the file's header for that review.
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -257,6 +280,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Add a part, color, pattern, sticker, scene, avatar, fact or name | No code: add art and an entry to `catalog.json` ([catalog reference](../architecture/catalog.md)); add its `catalog.<id>` string |
 | Add a catalog rule | Add a check in `Catalog/CatalogValidator.swift` (error if the app can't work without it, warning otherwise), a `Breakage` case in `CatalogValidationTests`, and a line in [architecture/catalog.md](../architecture/catalog.md) |
 | Add a new editing action | Add a mutating method on `AlebrijeConfig` in `Editing/AlebrijeConfig+Edits.swift`, a `DraftChange` case and its line in `apply`; add it to `decorationChanges` in `EditingTests` so undo is checked. Part-swapping actions must return `true` from `changesParts` |
+| Block another word | Add a line to `MiAlebrije/Resources/blocked-words.txt`. No code. The test `bundledListWorks` checks that every entry is caught; add a name to `bundledListAllowsNames` if you worry about false positives |
 | Show facts or names somewhere new | Keep one `FactProvider` / `RandomNameProvider` per screen (they remember the last pick) and pass the app's random generator |
 | Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
 
@@ -282,9 +306,12 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Names | `Validation/NameValidatorTests.swift` | Empty cases, stripping emoji/digits/symbols, Spanish letters kept, decomposed accents, other scripts removed, spaces, 12/15 limits, uniqueness ignoring case and accents, blocking whole and joined words, no substring false positives, list parsing, every bundled entry blocked, ordinary names allowed |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 
 ## 8. Known limitations / future work
 
-*None yet.*
+- **Names:** letters outside the PDF's set are removed, so "Zoë" becomes "Zo" and "François" becomes "Franois". This follows PDF §5 Screen 2 literally; widen `allowedLetters` in `NameValidator` if more languages are added (PDF §2 "Out of scope").
+- **Names:** blocking is by whole words, so creative spellings ("p3ndejo" loses its digit and becomes "pndejo") can slip through. A human-reviewed list is the mitigation; perfect filtering isn't a goal.
+- **Names:** folding makes "ñ" equal to "n", so "Peña" and "Pena" can't both be profiles on one device.

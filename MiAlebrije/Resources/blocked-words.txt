@@ -1,0 +1,113 @@
+# Mi Alebrije Mágico — blocked words for profile and alebrije names
+#
+# STATUS: DRAFT written 2026-12-04. Must be reviewed by the product owner and the cultural adviser
+# before release (SPEC-core-domain.md §9, docs/qa/acceptance-matrix.md).
+#
+# Format: one word or phrase per line. Lines starting with # are comments.
+# Matching (NameValidator) ignores case, accents, spaces and hyphens, and only matches whole words or
+# runs of whole words, never parts of words. Write entries without worrying about accents.
+#
+# Deliberately NOT blocked, because they are also ordinary names, foods, animals or objects a child might
+# reasonably use: concha, pito, perra, puñal, panocha, pinga, mota, pucha, dick (reviewers: decide whether
+# to add any).
+
+# --- Spanish (Mexico and general) ---
+pendejo
+pendeja
+pendejos
+pendejada
+puto
+puta
+putos
+putas
+putito
+putita
+hijo de puta
+hijueputa
+cabron
+cabrona
+cabrones
+chinga
+chingar
+chingada
+chingado
+chingadera
+chingon
+chingona
+verga
+vergas
+culero
+culera
+culo
+mierda
+mierdas
+pinche
+mamon
+mamona
+mamada
+mamadas
+ojete
+zorra
+joto
+maricon
+marica
+naco
+naca
+huevon
+huevona
+estupido
+estupida
+idiota
+imbecil
+baboso
+babosa
+coño
+joder
+gilipollas
+cojones
+polla
+follar
+tetas
+nalgas
+sexo
+porno
+violar
+violador
+violacion
+drogas
+cocaina
+narco
+nazi
+hitler
+
+# --- English ---
+fuck
+fucker
+fucking
+motherfucker
+shit
+bullshit
+bitch
+bastard
+asshole
+ass
+cock
+cunt
+pussy
+whore
+slut
+fag
+faggot
+nigger
+nigga
+retard
+sex
+porn
+rape
+rapist
+penis
+vagina
+boobs
+tits
+piss
+kill

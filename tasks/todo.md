@@ -50,7 +50,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Editing/AlebrijeConfig+Edits.swift`, `Editing/EditError.swift`, `Editing/UndoStack.swift`, `Editing/DraftState.swift` (+ `DraftChange`), `Tests/…/Editing/EditingTests.swift`
   - Docs: module doc "Editing and undo" section, with a state diagram
 
-- [ ] **T9 — NameValidator and blocked words**
+- [x] **T9 — NameValidator and blocked words**
   - Acceptance: all §2.5 rules tested (empty, length 12/15, stripping emoji, digits and symbols, keeping accents and ñ, uniqueness ignoring case and accents, whole-word and joined-name blocking without substring false positives); a starter `blocked-words.txt` is drafted with a header saying it needs review.
   - Verify: `make core-test`
   - Files: `Validation/NameValidator.swift`, `Validation/BlockedWords.swift`, `Tests/…/Validation/NameValidatorTests.swift`, `MiAlebrije/Resources/blocked-words.txt`
