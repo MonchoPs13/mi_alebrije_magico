@@ -188,9 +188,12 @@ The full field reference goes in `docs/architecture/catalog.md`.
 public struct NormalizedPoint: Codable { public var x: Double, y: Double }       // JSON: [x, y]
 public struct Affine2D: Codable { a, b, c, d, tx, ty: Double }                    // JSON: [a, b, c, d, tx, ty], same as PDF
     // identity, applying(to:), concatenating(_:), inverted() -> Affine2D?, rotation, scale
-public enum CreatureLayout {
+public struct CreatureLayout {
     /// Transforms that place every part on the shared 1024×1024 artboard (normalized units), plus the draw order.
-    public static func compute(_ alebrije: ResolvedAlebrije, pose: Pose) -> CreatureLayout.Result
+    public init(_ alebrije: ResolvedAlebrije, pose: Pose)
+    public let pose: Pose, drawOrder: [PartSlot]; public var hitTestOrder: [PartSlot]
+    public func transform(for slot: PartSlot) -> Affine2D?
+    public func pointInPart(_ point: NormalizedPoint, slot: PartSlot) -> NormalizedPoint?   // touch → part artboard
 }
 public enum StickerPoseMapper {
     /// Maps a body sticker from De pie into `pose` with the variant's decalTransform. Head, wings and tail stickers
@@ -198,6 +201,8 @@ public enum StickerPoseMapper {
     public static func placement(of sticker: Sticker, pose: Pose, body: PartDefinition) -> StickerPlacement
 }
 ```
+
+*(Updated during T11: `CreatureLayout` is a value built with `init` rather than a `compute` function returning a result, and it also answers hit-test order and touch-to-part conversion.)*
 
 **Layout rule.** The body is drawn with the identity transform. Each other part is translated so that its `attach` lands on the variant's anchor for that slot. Then the variant's optional `attachments[slot]` is applied: a rotation around `attach` plus an offset.
 

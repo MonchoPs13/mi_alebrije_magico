@@ -22,7 +22,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Editing | `Editing/` | config edits, `PartSelection`, `UndoStack`, `DraftState`, `DraftChange`, `EditError` | ✅ |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | ✅ |
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
-| Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper` | Planned (T11) |
+| Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Storage | `Storage/` | `FileLayout`, `OrphanFinder` | Planned (T12) |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | Planned (T13) |
 
@@ -55,6 +55,46 @@ Key operations:
 | `t.rotation`, `t.scale` | Angle and uniform scale, used to turn and resize stickers between poses |
 
 Why not `CGPoint` and `CGAffineTransform`? They aren't fully available or don't encode the same way on Linux, and saved designs must be byte-identical everywhere. See [ADR 0006](../adr/0006-own-geometry-types.md). The `rendering` module converts to CoreGraphics in one place.
+
+### Layout: putting the parts together in a pose
+
+Every part is drawn on its own copy of the 1024 × 1024 artboard. `CreatureLayout` computes, for one pose, the transform that moves each part's artboard into place on the creature:
+
+```mermaid
+flowchart LR
+  subgraph Body variant for the pose
+    A["anchors.head = (0.70, 0.30)"]
+  end
+  subgraph Head artboard
+    T["attach = (0.50, 0.90)"]
+  end
+  T -- "1 · translate by anchor − attach" --> A
+  A -- "2 · rotate by attachments.head.rotation around the anchor" --> R[turned head]
+  R -- "3 · shift by attachments.head.offset" --> F[final head position]
+```
+
+- The **body** is the root and is drawn as is (identity transform).
+- **Head, wings and tail** each have an `attach` point. Step 1 lands it exactly on the body's anchor for that slot. Steps 2 and 3 apply the pose's optional small adjustments (PDF §6: "each variant can give each attached part a small rotation and offset").
+- **Draw order** comes from the body (`zOrder`, default wings → body → head → tail). Missing wings are skipped.
+
+```swift
+let layout = CreatureLayout(resolved, pose: .sitting)
+for slot in layout.drawOrder {                                  // back to front
+    guard let transform = layout.transform(for: slot) else { continue }   // always present for slots in drawOrder
+    // rendering: draw the part's layers with CGAffineTransform(transform)
+}
+for slot in layout.hitTestOrder {                               // front to back, for taps
+    if let local = layout.pointInPart(touch, slot: slot) { /* read the part's masks at `local` */ }
+}
+```
+
+**Stickers between poses.** Stickers are placed and stored in De pie, on the artboard of the part under them. Heads, wings and tails use the same art in every pose and move as a whole with their transform, so their stickers need nothing more. Body art changes per pose, so `StickerPoseMapper.placement(of:pose:body:)` moves, scales and turns body stickers with the pose's `decalTransform` to keep them on the torso:
+
+| | De pie | Sentado (PDF example `[0.95, 0, 0, 0.9, 0.02, 0.08]`) |
+|---|---|---|
+| position | (0.50, 0.50) | (0.495, 0.53) |
+| scale | 1.0 | √(0.95 × 0.9) ≈ 0.925 |
+| rotation | 0.2 | 0.2 (this transform doesn't rotate) |
 
 ### Model: the saved design
 
@@ -340,6 +380,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 
 | Area | Test file | Covers |
 |---|---|---|
+| Layout | `Geometry/CreatureLayoutTests.swift`, `Geometry/StickerPoseMapperTests.swift` | Attach lands on anchor (+ offset) for all 12 head × body × pose combinations of the sample, rotation around attach, draw order with/without zOrder and wings, touch → part round trip, body stickers with the PDF sitting transform, identity poses, other parts unchanged, rotating transforms |
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |

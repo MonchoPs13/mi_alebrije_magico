@@ -62,7 +62,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Navigation/Route.swift`, `Navigation/NavigationModel.swift`, `Navigation/Decisions.swift` (`TakePhotoDecision`, `LaunchDestination`, `ProfileRules`, `GalleryRequest`), `Tests/…/Navigation/NavigationTests.swift`
   - Docs: module doc "Navigation" section, with a Mermaid flow of the route stack
 
-- [ ] **T11 — Creature layout and sticker pose mapping**
+- [x] **T11 — Creature layout and sticker pose mapping**
   - Acceptance: attach point lands exactly on the anchor (within 1e-9) for every part in every pose of the sample catalog; draw order is the default and honors `zOrder`; body stickers map through `decalTransform` (identity, and the PDF's sitting example); stickers on other parts are unchanged across poses; `attachments` rotation and offset are applied around `attach`.
   - Verify: `make core-test`
   - Files: `Geometry/CreatureLayout.swift`, `Geometry/StickerPoseMapper.swift`, `Tests/…/Geometry/CreatureLayoutTests.swift`, `Tests/…/Geometry/StickerPoseMapperTests.swift`
