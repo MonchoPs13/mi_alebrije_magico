@@ -1,6 +1,6 @@
 # Spec: Mi Alebrije Mágico — Engineering & Documentation
 
-> **Status:** Approved 2026-12-04 · **Repo:** private GitHub `mi_alebrije_magico`
+> **Status:** Approved 2026-12-04 · **Repo:** `git@github.com:MonchoPs13/mi_alebrije_magico.git` (private)
 > **Product source of truth:** `Mi Alebrije Mágico — iOS Product & Technical Specification (v2).pdf` (in this folder; called **"the PDF"** below).
 > This file does not repeat the PDF. The PDF defines **what** the app does: screens, copy, rules and acceptance criteria. This file defines **how** we build it, check it and document it so that anyone can understand and change the codebase.
 > If this file and the PDF disagree on behavior, the PDF wins. The exception is a deviation listed in [§11 Deviations from the PDF](#11-deviations-from-the-pdf).
