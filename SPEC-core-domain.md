@@ -243,8 +243,8 @@ public struct ParentalGate {
 The core holds no Spanish text. The app spells the numbers with the `es-MX` locale's spell-out number format and the key `gate.question`, giving "¿Cuánto es doce por siete?". A new question is never the same pair as the previous one.
 
 ### 2.8 Content (`Content/`) — PDF §9
-- `FactProvider(keys:)`: `next(using:) -> String` returns a fact key and never the same one twice in a row.
-- `RandomNameProvider(names:)`: `next(using:)` returns a name, also never the same one twice in a row.
+- `NonRepeatingPicker<Item>`: `init?(_ items:)` returns `nil` for an empty list and removes duplicates. `next(using:) -> Item` never returns the same item twice in a row, except when the list has only one item.
+- `FactProvider` (fact keys) and `RandomNameProvider` (names) are type aliases of `NonRepeatingPicker<String>`. *(Changed during T4 from two separate types: one implementation, same behavior.)*
 - `SeededGenerator` (SplitMix64) is a `public` RNG for deterministic tests and for the `randomizeParts` seed.
 
 ### 2.9 Storage rules (`Storage/`) — PDF §7 "Files on disk", §12 "Data safety"

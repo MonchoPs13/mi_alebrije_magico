@@ -17,7 +17,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 |---|---|---|---|
 | Geometry | `Geometry/` | `NormalizedPoint`, `Affine2D` | ✅ |
 | Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
-| Content | `Content/` | `SeededGenerator`, `FactProvider`, `RandomNameProvider` | Planned (T4) |
+| Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
 | Catalog | `Catalog/` | `Catalog`, part and content definitions, `ResolvedAlebrije`, `CatalogIssue` | Planned (T5–T7) |
 | Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
@@ -123,6 +123,31 @@ flowchart LR
 
 The JSON shape and the reasons for it are in [ADR 0004](../adr/0004-config-as-json-blob.md). The exact bytes for a small design are pinned by the `goldenJSON` test.
 
+### Randomness and content
+
+**Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
+
+```swift
+var rng = SystemRandomNumberGenerator()           // in the app
+var rng = SeededGenerator(seed: 42)               // in tests: same seed, same results
+```
+
+`SeededGenerator` is SplitMix64, a tiny well-known algorithm. A test pins its first output, so it behaves the same on every platform.
+
+**`NonRepeatingPicker`** picks random items and never returns the same one twice in a row, because to a child an immediate repeat looks like the button didn't work. Two aliases name its uses:
+
+| Alias | Items | Used by |
+|---|---|---|
+| `FactProvider` | String Catalog keys of "¿Sabías que…?" facts (`"fact.01"`…) | Screen 1 loading card, Screen 3 "¿Sabías que?" button, Screen 6 Ofrenda card |
+| `RandomNameProvider` | Names from the catalog (`"Chimali"`, `"Sol"`…), shown as-is | Screen 6 dice button |
+
+```swift
+guard var facts = FactProvider(catalog.factKeys) else { return }   // nil only if the list is empty
+let key = facts.next(using: &rng)                                    // never the same as the previous call
+```
+
+How it avoids repeats without retry loops: it draws from the other `count − 1` items and skips over the previous index. One draw per call, so it's deterministic with a seeded generator. Duplicates in the list are removed up front; a one-item list returns that item every time.
+
 ## 4. State and lifecycle
 
 Everything in AlebrijeCore is a value type or a pure function. It holds no global state and performs no I/O. Lifetimes are decided by the app wrappers that own the values.
@@ -132,6 +157,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | To… | Do this |
 |---|---|
 | Add or change a field in the saved design | Follow [Change the data model](../guides/change-the-data-model.md): bump `schemaVersion`, add a `ConfigMigration`, freeze a fixture |
+| Show facts or names somewhere new | Keep one `FactProvider` / `RandomNameProvider` per screen (they remember the last pick) and pass the app's random generator |
 | Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
 
 ## 6. Invariants and gotchas
@@ -151,6 +177,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Area | Test file | Covers |
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
+| Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 
 ## 8. Known limitations / future work

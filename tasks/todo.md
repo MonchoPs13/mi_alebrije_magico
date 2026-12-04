@@ -20,7 +20,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Model/PartSlot.swift` (+ `Pose`), `Model/AlebrijeConfig.swift` (+ `RegionKey`, `RegionStyle`, `Sticker`), `Model/ConfigCodec.swift` (+ `JSONValue`, migrations), `Tests/…/Model/ConfigCodecTests.swift`, `Tests/…/Fixtures/config-v0.json`, `config-v1.json`
   - Docs: `docs/adr/0004-config-as-json-blob.md`; module doc "Model" section
 
-- [ ] **T4 — Randomness and content providers**
+- [x] **T4 — Randomness and content providers**
   - Acceptance: `SeededGenerator` (SplitMix64) is deterministic; `FactProvider` and `RandomNameProvider` never repeat consecutively over 1,000 draws; same seed gives the same sequence; single-item lists don't loop forever.
   - Verify: `make core-test`
   - Files: `Content/SeededGenerator.swift`, `Content/FactProvider.swift`, `Content/RandomNameProvider.swift`, `Tests/…/Content/ContentTests.swift`
