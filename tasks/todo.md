@@ -2,7 +2,7 @@
 
 Each task is one commit. **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). Paths are relative to `Packages/AlebrijeCore/` unless they start with `docs/` or are root files.
 
-- [ ] **T1 — Repo scaffolding and empty package**
+- [x] **T1 — Repo scaffolding and empty package**
   - Acceptance: `make core-build`, `make core-test` (one smoke test) and `make lint` run on Linux with the local Swift toolchain; Mac-only targets print "requires macOS" and exit non-zero.
   - Verify: `make core-test && make lint`
   - Files: `Makefile`, `.swift-format`, `README.md`, `Package.swift`, `Sources/AlebrijeCore/AlebrijeCore.swift`, `Tests/AlebrijeCoreTests/SmokeTests.swift`
