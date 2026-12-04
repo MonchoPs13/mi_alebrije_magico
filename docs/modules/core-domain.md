@@ -19,7 +19,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
 | Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
 | Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ |
-| Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
+| Editing | `Editing/` | config edits, `PartSelection`, `UndoStack`, `DraftState`, `DraftChange`, `EditError` | ✅ |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
 | Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper` | Planned (T11) |
@@ -172,6 +172,54 @@ Types:
 | `AssetNames` | The one place image names are built: `lineArt`, `shading`, `mask`, `thumbnail`. `catalog.requiredAssetNames()` lists every image a catalog needs |
 | `CatalogIssue` | One problem: `severity` (`.error`/`.warning`), `path` such as `parts[body_ave].variants.sitting`, `message` |
 
+### Editing and undo: the workshop draft
+
+Screens 4, 5 and 6 all edit one in-memory draft; nothing is written to disk until a save (PDF §5). The app's `@Observable AlebrijeDraft` (module `builder`) wraps a `DraftState` and forwards every tap to it as a `DraftChange`:
+
+```swift
+var draft = DraftState(new: .default(from: catalog))           // "+ Crear Alebrije"
+var draft = DraftState(editing: alebrije.id, config: resolved)  // Editar
+try draft.apply(.fill(RegionKey(part: .body, region: "belly"), colorID: "color_amarillo"))
+try draft.apply(.addSticker(sticker))        // throws .stickerLimitReached at 30 → ghost says "¡Ya no caben más flores!"
+draft.undo()                                 // Deshacer
+draft.markSaved(alebrijeID: id)              // after persistence wrote it
+```
+
+| Change | Screen | Undoable? |
+|---|---|---|
+| `.replacePart(slot, id)`, `.replaceParts(selection)` (Sorpresa) | 4 | No: clears the history |
+| `.fill`, `.pattern`, `.shine` | 5 | Yes |
+| `.addSticker`, `.updateSticker`, `.removeSticker` | 5 | Yes |
+| `.clearDecoration` (Borrar todo) | 5 | Yes (a deliberate addition to the PDF list, approved 2026-12-04) |
+
+**How undo works.** Before each decoration change, `DraftState` pushes a snapshot of the whole `AlebrijeConfig` onto an `UndoStack` of 30. Undo pops it. Snapshots are tiny value types, and restoring a whole snapshot guarantees "undo restores the exact previous state for every action type" (PDF Screen 5) without per-action undo code. Swapping a part clears the history, since an old snapshot would bring the old part back.
+
+**Part swaps reset decoration** of that slot only (PDF Screen 4): the new part has different regions. Picking the part that's already there is a no-op, so returning from Screen 5 to Screen 4 loses nothing.
+
+**Save status.** Two flags drive Screen 4–6 navigation and Screen 6's buttons:
+
+```mermaid
+stateDiagram-v2
+  [*] --> NewUntouched: init(new:)
+  [*] --> Clean: init(editing:)
+  NewUntouched --> NewChanged: apply
+  NewChanged --> NewUntouched: undo to start
+  NewUntouched --> Clean: markSaved
+  NewChanged --> Clean: markSaved
+  Clean --> Dirty: apply
+  Dirty --> Clean: markSaved / undo to saved design
+  note right of NewUntouched: hasUnsavedChanges = false, needsSave = true
+  note right of NewChanged: hasUnsavedChanges = true, needsSave = true
+  note right of Clean: hasUnsavedChanges = false, needsSave = false
+  note right of Dirty: hasUnsavedChanges = true, needsSave = true
+```
+
+- `hasUnsavedChanges` decides whether "🏠 Galería" asks "¿Salir sin guardar?" (PDF §3).
+- `needsSave` decides whether Terminar ✔ saves. ¡Guardar! and ¡A Jugar! always save.
+- After the first save of a new alebrije, `alebrijeID` is set, so pressing ¡Guardar! again updates the same alebrije and never creates a copy (PDF Screen 6).
+
+**Sorpresa:** `PartSelection.random(from: catalog, using: &rng)` picks a random part per slot (wings may be "Sin alas"), then `draft.apply(.replaceParts(selection))`.
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -208,6 +256,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Add or change a field in the saved design | Follow [Change the data model](../guides/change-the-data-model.md): bump `schemaVersion`, add a `ConfigMigration`, freeze a fixture |
 | Add a part, color, pattern, sticker, scene, avatar, fact or name | No code: add art and an entry to `catalog.json` ([catalog reference](../architecture/catalog.md)); add its `catalog.<id>` string |
 | Add a catalog rule | Add a check in `Catalog/CatalogValidator.swift` (error if the app can't work without it, warning otherwise), a `Breakage` case in `CatalogValidationTests`, and a line in [architecture/catalog.md](../architecture/catalog.md) |
+| Add a new editing action | Add a mutating method on `AlebrijeConfig` in `Editing/AlebrijeConfig+Edits.swift`, a `DraftChange` case and its line in `apply`; add it to `decorationChanges` in `EditingTests` so undo is checked. Part-swapping actions must return `true` from `changesParts` |
 | Show facts or names somewhere new | Keep one `FactProvider` / `RandomNameProvider` per screen (they remember the last pick) and pass the app's random generator |
 | Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
 
@@ -218,6 +267,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
 - **Build image names only with `AssetNames`.** A name built by hand elsewhere won't be checked by `catalog-lint`.
 - **Don't add defensive checks for things a `Catalog` guarantees** (defaults, poses, anchors, attach points). Add a validation rule instead.
+- **All workshop edits go through `DraftState.apply`.** Mutating `config` some other way would skip undo and save tracking.
 - **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
 - **Never edit an old fixture** (`config-v1.json`…). It stands for data already on children's devices.
 - **Region names can't contain a dot**, since `"body.belly"` splits at the first dot.
@@ -231,6 +281,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
+| Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 

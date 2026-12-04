@@ -73,42 +73,47 @@ public enum ConfigCodecError: Error { case corrupt, unsupportedFutureVersion(Int
 Migration is an ordered list of steps, each one turning a version-N JSON value into version N+1 (a small `JSONValue` enum, so no `Any`). v1 has no steps; the mechanism is tested with a synthetic v0 fixture. `persistence` decides what to show when decoding fails. The rule is to never crash (PDF §7).
 
 ### 2.2 Config edits (`Editing/`) — PDF §5 Screens 4–5
-Pure `mutating` methods on `AlebrijeConfig`. Each one does exactly one undoable action.
+Pure `mutating` methods on `AlebrijeConfig`, each one a single action:
 ```swift
 extension AlebrijeConfig {
     public static func `default`(from catalog: Catalog) -> AlebrijeConfig
-    public mutating func replacePart(_ slot: PartSlot, with partID: String?)   // resets that part's regions, removes its stickers; nil only for .wings
+    public mutating func replacePart(_ slot: PartSlot, with partID: String?)   // resets that slot's regions and stickers; nil only for .wings
+    public mutating func replaceParts(with selection: PartSelection)           // Sorpresa; same per-slot rules
     public mutating func fill(_ key: RegionKey, colorID: String)
     public mutating func applyPattern(_ key: RegionKey, patternID: String?, colorID: String?)  // nil pattern = "Sin patrón"
     public mutating func toggleShine(_ key: RegionKey, shineID: String)
     public mutating func addSticker(_ sticker: Sticker) throws(EditError)       // .stickerLimitReached at 30
     public mutating func updateSticker(_ sticker: Sticker)                      // move, resize or rotate; scale is clamped
-    public mutating func removeSticker(id: UUID)
+    public mutating func removeSticker(id: Sticker.ID)
     public mutating func clearDecoration()                                      // keeps parts (Borrar todo)
-    public mutating func randomizeParts(using rng: inout some RandomNumberGenerator, catalog: Catalog)  // Sorpresa
 }
+public struct PartSelection { headID, bodyID, wingsID: String?, tailID
+    public static func random(from: Catalog, using: inout some RandomNumberGenerator) -> PartSelection }  // may pick "Sin alas"
 ```
 `replacePart` with the **same** ID does nothing, so decoration is kept (PDF Screen 4: coming back from Screen 5).
 
-`UndoStack<State>` (`Editing/`): capacity 30. Pushing a 31st entry drops the oldest. `push(_:)`, `undo() -> State?`, `canUndo`, `removeAll()`.
+`UndoStack<State>`: capacity 30. Pushing a 31st entry drops the oldest. `push(_:)`, `undo() -> State?`, `canUndo`, `count`, `removeAll()`.
 
-`DraftState` (`Editing/`) is the logic behind the app's `@Observable AlebrijeDraft`, which `builder` owns:
+`DraftState` is the logic behind the app's `@Observable AlebrijeDraft`, which `builder` owns:
 ```swift
 public struct DraftState {
     public private(set) var config: AlebrijeConfig
-    public let editingAlebrijeID: UUID?          // nil = new alebrije
-    public private(set) var hasUnsavedChanges: Bool
+    public private(set) var alebrijeID: UUID?     // nil until a new alebrije is first saved
+    public var hasUnsavedChanges: Bool            // config differs from the last saved (or starting) design
+    public var needsSave: Bool                    // hasUnsavedChanges || never saved — Terminar ✔ saves only if true
+    public var canUndo: Bool
     public init(new config: AlebrijeConfig) / init(editing id: UUID, config: AlebrijeConfig)
-    public mutating func apply(_ change: DraftChange) throws(EditError)  // records undo for decoration changes
+    public mutating func apply(_ change: DraftChange) throws(EditError)
     public mutating func undo()
-    public mutating func markSaved()
-    public var canUndo: Bool { get }
+    public mutating func markSaved(alebrijeID: UUID)   // later saves update this ID: ¡Guardar! never makes copies
 }
-public enum DraftChange { case replacePart(PartSlot, String?), fill(RegionKey, String), pattern(RegionKey, String?, String?),
-                          shine(RegionKey, String), addSticker(Sticker), updateSticker(Sticker), removeSticker(UUID),
-                          clearDecoration, randomizeParts(seed: UInt64) }
+public enum DraftChange { case replacePart(PartSlot, String?), replaceParts(PartSelection), fill(RegionKey, colorID:),
+                          pattern(RegionKey, patternID:, colorID:), shine(RegionKey, shineID:), addSticker(Sticker),
+                          updateSticker(Sticker), removeSticker(Sticker.ID), clearDecoration }
 ```
-**Undo rules.** Decoration changes, including `clearDecoration`, push an undo snapshot. A part change (`replacePart`, `randomizeParts`) **clears** the undo stack, because undo is a Screen 5 feature (PDF Screen 5) and a stale snapshot would bring back an old part. Every `apply` sets `hasUnsavedChanges` to true; `markSaved()` sets it to false.
+**Undo rules.** Decoration changes, including `clearDecoration`, push an undo snapshot. A part change (`replacePart`, `replaceParts`) **clears** the undo stack, because undo is a Screen 5 feature (PDF Screen 5) and a stale snapshot would bring back an old part. A change that alters nothing records nothing.
+
+*(Updated during T8. Sorpresa needs the catalog, so the builder picks a `PartSelection` and applies `.replaceParts` instead of `randomizeParts(seed:)`. Unsaved changes are now measured against the last saved design, so undoing back to it clears them. `markSaved(alebrijeID:)` and `needsSave` implement "¡Guardar! several times doesn't create copies" and "Terminar ✔ saves if there are unsaved changes" for a new alebrije that was never saved.)*
 
 ### 2.3 Catalog (`Catalog/`) — PDF §6 "Content catalog", §9
 ```swift

@@ -44,7 +44,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Catalog/AssetNames.swift`, `Tests/…/Catalog/CatalogAssetTests.swift`
   - Docs: `docs/architecture/catalog.md` "Art files" section
 
-- [ ] **T8 — Config edits, UndoStack, DraftState** · ⛳ checkpoint
+- [x] **T8 — Config edits, UndoStack, DraftState** · ⛳ checkpoint
   - Acceptance: every edit rule in §2.2 has a test (part reset, same-ID no-op, "Sin alas", 30-sticker limit, scale clamp, clear keeps parts, shine toggle, `randomizeParts` deterministic by seed); undo restores the exact previous config for **every** `DraftChange` case, including `clearDecoration`; 30-step cap; a part change clears undo; unsaved-changes flag.
   - Verify: `make core-test`; module doc walkthrough at the checkpoint
   - Files: `Editing/AlebrijeConfig+Edits.swift`, `Editing/EditError.swift`, `Editing/UndoStack.swift`, `Editing/DraftState.swift` (+ `DraftChange`), `Tests/…/Editing/EditingTests.swift`
