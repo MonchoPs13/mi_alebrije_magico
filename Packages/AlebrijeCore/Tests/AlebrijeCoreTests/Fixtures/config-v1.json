@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "headID": "head_jaguar",
+  "bodyID": "body_jaguar",
+  "wingsID": "wings_monarca",
+  "tailID": "tail_dragon",
+  "regions": {
+    "body.base": { "colorID": "color_rosa_mexicano" },
+    "body.belly": { "colorID": "color_amarillo", "patternID": "pattern_puntos", "patternColorID": "color_morado" },
+    "head.base": { "colorID": "color_turquesa", "shineID": "gold" },
+    "wings.base": { "colorID": "color_naranja_cempasuchil", "shineID": "rainbow" }
+  },
+  "stickers": [
+    {
+      "id": "6F1C2B8E-3D4A-4B5C-9E7F-0A1B2C3D4E5F",
+      "stickerID": "sticker_cempasuchil",
+      "part": "body",
+      "position": [0.42, 0.55],
+      "scale": 1.25,
+      "rotation": 0.3
+    }
+  ]
+}

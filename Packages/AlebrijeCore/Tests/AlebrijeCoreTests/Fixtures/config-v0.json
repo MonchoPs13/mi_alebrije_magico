@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 0,
+  "headID": "head_jaguar",
+  "bodyID": "body_jaguar",
+  "wings": "wings_monarca",
+  "tailID": "tail_dragon",
+  "regions": {
+    "body.base": { "colorID": "color_rosa_mexicano" }
+  }
+}

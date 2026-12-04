@@ -16,7 +16,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Area | Folder | Main types | Status |
 |---|---|---|---|
 | Geometry | `Geometry/` | `NormalizedPoint`, `Affine2D` | ✅ |
-| Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | Planned (T3) |
+| Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
 | Content | `Content/` | `SeededGenerator`, `FactProvider`, `RandomNameProvider` | Planned (T4) |
 | Catalog | `Catalog/` | `Catalog`, part and content definitions, `ResolvedAlebrije`, `CatalogIssue` | Planned (T5–T7) |
 | Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
@@ -56,19 +56,93 @@ Key operations:
 
 Why not `CGPoint` and `CGAffineTransform`? They aren't fully available or don't encode the same way on Linux, and saved designs must be byte-identical everywhere. See [ADR 0006](../adr/0006-own-geometry-types.md). The `rendering` module converts to CoreGraphics in one place.
 
+### Model: the saved design
+
+An alebrije is stored as a **recipe**, never as a picture (PDF §6). `AlebrijeConfig` is that recipe:
+
+```mermaid
+classDiagram
+  class AlebrijeConfig {
+    schemaVersion: Int
+    headID: String
+    bodyID: String
+    wingsID: String?
+    tailID: String
+    regions: [RegionKey: RegionStyle]
+    stickers: [Sticker]
+  }
+  class RegionKey {
+    part: PartSlot
+    region: String
+  }
+  class RegionStyle {
+    colorID: String?
+    patternID: String?
+    patternColorID: String?
+    shineID: String?
+  }
+  class Sticker {
+    id: UUID
+    stickerID: String
+    part: PartSlot
+    position: NormalizedPoint
+    scale: Double
+    rotation: Double
+  }
+  AlebrijeConfig --> RegionKey
+  AlebrijeConfig --> RegionStyle
+  AlebrijeConfig --> Sticker
+```
+
+- **Everything is a catalog ID** (`"head_jaguar"`, `"color_amarillo"`), never a raw color or image. If the art team changes a color, saved alebrijes pick it up. If an ID disappears, the catalog falls back safely (Catalog section, T6).
+- **`PartSlot`**: `head`, `body`, `wings`, `tail`. Only `wings` can be empty (`wingsID == nil` is "Sin alas").
+- **`RegionKey`** names one paintable area, e.g. the body's belly, and is written `"body.belly"`.
+- **`RegionStyle`**: fill color, pattern (drawn in `patternColorID`), shine. All `nil` means plain white.
+- **`Sticker`**: a flower or other sticker on one part. Its `position` is on that part's artboard **in the De pie pose**; other poses map it (Layout section, T11). `scale` is always clamped to 0.5…2, whether set in code or decoded.
+- **`Pose`**: `standing` (De pie), `sitting` (Sentado), `flying` (Volar). Not saved with the design: ¡A Jugar! always opens in De pie (PDF §7).
+- Helpers: `hasWings` (Volar needs it), `isDecorated` (Screen 5's "¡Dale color!" hint), `partID(for:)`.
+
+**Persisting a design: always through `ConfigCodec`.**
+
+```swift
+let data = try ConfigCodec.encode(config)          // compact JSON, sorted keys, current schemaVersion
+let config = try ConfigCodec.decode(data)          // migrates old versions; throws ConfigCodecError
+```
+
+```mermaid
+flowchart LR
+  D[Data] --> P{parse JSON,<br/>read schemaVersion}
+  P -- unreadable --> C[.corrupt]
+  P -- newer than app --> F[.unsupportedFutureVersion n]
+  P -- older --> M[apply migration steps<br/>v → v+1 → … → current]
+  P -- current --> T[decode AlebrijeConfig]
+  M --> T
+  T -- fails --> C
+  T --> OK[AlebrijeConfig]
+```
+
+The JSON shape and the reasons for it are in [ADR 0004](../adr/0004-config-as-json-blob.md). The exact bytes for a small design are pinned by the `goldenJSON` test.
+
 ## 4. State and lifecycle
 
 Everything in AlebrijeCore is a value type or a pure function. It holds no global state and performs no I/O. Lifetimes are decided by the app wrappers that own the values.
 
 ## 5. Extension points
 
-*Added as each area is built.*
+| To… | Do this |
+|---|---|
+| Add or change a field in the saved design | Follow [Change the data model](../guides/change-the-data-model.md): bump `schemaVersion`, add a `ConfigMigration`, freeze a fixture |
+| Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
 
 ## 6. Invariants and gotchas
 
 - **Foundation only.** Don't import SwiftUI, SwiftData, UIKit, CoreGraphics or Observation here. Don't use Apple-only Foundation APIs such as `String.applyingTransform`; they don't exist on Linux.
 - **Geometry JSON shapes are part of saved data.** Changing how `NormalizedPoint` or `Affine2D` encode breaks every saved alebrije and the catalog. Treat it as a schema change ("Ask first" in SPEC.md §9).
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
+- **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
+- **Never edit an old fixture** (`config-v1.json`…). It stands for data already on children's devices.
+- **Region names can't contain a dot**, since `"body.belly"` splits at the first dot.
+- `PartSlot` and `Pose` raw values appear in saved data and in `catalog.json`. Renaming one is a schema change.
 
 ## 7. Tests
 
@@ -77,6 +151,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Area | Test file | Covers |
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
+| Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 
 ## 8. Known limitations / future work
 

@@ -14,7 +14,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Sources/AlebrijeCore/Geometry/NormalizedPoint.swift`, `Geometry/Affine2D.swift`, `Tests/…/Geometry/Affine2DTests.swift`
   - Docs: `docs/adr/0006-own-geometry-types.md`; start `docs/modules/core-domain.md` (template headings plus the Geometry section)
 
-- [ ] **T3 — Model and ConfigCodec** · ⛳ checkpoint
+- [x] **T3 — Model and ConfigCodec** · ⛳ checkpoint
   - Acceptance: every SPEC-core-domain §2.1 type exists; round trip is lossless and byte-stable; `regions` encodes as an object keyed `"part.region"`; the v0 fixture migrates; a future version and garbage input give the right errors.
   - Verify: `make core-test`; paste `Fixtures/config-v1.json` into the checkpoint review
   - Files: `Model/PartSlot.swift` (+ `Pose`), `Model/AlebrijeConfig.swift` (+ `RegionKey`, `RegionStyle`, `Sticker`), `Model/ConfigCodec.swift` (+ `JSONValue`, migrations), `Tests/…/Model/ConfigCodecTests.swift`, `Tests/…/Fixtures/config-v0.json`, `config-v1.json`
