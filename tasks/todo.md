@@ -26,7 +26,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Content/SeededGenerator.swift`, `Content/FactProvider.swift`, `Content/RandomNameProvider.swift`, `Tests/…/Content/ContentTests.swift`
   - Docs: module doc "Content" section
 
-- [ ] **T5 — Catalog types and decoding**
+- [x] **T5 — Catalog types, decoding and validation** *(validation moved here from T7: `decode` must refuse invalid catalogs so a `Catalog` value is always usable)*
   - Acceptance: decodes `catalog.sample.json` (M0 placeholder set: 2 heads, 2 bodies × 3 poses, 1 wing set, 1 tail, plus a few colors, patterns, stickers, scenes, avatars, facts and names); also decodes the PDF §6 body example adapted to the approved schema; hex values parse to `RGBA`; malformed JSON gives `CatalogError` with the failing path.
   - Verify: `make core-test`
   - Files: `Catalog/Catalog.swift`, `Catalog/Definitions.swift` (part, body variant, color, pattern, shine, sticker, scene, avatar), `Catalog/RGBA.swift`, `Tests/…/Catalog/CatalogDecodingTests.swift`, `Tests/…/Fixtures/catalog.sample.json`
@@ -38,11 +38,11 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Catalog/ResolvedAlebrije.swift`, `Catalog/Catalog+Resolve.swift`, `Tests/…/Catalog/CatalogResolveTests.swift`
   - Docs: `docs/architecture/catalog.md` "Fallbacks"; module doc "Catalog" section
 
-- [ ] **T7 — Catalog validation and required assets**
-  - Acceptance: `validate()` reports each problem listed in §2.3, with errors and warnings told apart; the sample catalog is valid with count warnings only; `requiredAssetNames()` follows the naming rules (line, shading, masks, thumbnails per body variant).
+- [ ] **T7 — Required assets** *(validation itself was done in T5)*
+  - Acceptance: `requiredAssetNames()` follows the naming rules (line, shading, masks per body variant and per part; thumbnails; color pots, pattern tiles, stickers, scenes, avatars), tested against the sample catalog.
   - Verify: `make core-test`
-  - Files: `Catalog/CatalogIssue.swift`, `Catalog/Catalog+Validate.swift`, `Tests/…/Catalog/CatalogValidationTests.swift`, `Tests/…/Fixtures/catalog.broken-*.json`
-  - Docs: `docs/architecture/catalog.md` "Naming conventions" and "Validation"
+  - Files: `Catalog/Catalog+Assets.swift`, `Tests/…/Catalog/CatalogAssetTests.swift`
+  - Docs: `docs/architecture/catalog.md` "Art files" section
 
 - [ ] **T8 — Config edits, UndoStack, DraftState** · ⛳ checkpoint
   - Acceptance: every edit rule in §2.2 has a test (part reset, same-ID no-op, "Sin alas", 30-sticker limit, scale clamp, clear keeps parts, shine toggle, `randomizeParts` deterministic by seed); undo restores the exact previous config for **every** `DraftChange` case, including `clearDecoration`; 30-step cap; a part change clears undo; unsaved-changes flag.

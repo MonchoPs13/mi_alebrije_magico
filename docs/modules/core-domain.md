@@ -18,7 +18,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Geometry | `Geometry/` | `NormalizedPoint`, `Affine2D` | ✅ |
 | Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
 | Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
-| Catalog | `Catalog/` | `Catalog`, part and content definitions, `ResolvedAlebrije`, `CatalogIssue` | Planned (T5–T7) |
+| Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ loading and validation · resolve (T6), assets (T7) planned |
 | Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
 | Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
@@ -123,6 +123,43 @@ flowchart LR
 
 The JSON shape and the reasons for it are in [ADR 0004](../adr/0004-config-as-json-blob.md). The exact bytes for a small design are pinned by the `goldenJSON` test.
 
+### Catalog: the content the app offers
+
+`Catalog` holds everything a child can pick, loaded from the bundled `catalog.json`. The full field reference and every rule are in [architecture/catalog.md](../architecture/catalog.md).
+
+```swift
+let catalog = try Catalog.decode(data)             // throws CatalogError; a Catalog value is always valid
+catalog.parts(in: .head)                           // carousel items, in file order
+catalog.defaultPart(for: .wings)                   // what a new alebrije starts with
+catalog.part("body_jaguar")?.variants?[.sitting]   // pose art, anchors, decalTransform
+catalog.color("color_amarillo")?.rgba              // parsed color
+catalog.defaultScene                               // the first scene: Ofrenda
+catalog.validate()                                 // warnings only, e.g. "heads has 2, the PDF §9 list has 8"
+Catalog.lint(data)                                 // every error and warning, never throws (for catalog-lint)
+```
+
+```mermaid
+flowchart LR
+  J[catalog.json] --> F[CatalogFile<br/>raw shape]
+  F -- wrong shape --> M[CatalogError.malformed<br/>path + reason]
+  F --> V[CatalogValidator<br/>every rule]
+  V -- any error --> I[CatalogError.invalid<br/>all errors at once]
+  V -- warnings only --> C[Catalog]
+```
+
+**Why refuse a whole catalog?** Because then a `Catalog` value can promise things: every slot has a default part, every body has all three poses with anchors, every head, wing set and tail has an attach point. The builder, decorator and renderer can rely on that and never need defensive code (ADR 0008).
+
+Types:
+
+| Type | What it is |
+|---|---|
+| `PartDefinition` | A head, body, wing set or tail: `slot` (written `"category"` in JSON), `regions`, `attach`, `pivot`, and for bodies `variants` and `zOrder`. `drawOrder` gives the back-to-front order; `asset(for:)` the art name for a pose |
+| `BodyVariant` | One pose of a body: `asset`, `anchors`, `decalTransform`, `attachments` |
+| `AttachmentAdjust` | Per-pose rotation and offset for an attached part |
+| `PaintColor`, `PatternDefinition`, `ShineDefinition`, `StickerDefinition`, `SceneDefinition`, `AvatarDefinition` | The other content lists |
+| `CatalogItem` | What they all share: an `id`, plus derived `nameKey` (`catalog.<id>`) and `thumbnailAsset` (`thumb_<id>`) |
+| `CatalogIssue` | One problem: `severity` (`.error`/`.warning`), `path` such as `parts[body_ave].variants.sitting`, `message` |
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -157,6 +194,8 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | To… | Do this |
 |---|---|
 | Add or change a field in the saved design | Follow [Change the data model](../guides/change-the-data-model.md): bump `schemaVersion`, add a `ConfigMigration`, freeze a fixture |
+| Add a part, color, pattern, sticker, scene, avatar, fact or name | No code: add art and an entry to `catalog.json` ([catalog reference](../architecture/catalog.md)); add its `catalog.<id>` string |
+| Add a catalog rule | Add a check in `Catalog/CatalogValidator.swift` (error if the app can't work without it, warning otherwise), a `Breakage` case in `CatalogValidationTests`, and a line in [architecture/catalog.md](../architecture/catalog.md) |
 | Show facts or names somewhere new | Keep one `FactProvider` / `RandomNameProvider` per screen (they remember the last pick) and pass the app's random generator |
 | Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
 
@@ -165,6 +204,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 - **Foundation only.** Don't import SwiftUI, SwiftData, UIKit, CoreGraphics or Observation here. Don't use Apple-only Foundation APIs such as `String.applyingTransform`; they don't exist on Linux.
 - **Geometry JSON shapes are part of saved data.** Changing how `NormalizedPoint` or `Affine2D` encode breaks every saved alebrije and the catalog. Treat it as a schema change ("Ask first" in SPEC.md §9).
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
+- **Don't add defensive checks for things a `Catalog` guarantees** (defaults, poses, anchors, attach points). Add a validation rule instead.
 - **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
 - **Never edit an old fixture** (`config-v1.json`…). It stands for data already on children's devices.
 - **Region names can't contain a dot**, since `"body.belly"` splits at the first dot.
@@ -177,6 +217,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Area | Test file | Covers |
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
+| Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 

@@ -1,0 +1,237 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "head": "head_jaguar",
+    "body": "body_jaguar",
+    "wings": "wings_monarca",
+    "tail": "tail_dragon"
+  },
+  "parts": [
+    {
+      "id": "head_jaguar",
+      "category": "head",
+      "regions": [
+        "base",
+        "muzzle",
+        "ears"
+      ],
+      "attach": [
+        0.5,
+        0.9
+      ]
+    },
+    {
+      "id": "head_xolo",
+      "category": "head",
+      "regions": [
+        "base",
+        "ears"
+      ],
+      "attach": [
+        0.5,
+        0.88
+      ]
+    },
+    {
+      "id": "wings_monarca",
+      "category": "wings",
+      "regions": [
+        "base",
+        "spots"
+      ],
+      "attach": [
+        0.5,
+        0.7
+      ],
+      "pivot": [
+        0.5,
+        0.75
+      ]
+    },
+    {
+      "id": "tail_dragon",
+      "category": "tail",
+      "regions": [
+        "base",
+        "tip"
+      ],
+      "attach": [
+        0.9,
+        0.5
+      ],
+      "pivot": [
+        0.92,
+        0.5
+      ]
+    },
+    {
+      "id": "body_jaguar",
+      "category": "body",
+      "displayName": "Jaguar",
+      "thumbnail": "thumb_body_jaguar",
+      "regions": [
+        "base",
+        "belly",
+        "legs",
+        "spots"
+      ],
+      "variants": {
+        "standing": {
+          "asset": "body_jaguar_standing",
+          "anchors": {
+            "head": [
+              0.7,
+              0.3
+            ],
+            "wings": [
+              0.45,
+              0.28
+            ],
+            "tail": [
+              0.12,
+              0.45
+            ]
+          },
+          "decalTransform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        },
+        "sitting": {
+          "asset": "body_jaguar_sitting",
+          "anchors": {
+            "head": [
+              0.66,
+              0.22
+            ],
+            "wings": [
+              0.44,
+              0.25
+            ],
+            "tail": [
+              0.2,
+              0.8
+            ]
+          },
+          "decalTransform": [
+            0.95,
+            0,
+            0,
+            0.9,
+            0.02,
+            0.08
+          ]
+        },
+        "flying": {
+          "asset": "body_jaguar_flying",
+          "anchors": {
+            "head": [
+              0.74,
+              0.32
+            ],
+            "wings": [
+              0.46,
+              0.3
+            ],
+            "tail": [
+              0.08,
+              0.4
+            ]
+          },
+          "decalTransform": [
+            1,
+            0,
+            0,
+            1,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  ],
+  "colors": [
+    {
+      "id": "color_rosa_mexicano",
+      "hex": "#E6338A"
+    },
+    {
+      "id": "color_naranja_cempasuchil",
+      "hex": "#FF8C1A"
+    },
+    {
+      "id": "color_turquesa",
+      "hex": "#1FB5B5"
+    },
+    {
+      "id": "color_amarillo",
+      "hex": "#FFD23F"
+    },
+    {
+      "id": "color_morado",
+      "hex": "#8A3FD9"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pattern_puntos"
+    },
+    {
+      "id": "pattern_rayas"
+    }
+  ],
+  "shines": [
+    {
+      "id": "gold"
+    },
+    {
+      "id": "rainbow"
+    },
+    {
+      "id": "stars"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "sticker_cempasuchil"
+    },
+    {
+      "id": "sticker_calaverita"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_ofrenda"
+    },
+    {
+      "id": "scene_panteon"
+    }
+  ],
+  "avatars": [
+    {
+      "id": "avatar_calaverita"
+    },
+    {
+      "id": "avatar_cempasuchil"
+    },
+    {
+      "id": "avatar_xolo"
+    }
+  ],
+  "facts": [
+    "fact.01",
+    "fact.02",
+    "fact.03"
+  ],
+  "randomNames": [
+    "Chimali",
+    "Sol",
+    "Luna",
+    "Koko",
+    "Xóchitl"
+  ]
+}

@@ -113,23 +113,29 @@ public enum DraftChange { case replacePart(PartSlot, String?), fill(RegionKey, S
 ### 2.3 Catalog (`Catalog/`) — PDF §6 "Content catalog", §9
 ```swift
 public struct Catalog {
-    public static func decode(_ data: Data) throws(CatalogError) -> Catalog
+    public static func decode(_ data: Data) throws(CatalogError) -> Catalog   // refuses any catalog with errors
+    public static func lint(_ data: Data) -> [CatalogIssue]                   // every error and warning, never throws
+    public func validate() -> [CatalogIssue]                                  // warnings only (errors can't exist)
     public func parts(in slot: PartSlot) -> [PartDefinition]
     public func part(_ id: String) -> PartDefinition?
+    public func defaultPart(for slot: PartSlot) -> PartDefinition             // never fails
     public func defaultPartID(for slot: PartSlot) -> String
-    public func resolve(_ config: AlebrijeConfig) -> ResolvedAlebrije      // applies every fallback (below)
-    public func validate() -> [CatalogIssue]                                  // structural problems, empty = valid
-    public func requiredAssetNames() -> Set<String>                           // every image the catalog implies
-    public var colors: [PaintColor], patterns: [PatternDefinition], shines: [ShineDefinition],
-               stickers: [StickerDefinition], scenes: [SceneDefinition], avatars: [AvatarDefinition],
-               factKeys: [String], randomNames: [String]
+    public func color(_ id: String) -> PaintColor?
+    public func hasPattern(_:) / hasShine(_:) / hasSticker(_:) -> Bool
+    public var defaultScene: SceneDefinition                                  // the first scene (Ofrenda)
+    public func resolve(_ config: AlebrijeConfig) -> ResolvedAlebrije        // T6
+    public func requiredAssetNames() -> Set<String>                           // T7
+    public let parts, colors, patterns, shines, stickers, scenes, avatars, factKeys, randomNames
 }
-public struct PartDefinition { id, slot, regions: [String], thumbnail, attach: NormalizedPoint?, pivot: NormalizedPoint?,
-                               variants: [Pose: BodyVariant]? /* body only */, zOrder: [PartSlot]? /* body only */ }
+public enum CatalogError: Error { case malformed(path: String, reason: String), invalid([CatalogIssue]) }
+public struct PartDefinition { id, slot, regions: [String], attach: NormalizedPoint?, pivot: NormalizedPoint?,
+                               variants: [Pose: BodyVariant]? /* body only */, zOrder: [PartSlot]? /* body only */,
+                               drawOrder: [PartSlot], asset(for: Pose) -> String }
 public struct BodyVariant { asset: String, anchors: [PartSlot: NormalizedPoint], decalTransform: Affine2D,
                             attachments: [PartSlot: AttachmentAdjust] /* rotation, offset; optional */ }
 public struct PaintColor { id, hex: String, rgba: RGBA }   // hex parsed and validated at decode time
 ```
+*(Updated during T5: validation runs inside `decode`, so a `Catalog` is always valid. `lint` added for `catalog-lint`. `defaultPart(for:)` and the `has…` lookups added. The first scene is the default scene. Shines are limited to `gold`, `rainbow` and `stars`. IDs use only `a–z`, `0–9` and `_`. See ADR 0008 and `docs/architecture/catalog.md`.)*
 
 **Fallbacks** (PDF §7 "Rules", never crash):
 
