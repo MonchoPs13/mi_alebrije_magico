@@ -16,7 +16,11 @@ PROJECT := MiAlebrije.xcodeproj
 SCHEME  := MiAlebrije
 DEST    ?= platform=iOS Simulator,name=iPhone SE (3rd generation)
 
-.PHONY: help core-build core-test format lint generate build test ui-test docs all-checks require-macos
+CATALOG     := MiAlebrije/Resources/catalog.json
+ASSETS      := MiAlebrije/Resources/Assets.xcassets
+STRINGS     := MiAlebrije/Resources/Localizable.xcstrings
+
+.PHONY: help core-build core-test catalog-check format lint generate build test ui-test docs all-checks require-macos
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -28,6 +32,13 @@ core-build: ## Build the AlebrijeCore package
 
 core-test: ## Run the AlebrijeCore tests
 	$(SWIFT) test --package-path $(CORE_PKG)
+
+catalog-check: ## Check the app's catalog.json (plus art and strings once they exist)
+	@if [ ! -f $(CATALOG) ]; then echo "catalog-check: skipped, $(CATALOG) doesn't exist yet"; exit 0; fi; \
+	args="$(CATALOG)"; \
+	if [ -d $(ASSETS) ]; then args="$$args --assets $(ASSETS)"; fi; \
+	if [ -f $(STRINGS) ]; then args="$$args --strings $(STRINGS)"; fi; \
+	$(SWIFT) run --package-path $(CORE_PKG) catalog-lint $$args
 
 format: ## Reformat all Swift sources in place
 	$(SWIFT) format --in-place --recursive --parallel $(FORMAT_DIRS)

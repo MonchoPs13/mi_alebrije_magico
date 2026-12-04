@@ -295,7 +295,9 @@ swift run --package-path Packages/AlebrijeCore catalog-lint MiAlebrije/Resources
     --assets MiAlebrije/Resources/Assets.xcassets      # make catalog-check
 ```
 
-It prints each `CatalogIssue` as `error:` or `warning:` and, when `--assets` is given, each required asset that has no `<name>.imageset`. It exits with 1 if there are any errors. It also checks that every `catalog.<id>` and fact key exists in `Localizable.xcstrings` when `--strings` is given. Missing strings are reported as warnings until `release-polish`.
+It prints each `CatalogIssue` as `error:` or `warning:` and, when `--assets` is given, each required asset that has no `<name>.imageset` (an error; groups inside the asset catalog count). It also checks that every `catalog.<id>` and fact key exists in `Localizable.xcstrings` when `--strings` is given; missing strings are warnings. Exit status: 0 no errors, 1 errors, 2 bad usage or unreadable file.
+
+*(As built in T14: the logic is in `CatalogLinter`, the entry point is a `@main` type, and a separate `CatalogLintTests` target tests it with `@testable import catalog_lint`. `make catalog-check` skips with a message until the app's catalog exists, and adds `--assets` and `--strings` once those files exist.)*
 
 ---
 

@@ -11,11 +11,22 @@ let package = Package(
         .macOS(.v14),
     ],
     products: [
-        .library(name: "AlebrijeCore", targets: ["AlebrijeCore"])
+        .library(name: "AlebrijeCore", targets: ["AlebrijeCore"]),
+        .executable(name: "catalog-lint", targets: ["catalog-lint"]),
     ],
     targets: [
         .target(
             name: "AlebrijeCore",
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .executableTarget(
+            name: "catalog-lint",
+            dependencies: ["AlebrijeCore"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "CatalogLintTests",
+            dependencies: ["catalog-lint"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(

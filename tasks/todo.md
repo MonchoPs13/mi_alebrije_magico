@@ -80,7 +80,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `ParentalGate/GateQuestion.swift`, `ParentalGate/ParentalGate.swift`, `Tests/…/ParentalGate/ParentalGateTests.swift`
   - Docs: module doc "Parental gate" section
 
-- [ ] **T14 — `catalog-lint` tool**
+- [x] **T14 — `catalog-lint` tool**
   - Acceptance: exit 0 on the sample fixture and 1 on each broken fixture, with specific messages; `--assets` reports missing `.imageset`s; `--strings` reports missing keys as warnings; `make catalog-check` skips with a clear message while the app catalog doesn't exist.
   - Verify: `make core-test` (tests use `@testable import catalog_lint`); `swift run … catalog-lint Tests/…/Fixtures/catalog.sample.json`
   - Files: `Package.swift`, `Sources/catalog-lint/main.swift`, `Sources/catalog-lint/CatalogLinter.swift`, `Tests/CatalogLintTests/CatalogLinterTests.swift`, `Makefile`

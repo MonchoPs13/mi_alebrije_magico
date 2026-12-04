@@ -25,6 +25,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
+| Tool | `Sources/catalog-lint/` | `catalog-lint` command (not part of the library) | ✅ |
 
 Every public declaration has a `///` comment; `make lint` fails otherwise. Build the DocC reference on a Mac with `make docs`.
 
@@ -378,9 +379,21 @@ let key = facts.next(using: &rng)                                    // never th
 
 How it avoids repeats without retry loops: it draws from the other `count − 1` items and skips over the previous index. One draw per call, so it's deterministic with a seeded generator. Duplicates in the list are removed up front; a one-item list returns that item every time.
 
+### `catalog-lint`: checking content without Xcode
+
+The package also builds a small command-line tool that checks the app's catalog, art and strings on Linux or Mac. Content editors run it with `make catalog-check`; how to use it is in [Add catalog content](../guides/add-catalog-content.md).
+
+| Check | Source | Severity |
+|---|---|---|
+| Every catalog rule | `Catalog.lint(_:)` | errors and warnings |
+| Each image in `catalog.requiredAssetNames()` has a `<name>.imageset` (`--assets`) | file system | error |
+| Each `catalog.<id>` and fact key is in the String Catalog (`--strings`) | `Localizable.xcstrings` JSON | warning |
+
+The tool is the only code in the package that reads files. Its logic is in `CatalogLinter` (`Sources/catalog-lint/`), tested by the `CatalogLintTests` target; `CatalogLintCommand` is just the `@main` entry point.
+
 ## 4. State and lifecycle
 
-Everything in AlebrijeCore is a value type or a pure function. It holds no global state and performs no I/O. Lifetimes are decided by the app wrappers that own the values.
+Everything in AlebrijeCore is a value type or a pure function. It holds no global state and performs no I/O (only the separate `catalog-lint` tool reads files). Lifetimes are decided by the app wrappers that own the values.
 
 ## 5. Extension points
 
@@ -412,7 +425,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 
 ## 7. Tests
 
-`Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, mirroring the source folders. Run them with `make core-test`.
+`Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, mirroring the source folders, plus `Tests/CatalogLintTests/` for the tool. Run them with `make core-test`.
 
 | Area | Test file | Covers |
 |---|---|---|
@@ -420,6 +433,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| catalog-lint | `Tests/CatalogLintTests/CatalogLinterTests.swift` (separate target) | Argument parsing, sample passes with warnings, broken catalog fails with each error, unreadable file, missing images (groups count), missing strings |
 | Parental gate | `ParentalGate/ParentalGateTests.swift` | Ranges over 1,000 draws covering all 63 pairs, no repeated question, answer digits, clamping, pass, new question on a wrong answer, lock-out on the third, pass after two mistakes, final outcomes |
 | Storage | `Storage/StorageTests.swift` | Path formats, reading paths back (any UUID case), invalid paths, orphans found and kept, unknown files in managed folders, store and outside files never reported, photo and alebrije IDs kept separate |
 | Navigation | `Navigation/NavigationTests.swift` | Every PDF §4 flow, "Atrás" from all three sources, guest draft play, play refused from 4/5/7, "Galería" from everywhere, the full `galleryRequest` matrix, launch routing, profile limit, Tomar nueva foto for guest/0/1/2+ |
