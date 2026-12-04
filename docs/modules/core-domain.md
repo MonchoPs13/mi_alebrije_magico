@@ -23,7 +23,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | ✅ |
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
-| Storage | `Storage/` | `FileLayout`, `OrphanFinder` | Planned (T12) |
+| Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | Planned (T13) |
 
 Every public declaration has a `///` comment; `make lint` fails otherwise. Build the DocC reference on a Mac with `make docs`.
@@ -318,6 +318,22 @@ Two kinds of "going back" are kept apart on purpose (PDF §3):
 | Can another profile be made? Show "+ Nuevo perfil"? | `ProfileRules.canCreate(count:)` | `false` at 6 |
 | What does "Tomar nueva foto" do? | `TakePhotoDecision.decide(isGuest:alebrijeIDs:)` | `.needsProfile` (guest), `.createFirst` (0), `.play(id)` (1), `.pickAlebrije` (2+) |
 
+### Storage rules: image files on disk
+
+The database keeps only small rows; images live as files in Application Support (PDF §7). The core decides their names and which ones are garbage; the `persistence` module does the actual reading, writing and deleting.
+
+```
+Application Support/
+  MiAlebrije.store                 SwiftData store            FileLayout.storeFileName
+  Thumbnails/{alebrijeID}.png      gallery thumbnail          FileLayout.thumbnail(alebrije:)
+  Photos/{photoID}.jpg             photo                      FileLayout.photo(_:)
+  Photos/{photoID}_thumb.jpg       album thumbnail            FileLayout.photoThumbnail(_:)
+```
+
+`FileLayout.owner(of:)` reads a path back into the row it belongs to.
+
+**Cleaning up after a crash.** Saves write the image file first and the row second (PDF §12), so a crash in between leaves a file with no row. On launch, `persistence` lists `Thumbnails/` and `Photos/` and deletes what `OrphanFinder.orphans(onDisk:alebrijeIDs:photoIDs:)` returns: files whose row is gone, and unrecognized files in those two folders. Nothing outside them is ever reported, so the cleanup can't delete the database even if it's called with a full directory listing.
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -367,6 +383,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
 - **Build image names only with `AssetNames`.** A name built by hand elsewhere won't be checked by `catalog-lint`.
 - **Don't add defensive checks for things a `Catalog` guarantees** (defaults, poses, anchors, attach points). Add a validation rule instead.
+- **Build file paths only with `FileLayout`.** A path built by hand could be mistaken for an orphan and deleted on the next launch.
 - **Don't navigate by editing the path in views.** Call a `NavigationModel` method, so every flow is covered by the tests.
 - **All workshop edits go through `DraftState.apply`.** Mutating `config` some other way would skip undo and save tracking.
 - **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
@@ -384,6 +401,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Storage | `Storage/StorageTests.swift` | Path formats, reading paths back (any UUID case), invalid paths, orphans found and kept, unknown files in managed folders, store and outside files never reported, photo and alebrije IDs kept separate |
 | Navigation | `Navigation/NavigationTests.swift` | Every PDF §4 flow, "Atrás" from all three sources, guest draft play, play refused from 4/5/7, "Galería" from everywhere, the full `galleryRequest` matrix, launch routing, profile limit, Tomar nueva foto for guest/0/1/2+ |
 | Names | `Validation/NameValidatorTests.swift` | Empty cases, stripping emoji/digits/symbols, Spanish letters kept, decomposed accents, other scripts removed, spaces, 12/15 limits, uniqueness ignoring case and accents, blocking whole and joined words, no substring false positives, list parsing, every bundled entry blocked, ordinary names allowed |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |

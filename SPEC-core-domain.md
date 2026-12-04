@@ -272,12 +272,13 @@ public enum FileLayout {
     public static func photoThumbnail(_ id: UUID) -> String        // "Photos/<uuid>_thumb.jpg"
     public static let storeFileName = "MiAlebrije.store"
 }
+public enum FileOwner { case alebrijeThumbnail(UUID), photo(UUID), photoThumbnail(UUID) }   // FileLayout.owner(of:)
 public enum OrphanFinder {
-    /// Relative paths on disk that no database row points to. Unknown files are reported too.
+    /// Relative paths on disk that no database row points to. Unknown files in the app's folders are reported too.
     public static func orphans(onDisk: [String], alebrijeIDs: Set<UUID>, photoIDs: Set<UUID>) -> [String]
 }
 ```
-The store file and its `-wal` and `-shm` files are never reported as orphans.
+Only files inside `Thumbnails/` and `Photos/` can ever be reported, so the store, its `-wal` and `-shm` files and anything else in Application Support are never touched. *(Tightened during T12: originally only the store files were excluded.)*
 
 ---
 

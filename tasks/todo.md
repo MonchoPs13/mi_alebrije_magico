@@ -68,7 +68,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Geometry/CreatureLayout.swift`, `Geometry/StickerPoseMapper.swift`, `Tests/…/Geometry/CreatureLayoutTests.swift`, `Tests/…/Geometry/StickerPoseMapperTests.swift`
   - Docs: module doc "Layout" section, with an annotated diagram of artboard, anchor and attach
 
-- [ ] **T12 — Storage rules**
+- [x] **T12 — Storage rules**
   - Acceptance: path formats match PDF §7; `OrphanFinder` reports unknown files and files without rows, keeps files whose rows exist, and ignores the store and its `-wal` and `-shm` files.
   - Verify: `make core-test`
   - Files: `Storage/FileLayout.swift`, `Storage/OrphanFinder.swift`, `Tests/…/Storage/StorageTests.swift`
