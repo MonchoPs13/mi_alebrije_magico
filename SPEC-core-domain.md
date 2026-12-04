@@ -250,14 +250,18 @@ public enum ProfileRules { public static let maxProfiles = 6; public static func
 
 ### 2.7 Parental gate (`ParentalGate/`) — PDF §5 Screen 9, §10
 ```swift
-public struct GateQuestion { public let lhs: Int /* 11…19 */, rhs: Int /* 3…9 */; public var answer: Int { lhs * rhs } }
+public struct GateQuestion { public let lhs: Int /* 11…19 */, rhs: Int /* 3…9 */; public var answer: Int { lhs * rhs }
+    public static func random(excluding previous: GateQuestion?, using: inout some RandomNumberGenerator) -> GateQuestion }
 public struct ParentalGate {
-    public init(rng: some RandomNumberGenerator)       // stored type-erased and Sendable
-    public private(set) var question: GateQuestion
-    public mutating func submit(_ answer: Int) -> GateOutcome   // .passed / .tryAgain(new question) / .lockedOut (3rd miss)
+    public init(using rng: inout some RandomNumberGenerator)
+    public private(set) var question: GateQuestion, wrongAnswers: Int, status: Status   // .asking / .passed / .lockedOut
+    public mutating func submit(_ answer: Int, using rng: inout some RandomNumberGenerator) -> Outcome
+        // .passed / .tryAgain(new question) / .lockedOut (3rd miss); final once passed or locked out
 }
 ```
 The core holds no Spanish text. The app spells the numbers with the `es-MX` locale's spell-out number format and the key `gate.question`, giving "¿Cuánto es doce por siete?". A new question is never the same pair as the previous one.
+
+*(Updated during T13: the random generator is passed to `init` and `submit` instead of being stored, so the gate is a plain value.)*
 
 ### 2.8 Content (`Content/`) — PDF §9
 - `NonRepeatingPicker<Item>`: `init?(_ items:)` returns `nil` for an empty list and removes duplicates. `next(using:) -> Item` never returns the same item twice in a row, except when the list has only one item.

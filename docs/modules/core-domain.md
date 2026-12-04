@@ -24,7 +24,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
-| Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | Planned (T13) |
+| Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
 
 Every public declaration has a `///` comment; `make lint` fails otherwise. Build the DocC reference on a Mac with `make docs`.
 
@@ -334,6 +334,25 @@ Application Support/
 
 **Cleaning up after a crash.** Saves write the image file first and the row second (PDF §12), so a crash in between leaves a file with no row. On launch, `persistence` lists `Thumbnails/` and `Photos/` and deletes what `OrphanFinder.orphans(onDisk:alebrijeIDs:photoIDs:)` returns: files whose row is gone, and unrecognized files in those two folders. Nothing outside them is ever reported, so the cleanup can't delete the database even if it's called with a full directory listing.
 
+### Parental gate
+
+Before Control parental, sharing a photo, or opening anything outside the app, a grown-up answers a multiplication written in words (PDF §5 Screen 9, §10). The reusable `ParentalGateView` (module `parental`) shows the question and a number pad; `ParentalGate` decides what happens:
+
+```swift
+var gate = ParentalGate(using: &rng)
+// show: "¿Cuánto es \(spellOut(gate.question.lhs)) por \(spellOut(gate.question.rhs))?"
+switch gate.submit(typedNumber, using: &rng) {
+case .passed: completion(true)                        // go ahead with the protected action
+case .tryAgain(let next): show(next)                  // wrong: a different question
+case .lockedOut: dismiss(); completion(false)         // 3rd wrong answer: close
+}
+```
+
+- Numbers are 11–19 times 3–9: 63 possible questions, answers up to 171 (3 digits, `GateQuestion.maxAnswerDigits`).
+- A new question never repeats the previous one.
+- Once passed or locked out, the gate is final; a new attempt needs a new `ParentalGate`.
+- The core holds only numbers. Spanish words come from the app (spell-out number format, `gate.question` string), so the gate is translatable. Answers are typed, never offered as buttons a child could guess.
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -401,6 +420,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Parental gate | `ParentalGate/ParentalGateTests.swift` | Ranges over 1,000 draws covering all 63 pairs, no repeated question, answer digits, clamping, pass, new question on a wrong answer, lock-out on the third, pass after two mistakes, final outcomes |
 | Storage | `Storage/StorageTests.swift` | Path formats, reading paths back (any UUID case), invalid paths, orphans found and kept, unknown files in managed folders, store and outside files never reported, photo and alebrije IDs kept separate |
 | Navigation | `Navigation/NavigationTests.swift` | Every PDF §4 flow, "Atrás" from all three sources, guest draft play, play refused from 4/5/7, "Galería" from everywhere, the full `galleryRequest` matrix, launch routing, profile limit, Tomar nueva foto for guest/0/1/2+ |
 | Names | `Validation/NameValidatorTests.swift` | Empty cases, stripping emoji/digits/symbols, Spanish letters kept, decomposed accents, other scripts removed, spaces, 12/15 limits, uniqueness ignoring case and accents, blocking whole and joined words, no substring false positives, list parsing, every bundled entry blocked, ordinary names allowed |

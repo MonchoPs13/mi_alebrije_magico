@@ -74,7 +74,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Storage/FileLayout.swift`, `Storage/OrphanFinder.swift`, `Tests/…/Storage/StorageTests.swift`
   - Docs: module doc "Storage" section
 
-- [ ] **T13 — Parental gate logic**
+- [x] **T13 — Parental gate logic**
   - Acceptance: operands are always in 11…19 × 3…9 over 1,000 seeded draws; correct → `.passed`; wrong → a new question different from the last; 3rd wrong → `.lockedOut`; no Spanish text in the core.
   - Verify: `make core-test`
   - Files: `ParentalGate/GateQuestion.swift`, `ParentalGate/ParentalGate.swift`, `Tests/…/ParentalGate/ParentalGateTests.swift`
