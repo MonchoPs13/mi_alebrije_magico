@@ -8,7 +8,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Makefile`, `.swift-format`, `README.md`, `Package.swift`, `Sources/AlebrijeCore/AlebrijeCore.swift`, `Tests/AlebrijeCoreTests/SmokeTests.swift`
   - Docs: `docs/README.md`, `docs/guides/setup-linux.md`, `docs/adr/0000-template.md`, `0001-record-architecture-decisions.md`, `0002-hybrid-core-package.md`
 
-- [ ] **T2 — Geometry primitives**
+- [x] **T2 — Geometry primitives**
   - Acceptance: `NormalizedPoint` and `Affine2D` encode as `[x, y]` and `[a, b, c, d, tx, ty]`; `applying`, `concatenating`, `inverted`, `rotation` and `scale` are correct; inverse round trip within 1e-9.
   - Verify: `make core-test`
   - Files: `Sources/AlebrijeCore/Geometry/NormalizedPoint.swift`, `Geometry/Affine2D.swift`, `Tests/…/Geometry/Affine2DTests.swift`
