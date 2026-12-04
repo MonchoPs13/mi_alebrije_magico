@@ -15,7 +15,7 @@ extension CatalogItem {
 
     /// The image asset of the item's thumbnail, e.g. `"thumb_body_jaguar"`.
     public var thumbnailAsset: String {
-        "thumb_\(id)"
+        AssetNames.thumbnail(id)
     }
 }
 

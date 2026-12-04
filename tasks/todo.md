@@ -38,10 +38,10 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Catalog/ResolvedAlebrije.swift`, `Catalog/Catalog+Resolve.swift`, `Tests/…/Catalog/CatalogResolveTests.swift`
   - Docs: `docs/architecture/catalog.md` "Fallbacks"; module doc "Catalog" section
 
-- [ ] **T7 — Required assets** *(validation itself was done in T5)*
+- [x] **T7 — Required assets** *(validation itself was done in T5)*
   - Acceptance: `requiredAssetNames()` follows the naming rules (line, shading, masks per body variant and per part; thumbnails; color pots, pattern tiles, stickers, scenes, avatars), tested against the sample catalog.
   - Verify: `make core-test`
-  - Files: `Catalog/Catalog+Assets.swift`, `Tests/…/Catalog/CatalogAssetTests.swift`
+  - Files: `Catalog/AssetNames.swift`, `Tests/…/Catalog/CatalogAssetTests.swift`
   - Docs: `docs/architecture/catalog.md` "Art files" section
 
 - [ ] **T8 — Config edits, UndoStack, DraftState** · ⛳ checkpoint

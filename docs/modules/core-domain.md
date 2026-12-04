@@ -18,7 +18,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Geometry | `Geometry/` | `NormalizedPoint`, `Affine2D` | ✅ |
 | Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
 | Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
-| Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ loading, validation, `resolve` · assets (T7) planned |
+| Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ |
 | Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
 | Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
@@ -169,6 +169,7 @@ Types:
 | `PaintColor`, `PatternDefinition`, `ShineDefinition`, `StickerDefinition`, `SceneDefinition`, `AvatarDefinition` | The other content lists |
 | `CatalogItem` | What they all share: an `id`, plus derived `nameKey` (`catalog.<id>`) and `thumbnailAsset` (`thumb_<id>`) |
 | `ResolvedAlebrije` | A design checked against the catalog: cleaned `config`, the part definitions (`head`, `body`, `wings?`, `tail`), `partsInDrawOrder`, `wasRepaired` |
+| `AssetNames` | The one place image names are built: `lineArt`, `shading`, `mask`, `thumbnail`. `catalog.requiredAssetNames()` lists every image a catalog needs |
 | `CatalogIssue` | One problem: `severity` (`.error`/`.warning`), `path` such as `parts[body_ave].variants.sitting`, `message` |
 
 ### Randomness and content
@@ -215,6 +216,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 - **Foundation only.** Don't import SwiftUI, SwiftData, UIKit, CoreGraphics or Observation here. Don't use Apple-only Foundation APIs such as `String.applyingTransform`; they don't exist on Linux.
 - **Geometry JSON shapes are part of saved data.** Changing how `NormalizedPoint` or `Affine2D` encode breaks every saved alebrije and the catalog. Treat it as a schema change ("Ask first" in SPEC.md §9).
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
+- **Build image names only with `AssetNames`.** A name built by hand elsewhere won't be checked by `catalog-lint`.
 - **Don't add defensive checks for things a `Catalog` guarantees** (defaults, poses, anchors, attach points). Add a validation rule instead.
 - **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
 - **Never edit an old fixture** (`config-v1.json`…). It stands for data already on children's devices.
@@ -228,7 +230,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Area | Test file | Covers |
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
-| Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order |
+| Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 

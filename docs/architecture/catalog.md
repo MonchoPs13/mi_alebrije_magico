@@ -93,6 +93,23 @@ Every key is required. Lists keep their order: it's the order the trays, carouse
 
 All coordinates are on the shared **1024 × 1024 artboard**, normalized to 0…1, with y growing downward.
 
+## Art files
+
+Every image name is derived from catalog IDs by `AssetNames` in AlebrijeCore. The renderer loads art with the same functions, and `Catalog.requiredAssetNames()` lists every file a catalog needs, which `catalog-lint --assets` checks against `Assets.xcassets`.
+
+| Content | Images (example) |
+|---|---|
+| Head, wings, tail | `<id>_line`, `<id>_shading`, `<id>_<region>` for each region, `thumb_<id>`. E.g. `head_xolo_line`, `head_xolo_shading`, `head_xolo_base`, `head_xolo_ears`, `thumb_head_xolo` |
+| Body | For **each** pose's `asset`: `<asset>_line`, `<asset>_shading`, `<asset>_<region>`; plus one `thumb_<id>`. E.g. `body_ave_sitting_belly` |
+| Color | `<id>`: the paint pot |
+| Pattern | `<id>`: the seamless tile, also shown in the tray |
+| Sticker | `<id>` |
+| Avatar | `<id>` |
+| Scene | `<id>`: the background; `thumb_<id>`: the panel thumbnail |
+| Shine | `thumb_<id>`: the tray icon. The effect itself is drawn in code |
+
+Layers per part, bottom to top (PDF §6): region masks (alpha; a pixel belongs to a region when alpha > 0.5), shading (multiply, ~20%), line art. All on the same 1024 × 1024 artboard.
+
 ## Validation rules
 
 **Errors** (the catalog is refused):
