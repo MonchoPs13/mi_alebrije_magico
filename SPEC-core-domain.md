@@ -218,29 +218,30 @@ public enum StickerPoseMapper {
 
 ### 2.6 Navigation (`Navigation/`) — PDF §4, §8 "Navigation"
 ```swift
-public enum Route: Hashable, Codable { case gallery, builder, decorator, ofrenda, photos,
-                                       play(alebrijeID: UUID, source: PlaySource) }
+public enum Route: Hashable, Codable { case builder, decorator, ofrenda, photos, play(PlaySubject, source: PlaySource) }
+public enum PlaySubject: Hashable, Codable { case alebrije(UUID), draft }      // .draft: a guest playing without saving
 public enum PlaySource: Codable { case ofrenda, gallery, photos }
 public enum LaunchDestination { case createProfile, pickProfile }      // PDF Screen 1 routing
 public struct NavigationModel {                                        // the logic behind the app's @Observable Router
-    public private(set) var path: [Route]
-    public mutating func goToGallery()                     // path = [.gallery]
-    public mutating func back()                            // removeLast; never empties below [.gallery]
-    public mutating func startNewAlebrije()                // path = [.gallery, .builder]
-    public mutating func edit()                            // path = [.gallery, .builder]
+    public private(set) var path: [Route]                  // screens ABOVE the gallery; [] = gallery showing
+    public var top: Route?, isInWorkshop: Bool
+    public mutating func goToGallery()                     // path = []
+    public mutating func back()                            // removeLast; nothing at the gallery
+    public mutating func openWorkshop()                    // path = [.builder]   (+ Crear Alebrije, Editar, "¡Primero crea un alebrije!")
     public mutating func next()                            // builder → decorator → ofrenda
-    public mutating func play(_ id: UUID)                  // push .play with source inferred from the top route
-    public mutating func finishWorkshop()                  // Terminar ✔ → [.gallery]
-    public mutating func openPhotos()
+    public mutating func play(_ subject: PlaySubject) -> Bool   // push .play with source inferred from the top; false from 4, 5 or 7
+    public mutating func finishWorkshop()                  // Terminar ✔ → []
+    public mutating func openPhotos()                      // path = [.photos]
     public func galleryRequest(hasUnsavedChanges: Bool) -> GalleryRequest   // .go or .confirmDiscard (PDF §3)
     public static func launchDestination(profileCount: Int) -> LaunchDestination
 }
-public enum TakePhotoDecision { case createFirst, play(UUID), pickAlebrije }   // PDF Screen 8 table
+public enum TakePhotoDecision { case needsProfile, createFirst, play(UUID), pickAlebrije   // PDF Screen 8 table
+    public static func decide(isGuest: Bool, alebrijeIDs: [UUID]) -> TakePhotoDecision }
 public enum ProfileRules { public static let maxProfiles = 6; public static func canCreate(count: Int) -> Bool }
 ```
 `.confirmDiscard` is returned only when the top route is `.builder`, `.decorator` or `.ofrenda` **and** there are unsaved changes.
 
-"+ Crear Alebrije" from the "¡Primero crea un alebrije!" sheet uses `startNewAlebrije()`, so Terminar ✔ lands in the gallery as usual.
+*(Updated during T10. Mi Galería is the `NavigationStack`'s root view, so it isn't a route and an empty path means "gallery". `play` takes a `PlaySubject`, because guests open ¡A Jugar! from Screen 6 with an unsaved draft that has no ID (PDF Screen 6). `startNewAlebrije()` and `edit()` became one `openWorkshop()`. `TakePhotoDecision` includes the guest case.)*
 
 ### 2.7 Parental gate (`ParentalGate/`) — PDF §5 Screen 9, §10
 ```swift

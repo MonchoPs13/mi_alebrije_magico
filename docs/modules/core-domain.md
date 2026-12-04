@@ -21,7 +21,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ |
 | Editing | `Editing/` | config edits, `PartSelection`, `UndoStack`, `DraftState`, `DraftChange`, `EditError` | ✅ |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | ✅ |
-| Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
+| Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper` | Planned (T11) |
 | Storage | `Storage/` | `FileLayout`, `OrphanFinder` | Planned (T12) |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | Planned (T13) |
@@ -243,6 +243,41 @@ case .failure(let failure): ghost.say(failure.messageKey)             // shake +
 
 **Blocked words** live in `MiAlebrije/Resources/blocked-words.txt`: one entry per line, `#` for comments. Entries and names are compared after folding case and accents and removing spaces and hyphens, so `hijo de puta` also catches "Hijo-de-Puta" and "pen dejo" is caught as "pendejo". Matching is **whole words only**: "Computadora" and "Disputa" are fine. The list is a **draft** that the product owner and cultural adviser must review before release; words that are also ordinary names or objects (concha, perra, pito…) are deliberately left out and listed in the file's header for that review.
 
+### Navigation: where every button goes
+
+The app has one `NavigationStack`, owned by `Router` (module `profiles-gallery`), whose rules live in `NavigationModel`. Mi Galería is the stack's **root view**, so `path` holds only the screens above it; `path == []` means the gallery is showing. Loading and profiles (Screens 1–2) are outside the stack, in a root switch; the alebrije picker, the parental gate and Control parental are sheets.
+
+```mermaid
+flowchart LR
+  G((Mi Galería<br/>path = empty)) -- "+ Crear Alebrije / Editar<br/>openWorkshop()" --> B[4 builder]
+  B -- "Siguiente → next()" --> D[5 decorator]
+  D -- "Siguiente → next()" --> O[6 ofrenda]
+  O -- "Terminar ✔ finishWorkshop()" --> G
+  G -- "Mis Fotos openPhotos()" --> P[8 photos]
+  G -- "¡A Jugar! play()" --> J[7 play<br/>source: gallery]
+  O -- "¡A Jugar! play()" --> J2[7 play<br/>source: ofrenda]
+  P -- "Tomar nueva foto play()" --> J3[7 play<br/>source: photos]
+```
+
+Two kinds of "going back" are kept apart on purpose (PDF §3):
+
+| Button | Call | Effect |
+|---|---|---|
+| "🏠 Galería" (Screens 4–8) | `galleryRequest(hasUnsavedChanges:)` then `goToGallery()` | Always to the gallery. In the workshop with unsaved changes, `.confirmDiscard` means: ask "¿Salir sin guardar?" first |
+| "← Anterior" (5, 6), "← Atrás" (7) | `back()` | One screen down the stack |
+
+**How "← Atrás" knows where to go.** `play(_:)` pushes ¡A Jugar! **on top of the screen it was opened from** and records that screen as `source`. Stepping back is then just popping the stack: from Screen 6 you land on Screen 6, from Mis fotos on Mis fotos, from the gallery on the gallery. `play` refuses (returns `false`) from Screens 4, 5 and 7, which have no ¡A Jugar! button.
+
+**What ¡A Jugar! shows** is a `PlaySubject`: `.alebrije(id)` for a saved one, or `.draft` for a guest who plays from Screen 6 without saving.
+
+**Decisions** that screens ask the core instead of hard-coding:
+
+| Question | Call | Answers |
+|---|---|---|
+| Where does Screen 1 go? | `NavigationModel.launchDestination(profileCount:)` | `.createProfile` (none yet) or `.pickProfile`. Never straight into the last profile: siblings share devices |
+| Can another profile be made? Show "+ Nuevo perfil"? | `ProfileRules.canCreate(count:)` | `false` at 6 |
+| What does "Tomar nueva foto" do? | `TakePhotoDecision.decide(isGuest:alebrijeIDs:)` | `.needsProfile` (guest), `.createFirst` (0), `.play(id)` (1), `.pickAlebrije` (2+) |
+
 ### Randomness and content
 
 **Randomness is always injected.** No core function calls the system random source. Anything random takes an `inout some RandomNumberGenerator`:
@@ -280,6 +315,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Add a part, color, pattern, sticker, scene, avatar, fact or name | No code: add art and an entry to `catalog.json` ([catalog reference](../architecture/catalog.md)); add its `catalog.<id>` string |
 | Add a catalog rule | Add a check in `Catalog/CatalogValidator.swift` (error if the app can't work without it, warning otherwise), a `Breakage` case in `CatalogValidationTests`, and a line in [architecture/catalog.md](../architecture/catalog.md) |
 | Add a new editing action | Add a mutating method on `AlebrijeConfig` in `Editing/AlebrijeConfig+Edits.swift`, a `DraftChange` case and its line in `apply`; add it to `decorationChanges` in `EditingTests` so undo is checked. Part-swapping actions must return `true` from `changesParts` |
+| Add a screen to the stack | Add a `Route` case (and to `isWorkshop` if it edits the draft), the method that pushes it in `NavigationModel`, flow tests in `NavigationTests`; then the view in the app's `Router` destination switch. See `docs/guides/add-a-screen.md` (added with `profiles-gallery`) |
 | Block another word | Add a line to `MiAlebrije/Resources/blocked-words.txt`. No code. The test `bundledListWorks` checks that every entry is caught; add a name to `bundledListAllowsNames` if you worry about false positives |
 | Show facts or names somewhere new | Keep one `FactProvider` / `RandomNameProvider` per screen (they remember the last pick) and pass the app's random generator |
 | Add a new kind of decoration to a region | Add an optional field to `RegionStyle` (optional fields need no migration), update `isEmpty`, add a round-trip test |
@@ -291,6 +327,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 - **Rotation direction:** because y grows downward, a positive angle turns clockwise on screen.
 - **Build image names only with `AssetNames`.** A name built by hand elsewhere won't be checked by `catalog-lint`.
 - **Don't add defensive checks for things a `Catalog` guarantees** (defaults, poses, anchors, attach points). Add a validation rule instead.
+- **Don't navigate by editing the path in views.** Call a `NavigationModel` method, so every flow is covered by the tests.
 - **All workshop edits go through `DraftState.apply`.** Mutating `config` some other way would skip undo and save tracking.
 - **Never encode a config with `JSONEncoder` directly.** Use `ConfigCodec`, which sorts keys and stamps the current version.
 - **Never edit an old fixture** (`config-v1.json`…). It stands for data already on children's devices.
@@ -306,6 +343,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Navigation | `Navigation/NavigationTests.swift` | Every PDF §4 flow, "Atrás" from all three sources, guest draft play, play refused from 4/5/7, "Galería" from everywhere, the full `galleryRequest` matrix, launch routing, profile limit, Tomar nueva foto for guest/0/1/2+ |
 | Names | `Validation/NameValidatorTests.swift` | Empty cases, stripping emoji/digits/symbols, Spanish letters kept, decomposed accents, other scripts removed, spaces, 12/15 limits, uniqueness ignoring case and accents, blocking whole and joined words, no substring false positives, list parsing, every bundled entry blocked, ordinary names allowed |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |

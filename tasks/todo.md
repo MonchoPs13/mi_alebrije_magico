@@ -56,7 +56,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Validation/NameValidator.swift`, `Validation/BlockedWords.swift`, `Tests/…/Validation/NameValidatorTests.swift`, `MiAlebrije/Resources/blocked-words.txt`
   - Docs: module doc "Names" section; row in `docs/qa/acceptance-matrix.md` for "list reviewed by product owner and cultural adviser" (manual, pending)
 
-- [ ] **T10 — Navigation rules**
+- [x] **T10 — Navigation rules**
   - Acceptance: path tests for every PDF §4 flow; `back()` from `.play` returns to the source in all 3 cases and never empties below `[.gallery]`; full `galleryRequest` matrix; `launchDestination` for 0 and ≥1 profiles; `ProfileRules` limit of 6; `TakePhotoDecision` for 0, 1 and 2+ alebrijes.
   - Verify: `make core-test`
   - Files: `Navigation/Route.swift`, `Navigation/NavigationModel.swift`, `Navigation/Decisions.swift` (`TakePhotoDecision`, `LaunchDestination`, `ProfileRules`, `GalleryRequest`), `Tests/…/Navigation/NavigationTests.swift`
