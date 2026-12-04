@@ -1,6 +1,6 @@
 # Spec: `core-domain` — AlebrijeCore package
 
-> **Status:** Approved 2026-12-04 · **Milestone:** M0 · **Depends on:** —
+> **Status:** Approved and built 2026-12-04 (T1–T15) · **Milestone:** M0 · **Depends on:** —
 > **Parent:** [SPEC.md](SPEC.md) §2 (capability map). Product rules come from the PDF, cited as "PDF §n".
 > Everything in `SPEC.md` (style, testing, docs, boundaries) applies here. This file only adds what is specific to this module.
 

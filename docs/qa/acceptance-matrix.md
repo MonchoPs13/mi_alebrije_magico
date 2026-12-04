@@ -1,0 +1,125 @@
+# Acceptance matrix
+
+Every acceptance criterion in PDF §5 and every target in PDF §12, with what checks it. A module isn't done until its rows are filled in (SPEC.md §7 "Traceability"); at release, no row may be pending.
+
+**Status:** ✅ checked by an automated test · 🧩 the rule's logic is tested in `core-domain`; the screen or device part is still pending in the named module · ⏳ pending in the named module · 🖐 manual check (steps written when the module is built)
+
+Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unless they say otherwise. Last updated: 2026-12-04 (end of `core-domain`).
+
+## Screen 1 — Pantalla de carga
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S1.1 | No white flash between launch and the loading screen | profiles-gallery | Launch screen on device | ⏳ 🖐 |
+| S1.2 | The bar never goes backwards and reaches 100% before the transition | profiles-gallery | — | ⏳ |
+| S1.3 | A fact is visible for at least 3 s | profiles-gallery | Fact choice without repeats: `Content/ContentTests.swift` › "Never returns the same item twice in a row" | 🧩 |
+| S1.4 | Routing is correct with 0 profiles and with 1 or more | profiles-gallery | `Navigation/NavigationTests.swift` › "Loading goes to profile creation with no profiles…" | 🧩 |
+
+## Screen 2 — Perfil Mágico
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S2.1 | A profile can be created with only an avatar and a name | profiles-gallery | — | ⏳ |
+| S2.2 | Invalid names show a friendly message and never crash the app | profiles-gallery | `Validation/NameValidatorTests.swift` (all suites): every failure maps to a message key, never throws | 🧩 |
+| S2.3 | A seventh profile cannot be created | profiles-gallery, persistence | `Navigation/NavigationTests.swift` › "At most 6 profiles" | 🧩 |
+| S2.4 | Guest mode reaches the gallery in one tap | profiles-gallery | — | ⏳ |
+| S2.5 | "Papás" always shows the parental gate first | parental | Gate logic: `ParentalGate/ParentalGateTests.swift` | 🧩 |
+| S2.6 | Username rules: 1–12 letters (á é í ó ú ü ñ), spaces, hyphens; emoji stripped; unique ignoring case and accents; blocked words | core-domain | `Validation/NameValidatorTests.swift` | ✅ |
+| S2.7 | The blocked-words list is reviewed by the product owner and the cultural adviser | release-polish | `MiAlebrije/Resources/blocked-words.txt` (DRAFT header) | ⏳ 🖐 |
+
+## Screen 3 — Mi Galería
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S3.1 | Empty and populated states render correctly | profiles-gallery | — | ⏳ |
+| S3.2 | Play, edit and delete all work directly from the gallery | ofrenda, play-photos | Navigation: `Navigation/NavigationTests.swift` › "Editar opens Screen 4…", "¡A Jugar! from the gallery…" | 🧩 |
+| S3.3 | Borrar always asks for confirmation | ofrenda | — | ⏳ |
+| S3.4 | Editing and saving updates the same alebrije; it doesn't create a copy | ofrenda, persistence | `Editing/EditingTests.swift` › "Saving marks the draft clean, and saving again keeps the same alebrije" | 🧩 |
+| S3.5 | Smooth scrolling at 60 fps with 100 alebrijes | profiles-gallery | — | ⏳ 🖐 |
+| S3.6 | The bottom buttons or the action bar are always visible | profiles-gallery | — | ⏳ |
+
+## Screen 4 — ¡Arma tu Alebrije!
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S4.1 | Every combination of parts renders with no gaps or overlaps (full heads × bodies matrix, with wings and tails) | rendering, builder | Placement math for every head × body × pose: `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…" | 🧩 |
+| S4.2 | Swapping a part updates the preview in under 100 ms | builder | — | ⏳ |
+| S4.3 | The active category is always clearly visible | builder | — | ⏳ |
+| S4.4 | Swapping a part resets that part's decoration; keeping it keeps decoration | core-domain | `Editing/EditingTests.swift` › "Swapping a part resets only…", "Picking the part that's already there…" | ✅ |
+| S4.5 | Sorpresa picks a random part in every category | core-domain, builder | `Editing/EditingTests.swift` › "Sorpresa picks real parts…" | 🧩 |
+
+## Screen 5 — ¡A decorar!
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S5.1 | Tapping on a border between regions fills the region under the finger, with no gaps or bleed | rendering, decorator | Touch → part coordinates: `Geometry/CreatureLayoutTests.swift` › "A touch converts back to the part's own artboard" | 🧩 |
+| S5.2 | Fills, patterns and shine never go outside the part's outline | rendering | — | ⏳ |
+| S5.3 | Undo restores the exact previous state for every action type | core-domain | `Editing/EditingTests.swift` › "Undo restores the exact previous design for every decoration action" (10 cases) | ✅ |
+| S5.4 | With 30 stickers and all shine effects on, the canvas holds 60 fps on the oldest supported device | decorator | — | ⏳ 🖐 |
+| S5.5 | At most 30 stickers; at most 30 undo steps; Borrar todo keeps the parts | core-domain | `Editing/EditingTests.swift` › "The 31st sticker is refused…", "Deshacer goes back at most 30 steps", "Removing a sticker and clearing decoration" | ✅ |
+
+## Screen 6 — ¡Listo para la Ofrenda!
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S6.1 | Saving takes under 500 ms, including the thumbnail | ofrenda | — | ⏳ |
+| S6.2 | Tapping ¡Guardar! several times doesn't create copies | ofrenda, persistence | `Editing/EditingTests.swift` › "Saving marks the draft clean, and saving again keeps the same alebrije" | 🧩 |
+| S6.3 | Editing an existing alebrije updates it in place | ofrenda, persistence | `Editing/EditingTests.swift` › "A fresh edit of a saved alebrije needs nothing" | 🧩 |
+| S6.4 | Closing the app right after saving doesn't lose the alebrije | persistence | — | ⏳ |
+| S6.5 | Guests are never shown a success message for something that wasn't saved | ofrenda | Guest play without saving: `Navigation/NavigationTests.swift` › "A guest plays the unsaved draft from Screen 6" | 🧩 |
+| S6.6 | Alebrije names: 1–15 characters, same character set and word filter as profiles | core-domain | `Validation/NameValidatorTests.swift` › "Profiles are cut to 12 characters, alebrijes to 15", "Alebrije names may repeat" | ✅ |
+
+## Screen 7 — ¡A Jugar!
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S7.1 | All 3 poses render correctly with every body, with wings and tail attached | rendering, play-photos | `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…" | 🧩 |
+| S7.2 | Volar is unavailable without wings and explains why | play-photos | `hasWings`: `Model/ConfigCodecTests.swift` › "Round trip keeps "Sin alas" (no wings)…" | 🧩 |
+| S7.3 | Decoration and stickers stay on the correct part in every pose | rendering | `Geometry/StickerPoseMapperTests.swift` (all) | 🧩 |
+| S7.4 | The photo matches what's on stage, with no UI elements | play-photos | — | ⏳ |
+| S7.5 | Taking and saving a photo takes under 1 s | play-photos | — | ⏳ |
+| S7.6 | "← Atrás" returns to the correct source screen | core-domain, play-photos | `Navigation/NavigationTests.swift` › "¡A Jugar! from Screen 6…", "…from the gallery…", "…from Mis fotos…" | ✅ |
+| S7.7 | No permission prompt ever appears | release-polish | — | ⏳ 🖐 |
+
+## Screen 8 — Mis fotos
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S8.1 | A photo taken on Screen 7 appears first in the album | play-photos | — | ⏳ |
+| S8.2 | All three "Tomar nueva foto" cases (0, 1, and 2 or more alebrijes) behave as in the table | core-domain, play-photos | `Navigation/NavigationTests.swift` › "Tomar nueva foto with 0, 1 and 2+ alebrijes, and as a guest" | 🧩 |
+| S8.3 | Compartir always requires the parental gate | parental | — | ⏳ |
+| S8.4 | Deleting a photo asks for confirmation and removes its files | play-photos, persistence | File paths: `Storage/StorageTests.swift` › "Paths follow PDF §7" | 🧩 |
+| S8.5 | Smooth scrolling with 200 photos | play-photos | — | ⏳ 🖐 |
+
+## Screen 9 — Control parental and parental gate
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| S9.1 | Gate: multiplication of 11–19 by 3–9; a wrong answer gives a new question; 3 wrong answers close it | core-domain | `ParentalGate/ParentalGateTests.swift` | ✅ |
+| S9.2 | Gate can't be dismissed by swiping, only with its close button; answers aren't offered as choices | parental | — | ⏳ |
+| S9.3 | Borrar perfil and Borrar todo ask for confirmation and delete alebrijes, photos and their files | parental, persistence | — | ⏳ |
+
+## Catalog and saved data (PDF §6, §7)
+
+| ID | Criterion | Module | Check | Status |
+|---|---|---|---|---|
+| C.1 | A saved ID that no longer exists falls back to the default part (or white for colors); the app never crashes over this | core-domain | `Catalog/CatalogResolveTests.swift` | ✅ |
+| C.2 | Adding content needs art and a JSON entry, no code | core-domain | `Catalog/CatalogDecodingTests.swift`, `Tests/CatalogLintTests/`, [guide](../guides/add-catalog-content.md) | ✅ |
+| C.3 | The design config is versioned and migrates | core-domain | `Model/ConfigCodecTests.swift` › "Migrates older versions step by step" | ✅ |
+| C.4 | Facts are reviewed by a cultural adviser before release | release-polish | — | ⏳ 🖐 |
+
+## Non-functional targets (PDF §12)
+
+| ID | Target | Module | Check | Status |
+|---|---|---|---|---|
+| P.1 | Cold launch to loading screen under 1 s | profiles-gallery | Instruments, oldest device | ⏳ 🖐 |
+| P.2 | Loading screen to Screen 2: 3 s minimum, 5 s maximum | profiles-gallery | — | ⏳ |
+| P.3 | Part swap, fill, pose or background change visible in under 100 ms | builder, decorator, play-photos | — | ⏳ |
+| P.4 | Save alebrije (with thumbnail) under 500 ms | ofrenda | — | ⏳ |
+| P.5 | Take and save a photo under 1 s | play-photos | — | ⏳ |
+| P.6 | 60 fps in the workshop and ¡A Jugar! | decorator, play-photos | — | ⏳ 🖐 |
+| P.7 | Memory in the decorator with all effects under 300 MB | decorator | Instruments | ⏳ 🖐 |
+| P.8 | Download size under 200 MB | release-polish | App Store Connect | ⏳ 🖐 |
+| D.1 | Atomic saves: image files first, then the SwiftData row | persistence | — | ⏳ |
+| D.2 | On launch, delete image files that have no database row | persistence | Which files: `Storage/StorageTests.swift` › OrphanFinder suite | 🧩 |
+| D.3 | With low storage, show "No hay espacio para guardar" instead of crashing | persistence | — | ⏳ |

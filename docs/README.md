@@ -8,11 +8,11 @@ This folder explains how the app is built, so that anyone can understand it and 
 
 | Folder | What's in it | Status |
 |---|---|---|
-| [`architecture/`](architecture/) | How the whole system fits together: layers, navigation, state, persistence, rendering, catalog | Grows with each module |
-| [`modules/`](modules/) | One page per module in the [capability map](../SPEC.md#2-capability-map-needs-approval-before-any-module-spec-is-written): purpose, public API, how it works, extension points, tests | One page per module as it is built |
-| [`guides/`](guides/) | Step-by-step how-tos: setup, adding content, adding a screen, changing the data model | Grows with each module |
+| [`architecture/`](architecture/) | How the whole system fits together: [overview](architecture/overview.md), [catalog](architecture/catalog.md); navigation, state, persistence and rendering pages come with their modules | Grows with each module |
+| [`modules/`](modules/) | One page per module in the [capability map](../SPEC.md#2-capability-map-needs-approval-before-any-module-spec-is-written): purpose, public API, how it works, extension points, tests | [core-domain](modules/core-domain.md) ✅ |
+| [`guides/`](guides/) | Step-by-step how-tos: [Linux setup](guides/setup-linux.md), [add catalog content](guides/add-catalog-content.md), [change the data model](guides/change-the-data-model.md); Mac setup and adding a screen come with the app modules | Grows with each module |
 | [`adr/`](adr/) | Architecture Decision Records: why things are the way they are | One per decision |
-| [`qa/`](qa/) | Acceptance matrix (PDF criterion → test) and performance measurements | Filled per module |
+| [`qa/`](qa/) | [Acceptance matrix](qa/acceptance-matrix.md) (PDF criterion → test); performance measurements come with the app | Filled per module |
 
 ## Modules at a glance
 
@@ -49,5 +49,6 @@ An arrow `A --> B` means *B depends on A*. Dependencies only point one way. `rel
 ## Where to start
 
 1. Set up your machine: [Linux](guides/setup-linux.md) (core logic) or macOS (full app, guide added with the `design-system` module).
-2. Read the decision records in [`adr/`](adr/) in order. They are short and explain the big choices.
-3. Read the page in [`modules/`](modules/) for the module you are about to change.
+2. Read the [architecture overview](architecture/overview.md) and the [glossary](glossary.md) (Spanish product terms).
+3. Read the decision records in [`adr/`](adr/) in order. They are short and explain the big choices.
+4. Read the page in [`modules/`](modules/) for the module you are about to change.

@@ -86,7 +86,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Package.swift`, `Sources/catalog-lint/main.swift`, `Sources/catalog-lint/CatalogLinter.swift`, `Tests/CatalogLintTests/CatalogLinterTests.swift`, `Makefile`
   - Docs: `docs/guides/add-catalog-content.md` (JSON and lint steps; the art steps come with `rendering`)
 
-- [ ] **T15 — Finish docs, coverage gate, acceptance matrix** · ⛳ checkpoint
+- [x] **T15 — Finish docs, coverage gate, acceptance matrix** · ⛳ checkpoint
   - Acceptance: every success criterion in SPEC-core-domain §8 is met; `make core-coverage` ≥ 90%; `docs/qa/acceptance-matrix.md` lists every PDF §5 and §12 criterion (core rows linked to tests, the rest "pending: <module-id>"); `docs/architecture/overview.md` has the module diagram; `docs/glossary.md` exists; the module doc answers the three questions in §8.6.
   - Verify: `make core-test && make core-coverage && make lint`; read the module doc against §8.6
   - Files: `Makefile` (`core-coverage`), `docs/architecture/overview.md`, `docs/glossary.md`, `docs/qa/acceptance-matrix.md`, `docs/modules/core-domain.md`

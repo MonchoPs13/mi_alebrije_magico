@@ -1,7 +1,7 @@
 # Module: `core-domain` (AlebrijeCore package)
 
 > **Spec:** [SPEC-core-domain.md](../../SPEC-core-domain.md) · **Code:** [`Packages/AlebrijeCore/`](../../Packages/AlebrijeCore/) · **Milestone:** M0 · **Depends on:** nothing
-> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Done (2026-12-04). 170 tests, 97.8% line coverage (`make core-coverage`). Acceptance rows: [qa/acceptance-matrix.md](../qa/acceptance-matrix.md).
 
 ## 1. Purpose
 
@@ -10,6 +10,17 @@ AlebrijeCore holds every rule of the app that can be written with Foundation alo
 The app target never re-implements these rules. Its `@Observable` classes and SwiftUI views wrap core types and call them.
 
 PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (gate logic), §12 (data-safety rules).
+
+## Quick answers
+
+| Question | Answer |
+|---|---|
+| Where do I add or change a rule for names? | `Sources/AlebrijeCore/Validation/NameValidator.swift` ([Names](#names-profile-and-alebrije-names)). Words to block go in `MiAlebrije/Resources/blocked-words.txt`, with no code change |
+| What happens when a saved alebrije uses a part, color or sticker that's no longer in the catalog? | `Catalog.resolve` repairs it: the slot's default part, white for colors, unknown patterns, shines and stickers dropped. It never fails ([Catalog](#catalog-the-content-the-app-offers), [fallback table](../architecture/catalog.md#fallbacks-for-saved-designs)) |
+| How does "← Atrás" on ¡A Jugar! know where to go? | `NavigationModel.play(_:)` pushes ¡A Jugar! on top of the screen it was opened from, so `back()` pops to it ([Navigation](#navigation-where-every-button-goes)) |
+| How do I add a part, color, sticker or fact? | No code: [Add catalog content](../guides/add-catalog-content.md), then `make catalog-check` |
+| How do I change what a saved alebrije looks like in JSON? | [Change the data model](../guides/change-the-data-model.md): bump `schemaVersion`, add a migration, freeze a fixture |
+| Why is undo so simple? | It stores whole design snapshots ([Editing and undo](#editing-and-undo-the-workshop-draft)) |
 
 ## 2. Public surface
 

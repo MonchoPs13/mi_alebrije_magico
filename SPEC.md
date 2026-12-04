@@ -94,7 +94,9 @@ A root `Makefile` wraps everything so that nobody has to remember flags. Raw com
 ```bash
 # One-time: install a Swift 6.x toolchain (swiftly, or the AUR package swift-bin on Arch) — see docs/guides/setup-linux.md
 make core-build      # swift build --package-path Packages/AlebrijeCore
-make core-test       # swift test  --package-path Packages/AlebrijeCore --enable-code-coverage
+make core-test       # swift test  --package-path Packages/AlebrijeCore
+make core-coverage   # same with coverage; fails below 90 % (scripts/coverage-check.swift)
+make catalog-check   # catalog-lint on MiAlebrije/Resources/catalog.json, its art and strings
 make format          # swift format --in-place --recursive Packages MiAlebrije MiAlebrijeTests MiAlebrijeUITests
 make lint            # swift format lint --strict --recursive Packages MiAlebrije MiAlebrijeTests MiAlebrijeUITests
 ```

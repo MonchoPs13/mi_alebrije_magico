@@ -1,0 +1,50 @@
+# Glossary
+
+The app is in Spanish (es-MX); the code and docs are in English. This page explains the Spanish product words that appear in code, docs and the PDF, and the project's own technical terms.
+
+## Product and cultural terms
+
+| Term | Meaning | In code |
+|---|---|---|
+| **Alebrije** | A brightly painted fantasy creature that mixes parts of different animals, a Mexican folk-art tradition (born in Mexico City in 1936 with Pedro Linares; carved in copal wood in Oaxaca) | `Alebrije` (SwiftData model), `AlebrijeConfig` (its design) |
+| **Día de Muertos** | Day of the Dead, celebrated on November 1–2; the app's visual theme | — |
+| **Ofrenda** | The altar with marigolds, candles, food and photos made for Día de Muertos. Screen 6 and the default ¡A Jugar! background | `Route.ofrenda`, `scene_ofrenda` |
+| **Cempasúchil** | Mexican marigold, the orange flower of Día de Muertos | `color_naranja_cempasuchil`, `sticker_cempasuchil` |
+| **Papel picado** | Colorful paper cut into patterns and hung as banners | `PapelPicadoView` (design system) |
+| **Calaverita (de azúcar)** | Small sugar skull, often with a name on the forehead | `avatar_calaverita`, `sticker_calaverita` |
+| **Xoloitzcuintle (xolo), Xólotl** | Mexican hairless dog; one of the avatars | `avatar_xolo`, `head_xolo` |
+| **Pan de muerto** | Sweet bread made for Día de Muertos | Ofrenda art |
+| **Fantasmita pintor** | The ghost painter mascot that gives tips and fills empty states | `GhostTip` (design system) |
+| **¿Sabías que…?** | "Did you know…?" fact cards | `FactProvider`, `catalog.factKeys` |
+| **Galería / Mi Galería** | The child's home screen with their alebrijes (Screen 3) | root of the navigation stack |
+| **Taller** | Workshop: Screens 4 (build), 5 (decorate) and 6 (name and save) | `Route.isWorkshop`, `DraftState` |
+| **Cabeza, Cuerpo, Alas, Cola** | Head, body, wings, tail | `PartSlot.head/.body/.wings/.tail` |
+| **Sin alas** | "No wings" option | `wingsID == nil` |
+| **Pintar, Patrones, Brillo, Flores** | Decorator tools: paint, patterns, shine, flower stickers | `DraftChange.fill/.pattern/.shine/.addSticker` |
+| **Dorado, Arcoíris, Estrellitas** | Shine effects: gold, rainbow, little stars | shine IDs `gold`, `rainbow`, `stars` |
+| **De pie, Sentado, Volar** | Poses: standing, sitting, flying | `Pose.standing/.sitting/.flying` |
+| **Escenario** | Background scene in ¡A Jugar! | `SceneDefinition` |
+| **Sorpresa** | "Surprise" dice that picks random parts | `PartSelection.random` |
+| **Deshacer, Borrar todo** | Undo, Clear all | `DraftState.undo()`, `DraftChange.clearDecoration` |
+| **¡Guardar!, Terminar ✔, ¡A Jugar!** | Save (stay), Finish (save if needed and go to the gallery), Play | `DraftState.needsSave`, `NavigationModel.finishWorkshop()`, `.play(_:)` |
+| **Galería (button) vs Anterior / Atrás** | Jump to the gallery vs one screen back | `goToGallery()` vs `back()` |
+| **Mis fotos, Tomar nueva foto** | My photos; take a new photo | `Route.photos`, `TakePhotoDecision` |
+| **Papás, Control parental, Para papás** | Parents; parental controls (Screen 9) | `ParentalGate`, module `parental` |
+| **Invitado** | Guest: plays without a profile, nothing is saved | `AppSession.isGuest`, `PlaySubject.draft` |
+
+## Technical terms
+
+| Term | Meaning |
+|---|---|
+| **Artboard** | The shared 1024 × 1024 canvas every part is drawn on. Positions are normalized to 0…1 (`NormalizedPoint`) |
+| **Anchor** | A point on a body's pose art where the head, wings or tail attaches |
+| **Attach point** | The point on a head, wing set or tail that is placed on the body's anchor |
+| **Region / mask** | A paintable area of a part, and the alpha image that defines it (`<asset>_<region>`) |
+| **decalTransform** | Per-pose affine transform that carries body stickers from De pie into Sentado or Volar |
+| **Catalog** | `catalog.json`: all content the app offers, by ID |
+| **Config / design** | `AlebrijeConfig`: an alebrije as a recipe of catalog IDs, stored as JSON |
+| **Resolve** | Checking a saved design against the catalog and repairing missing IDs (`Catalog.resolve`) |
+| **Draft** | The alebrije being edited in the workshop, in memory until saved (`DraftState`, `AlebrijeDraft`) |
+| **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`) |
+| **Module** | One capability in the [capability map](../SPEC.md#2-capability-map-needs-approval-before-any-module-spec-is-written), e.g. `core-domain`, `builder` |
+| **ADR** | Architecture Decision Record, in [`adr/`](adr/) |

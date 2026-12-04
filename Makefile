@@ -20,7 +20,9 @@ CATALOG     := MiAlebrije/Resources/catalog.json
 ASSETS      := MiAlebrije/Resources/Assets.xcassets
 STRINGS     := MiAlebrije/Resources/Localizable.xcstrings
 
-.PHONY: help core-build core-test catalog-check format lint generate build test ui-test docs all-checks require-macos
+COVERAGE_MIN := 90
+
+.PHONY: help core-build core-test core-coverage catalog-check format lint generate build test ui-test docs all-checks require-macos
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -32,6 +34,10 @@ core-build: ## Build the AlebrijeCore package
 
 core-test: ## Run the AlebrijeCore tests
 	$(SWIFT) test --package-path $(CORE_PKG)
+
+core-coverage: ## Run the AlebrijeCore tests with coverage; fails below $(COVERAGE_MIN) %
+	$(SWIFT) test --package-path $(CORE_PKG) --enable-code-coverage
+	$(SWIFT) scripts/coverage-check.swift "$$($(SWIFT) test --package-path $(CORE_PKG) --show-codecov-path)" $(COVERAGE_MIN)
 
 catalog-check: ## Check the app's catalog.json (plus art and strings once they exist)
 	@if [ ! -f $(CATALOG) ]; then echo "catalog-check: skipped, $(CATALOG) doesn't exist yet"; exit 0; fi; \
