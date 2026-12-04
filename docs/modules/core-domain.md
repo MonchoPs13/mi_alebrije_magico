@@ -18,7 +18,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Geometry | `Geometry/` | `NormalizedPoint`, `Affine2D` | ✅ |
 | Model | `Model/` | `AlebrijeConfig`, `RegionKey`, `RegionStyle`, `Sticker`, `PartSlot`, `Pose`, `ConfigCodec` | ✅ |
 | Content | `Content/` | `SeededGenerator`, `NonRepeatingPicker` (`FactProvider`, `RandomNameProvider`) | ✅ |
-| Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ loading and validation · resolve (T6), assets (T7) planned |
+| Catalog | `Catalog/` | `Catalog`, `PartDefinition`, `BodyVariant`, content definitions, `CatalogIssue`, `CatalogError` | ✅ loading, validation, `resolve` · assets (T7) planned |
 | Editing | `Editing/` | config edits, `UndoStack`, `DraftState`, `DraftChange` | Planned (T8) |
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | Planned (T9) |
 | Navigation | `Navigation/` | `Route`, `NavigationModel`, `TakePhotoDecision`, `ProfileRules` | Planned (T10) |
@@ -147,6 +147,16 @@ flowchart LR
   V -- warnings only --> C[Catalog]
 ```
 
+**Resolving a saved design.** Before drawing or editing a saved alebrije, pass it through the catalog:
+
+```swift
+let resolved = catalog.resolve(config)     // never fails
+resolved.body.variants?[.sitting]          // always present: a Catalog guarantees every body has all poses
+if resolved.wasRepaired { /* persistence may save resolved.config back */ }
+```
+
+`resolve` swaps unknown parts for the slot's default, turns unknown colors white, drops unknown patterns, shines and stickers, and keeps at most 30 stickers. The full table is in [architecture/catalog.md](../architecture/catalog.md#fallbacks-for-saved-designs). This is how "a missing catalog ID never crashes the app" (PDF §7) is implemented, in one place.
+
 **Why refuse a whole catalog?** Because then a `Catalog` value can promise things: every slot has a default part, every body has all three poses with anchors, every head, wing set and tail has an attach point. The builder, decorator and renderer can rely on that and never need defensive code (ADR 0008).
 
 Types:
@@ -158,6 +168,7 @@ Types:
 | `AttachmentAdjust` | Per-pose rotation and offset for an attached part |
 | `PaintColor`, `PatternDefinition`, `ShineDefinition`, `StickerDefinition`, `SceneDefinition`, `AvatarDefinition` | The other content lists |
 | `CatalogItem` | What they all share: an `id`, plus derived `nameKey` (`catalog.<id>`) and `thumbnailAsset` (`thumb_<id>`) |
+| `ResolvedAlebrije` | A design checked against the catalog: cleaned `config`, the part definitions (`head`, `body`, `wings?`, `tail`), `partsInDrawOrder`, `wasRepaired` |
 | `CatalogIssue` | One problem: `severity` (`.error`/`.warning`), `path` such as `parts[body_ave].variants.sitting`, `message` |
 
 ### Randomness and content
@@ -217,7 +228,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Area | Test file | Covers |
 |---|---|---|
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
-| Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path |
+| Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order |
 | Content | `Content/ContentTests.swift` | SplitMix64 determinism and pinned value, no immediate repeats over 1,000 draws, full coverage, two-item alternation, single item, duplicates, empty list |
 | Model | `Model/ConfigCodecTests.swift` | Lossless round trip, byte-stable output, golden JSON, v1 fixture, v0 → v1 migration mechanism, future versions, 11 kinds of corrupt input, `isDecorated` / `hasWings`, region-key parsing, sticker scale clamping |
 

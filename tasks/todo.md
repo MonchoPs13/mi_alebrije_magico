@@ -32,7 +32,7 @@ Each task is one commit. **Done** means: its tests pass, `make lint` is clean, a
   - Files: `Catalog/Catalog.swift`, `Catalog/Definitions.swift` (part, body variant, color, pattern, shine, sticker, scene, avatar), `Catalog/RGBA.swift`, `Tests/…/Catalog/CatalogDecodingTests.swift`, `Tests/…/Fixtures/catalog.sample.json`
   - Docs: `docs/architecture/catalog.md` (every field); `docs/adr/0008-catalog-schema-changes.md`
 
-- [ ] **T6 — Catalog resolve and fallbacks**
+- [x] **T6 — Catalog resolve and fallbacks**
   - Acceptance: every row of the SPEC-core-domain §2.3 fallback table has a passing test; `ResolvedAlebrije` exposes non-optional part definitions.
   - Verify: `make core-test`
   - Files: `Catalog/ResolvedAlebrije.swift`, `Catalog/Catalog+Resolve.swift`, `Tests/…/Catalog/CatalogResolveTests.swift`

@@ -115,4 +115,20 @@ Each issue names its location, e.g. `error: parts[body_ave].variants.sitting: mi
 
 ## Fallbacks for saved designs
 
-*Added in task T6.*
+Saved alebrijes refer to content by ID. When content is renamed or removed in a later version of the app, `Catalog.resolve(_:)` repairs the design instead of failing (PDF §7: the app never crashes over this):
+
+| In the saved design | Not in the catalog (or in the wrong slot) → |
+|---|---|
+| `headID`, `bodyID`, `tailID` | the slot's default part |
+| `wingsID` (not `nil`) | the default wings. `nil` ("Sin alas") stays `nil` |
+| a region style for a part that isn't there, or a region the part doesn't list | dropped |
+| `colorID` | white (`nil`), keeping the rest of the style |
+| `patternID` | dropped, together with its `patternColorID` |
+| `patternColorID` | white (`nil`), keeping the pattern |
+| `shineID` | dropped |
+| a sticker whose `stickerID` is unknown, or that sits on missing wings | dropped |
+| more than 30 stickers | only the first 30 kept |
+
+A style left with nothing in it is removed. The result is a `ResolvedAlebrije`: the cleaned config, the four part definitions, and `wasRepaired`, which tells the app whether saving the cleaned design back would change anything.
+
+**What this means for content editors:** renaming or deleting an ID never breaks the app, but children's alebrijes that used it change (a part becomes the default, a color becomes white). Prefer adding new content over renaming existing IDs.
