@@ -1,0 +1,58 @@
+# Setup: macOS (the full app)
+
+On a Mac you can do everything: generate the Xcode project, run the app in the simulator, and run every test. Following this page from a fresh clone should take well under an hour.
+
+## 1. Install the tools
+
+| Tool | How | Check |
+|---|---|---|
+| Xcode 16 or newer | Mac App Store. Open it once to accept the license and install the iOS simulator | `xcodebuild -version` |
+| Command-line tools | `xcode-select --install` (skip if Xcode already set them up) | `xcode-select -p` |
+| XcodeGen | `brew install xcodegen` ([Homebrew](https://brew.sh) first if you don't have it) | `xcodegen --version` |
+
+Swift and `swift format` come with Xcode, so `make core-test` and `make lint` work on the Mac too.
+
+## 2. Generate the project and run the app
+
+From the repository root:
+
+```bash
+make generate              # creates MiAlebrije.xcodeproj from project.yml
+open MiAlebrije.xcodeproj  # then choose an iPhone simulator and press ⌘R
+```
+
+`MiAlebrije.xcodeproj` and `MiAlebrije/Info.plist` are generated, git-ignored files ([ADR 0003](../adr/0003-xcodegen.md)). Never edit them: change `project.yml` and run `make generate` again. After pulling changes that add or remove files, run `make generate` again too.
+
+## 3. Run the checks
+
+```bash
+make build      # build for the simulator
+make test       # unit tests (MiAlebrijeTests)
+make ui-test    # UI tests (MiAlebrijeUITests)
+make core-test  # AlebrijeCore package tests
+make lint       # formatting and documentation rules
+make all-checks # everything above; run before every merge
+```
+
+The default simulator is **iPhone SE (3rd generation)**, the smallest screen that runs iOS 17. To use another one:
+
+```bash
+xcrun simctl list devices available       # see what's installed
+DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test
+```
+
+If `make build` says it can't find the destination, install that simulator in Xcode → Settings → Components, or pass a `DEST` from the list above.
+
+## 4. Signing
+
+No Apple team is set yet (SPEC.md Open Question 3), so the app runs in the simulator only. To run on a device, set your team in Xcode for that session; don't commit it. The real bundle ID and team will go into `project.yml` before the first TestFlight build.
+
+## 5. Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `xcodegen not found` | `brew install xcodegen` |
+| "No such module 'AlebrijeCore'" | Run `make generate` again; then in Xcode, File → Packages → Reset Package Caches |
+| A new Swift file isn't in the project | `make generate` |
+| A build warning fails the build | Intended: warnings are errors in our targets (SPEC-design-system §2.1). Fix the warning |
+| A color or launch-screen color looks wrong | Colors are generated: run `make color-assets`, never edit `.colorset` files ([ADR 0009](../adr/0009-color-tokens-in-core.md)) |

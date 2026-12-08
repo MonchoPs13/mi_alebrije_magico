@@ -1,0 +1,114 @@
+# Mi Alebrije Mágico — XcodeGen project definition (ADR 0003).
+# Generate the Xcode project with `make generate`; MiAlebrije.xcodeproj and MiAlebrije/Info.plist
+# are generated files and are not committed. Changing settings, targets or Info.plist keys needs
+# approval first (SPEC.md §9). Every key below is explained in SPEC-design-system.md §2.1.
+
+name: MiAlebrije
+
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: es-MX
+  createIntermediateGroups: true
+
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    # One way to get a color: Color.token(_:) (ADR 0009). No generated asset symbols.
+    ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    DEVELOPMENT_TEAM: ""   # SPEC.md Open Question 3: no team until a device or TestFlight build
+    CODE_SIGN_STYLE: Automatic
+
+packages:
+  AlebrijeCore:
+    path: Packages/AlebrijeCore
+
+targets:
+  MiAlebrije:
+    type: application
+    platform: iOS
+    sources:
+      - path: MiAlebrije
+        excludes:
+          - Info.plist        # generated below
+          - "**/README.md"    # notes for developers, not app resources
+    dependencies:
+      - package: AlebrijeCore
+        product: AlebrijeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mialebrije
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    info:
+      path: MiAlebrije/Info.plist
+      properties:
+        CFBundleDisplayName: Mi Alebrije
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # PDF §5 Screen 1: no white flash before the loading screen.
+        UILaunchScreen:
+          UIColorName: bgNight
+        # PDF §2: portrait only, iPhone and iPad.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+        # iPadOS only accepts a portrait-only app if it opts out of Split View and Slide Over.
+        UIRequiresFullScreen: true
+        # Always night-themed; system alerts and sheets match.
+        UIUserInterfaceStyle: Dark
+        ITSAppUsesNonExemptEncryption: false
+        # UIAppFonts arrives with the Baloo 2 files in DS4.
+        # No NS…UsageDescription keys may ever be added (SPEC.md §9).
+
+  MiAlebrijeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: MiAlebrijeTests
+    dependencies:
+      - target: MiAlebrije
+      - package: AlebrijeCore
+        product: AlebrijeCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mialebrije.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  MiAlebrijeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: MiAlebrijeUITests
+    dependencies:
+      - target: MiAlebrije
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.mialebrije.uitests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  MiAlebrije:
+    build:
+      targets:
+        MiAlebrije: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - MiAlebrije
+      targets:
+        - MiAlebrijeTests
+        - MiAlebrijeUITests

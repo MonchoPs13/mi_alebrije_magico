@@ -1,6 +1,6 @@
 # Tasks
 
-One section per module, current module first. Each task is one commit with a Spanish subject. **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
+One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run. **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
 ## `design-system` — in progress (approved 2026-12-08)
 
@@ -18,7 +18,7 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Files: `Packages/AlebrijeCore/Sources/color-assets/` (+ `Tests/ColorAssetsTests/`), `Package.swift`, `scripts/make-placeholder-icon.py`, `Makefile`, generated `MiAlebrije/Resources/Assets.xcassets/…` *(the generator became a package tool instead of a script so it can import `ColorToken`)*
   - Docs: module doc "How to add or change a color"
 
-- [ ] **DS3 — Xcode project and app skeleton** · ⛳ checkpoint (first Mac run)
+- [~] **DS3 — Xcode project and app skeleton** · ⛳ checkpoint (first Mac run)
   - Acceptance: `project.yml` defines the three targets, the local package, the scheme and exactly the Info.plist keys in SPEC-design-system §2.1 (`UIAppFonts` arrives in DS4); settings: Swift 6, complete concurrency, warnings as errors, generated asset symbols off, `es-MX`; `MiAlebrijeApp` shows a navy screen with the app name; `Localizable.xcstrings` has the §2.5 navigation keys; `Sounds/README.md` lists expected files; `LaunchTests` launches the app and finds the root identifier.
   - Verify (Mac): `make generate && make build && make test && make ui-test`; launch shows no white flash, portrait only
   - Files: `project.yml`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrije/Resources/Localizable.xcstrings`, `MiAlebrije/Resources/Sounds/README.md`, `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift`

@@ -69,6 +69,7 @@ ifneq ($(UNAME_S),Darwin)
 endif
 
 generate: require-macos ## Generate MiAlebrije.xcodeproj from project.yml (XcodeGen)
+	@command -v xcodegen >/dev/null || { echo "xcodegen not found: brew install xcodegen (see docs/guides/setup-mac.md)" >&2; exit 1; }
 	xcodegen generate
 
 build: generate ## Build the app for the simulator
