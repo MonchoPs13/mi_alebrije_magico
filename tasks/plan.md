@@ -1,6 +1,70 @@
+# Plans
+
+One section per module, newest first. Task lists are in [todo.md](todo.md).
+
+- [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
+- [`core-domain`](#plan-core-domain-m0--alebrijecore-package) — done 2026-12-04
+
+---
+
+# Plan: `design-system` (M0) — Xcode project, tokens and components
+
+> **Status:** Approved 2026-12-08 · **Spec:** [SPEC-design-system.md](../SPEC-design-system.md) · **Parent:** [SPEC.md](../SPEC.md)
+
+## Approach
+
+The riskiest part is the first compile: nothing in the app target can be compiled on Linux. So the plan creates the Xcode project and an almost empty app **early (DS3)** and stops for a Mac run before writing any components. After that, each task adds a small group of components plus their tests and docs, in the order they depend on each other: tokens → feedback services → buttons → layout → messages → bars → showcase.
+
+Tasks are named `DS1`–`DS10` so they don't collide with core-domain's `T1`–`T15`. Commit subjects are in Spanish (`DS1: tokens de color y contraste`).
+
+### Dependency graph
+```mermaid
+graph LR
+  DS1[DS1 Color tokens + contrast<br/>Linux] --> DS2[DS2 Color assets generator<br/>Linux]
+  DS2 --> DS3[DS3 Xcode project + skeleton ⛳]
+  DS3 --> DS4[DS4 Fonts, metrics, Color+Token]
+  DS3 --> DS5[DS5 Audio + haptics]
+  DS4 --> DS6[DS6 Buttons ⛳]
+  DS5 --> DS6
+  DS4 --> DS7[DS7 Background, column, motion, banner]
+  DS6 --> DS8[DS8 Ghost, toast, fact card]
+  DS7 --> DS8
+  DS6 --> DS9[DS9 Bars, avatar, text field]
+  DS7 --> DS9
+  DS8 --> DS10[DS10 Showcase + finish ⛳]
+  DS9 --> DS10
+```
+
+### Checkpoints
+| After | You run on the Mac | What gets reviewed |
+|---|---|---|
+| **DS3** | `git pull && make generate && make build && make test && make ui-test` | The project generates, builds with no warnings, launches in portrait with no white flash; unit and UI tests run |
+| **DS6** | Same | Buttons compile and behave (press scale, haptic); first look at the colors and fonts in the simulator |
+| **DS10** | Same, plus `make test` on the iPad mini simulator and the manual checklist | Every success criterion in SPEC-design-system §8 |
+
+You can run the Mac commands after any task; at the checkpoints I stop until you paste the output (or the first error).
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| App code is written without a compiler | Compile errors pile up between Mac runs | First compile at DS3 with almost no code; mid checkpoint at DS6; small tasks; stick to well-known iOS 17 SwiftUI APIs; I report app code as "written, not compiled" until you've run it |
+| XcodeGen spec mistakes (keys, schemes, package link) | `make generate` fails | Minimal `project.yml` in DS3, documented key by key in ADR 0003; first thing checked at the DS3 checkpoint |
+| Swift 6 strict concurrency in SwiftUI and AVFoundation code | Warnings that we treat as errors | `@MainActor` on services and observable state; `AVAudioPlayer` used only on the main actor; protocols are `@MainActor` |
+| Baloo 2 font file names and PostScript names differ from what `Font.custom` expects | Silent fallback to the system font | `AppFontTests` checks that each Baloo style really resolves to Baloo on the Mac; names recorded in the module doc |
+| Portrait-only iPad requires `UIRequiresFullScreen` | App Store or simulator warnings | Key included in DS3 (approved in the spec) |
+| Generated asset files drift from `ColorToken` | Colors in the app differ from the tested values | Only the script writes them; `ColorAssetTests` compares every asset with its hex on the Mac |
+| Downloading the font is the first network fetch in the project | Wrong or tampered file | Fetch only from the official `google/fonts` GitHub repository over HTTPS; record the commit and SHA-256 in `Fonts/README.md` |
+
+## Out of this plan
+Screens, `Router`, `AppSession`, SwiftData, alebrije drawing and placeholder part art, final sounds, snapshot tests. They belong to the modules listed in SPEC-design-system §1 "Out of scope".
+
+
+---
+
 # Plan: `core-domain` (M0) — AlebrijeCore package
 
-> **Status:** Approved 2026-12-04 · **Spec:** [SPEC-core-domain.md](../SPEC-core-domain.md) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Done 2026-12-04 (approved 2026-12-04) · **Spec:** [SPEC-core-domain.md](../SPEC-core-domain.md) · **Parent:** [SPEC.md](../SPEC.md)
 > Task list: [todo.md](todo.md). Later modules get their own plan sections, added below this one when their turn comes.
 
 ## Approach
