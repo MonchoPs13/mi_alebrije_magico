@@ -45,7 +45,7 @@ Mi Alebrije Mágico is a native iOS/iPadOS app for children aged 8–12. They bu
 | Module id | Responsibility | PDF sections | Depends on | Milestone |
 |---|---|---|---|---|
 | `core-domain` | `AlebrijeCore` package: `AlebrijeConfig` and related types, catalog decoding with missing-ID fallbacks, `NameValidator`, `UndoStack`, parental-gate question logic, sticker pose transforms, navigation path logic (`Route`, "Atrás" source), facts and random names, file-layout and orphan computation. Foundation only; Linux-testable. | 5 (rules), 6, 7, 9, 10 | — | M0 |
-| `design-system` | Color tokens, fonts, `BigButton`, `CategoryButton`, `TopBar`, `WorkshopBottomBar`, `GhostTip`, `Toast`, `PapelPicadoView`, `TitleBanner`, `AvatarBubble`, layout metrics, iPad 600 pt column; `AudioService` and `HapticsService`, which play nothing until `release-polish` delivers the sounds | 3 | — | M0 |
+| `design-system` | Xcode project (`project.yml`) and app skeleton; color tokens (values in `AlebrijeCore/Design`, generated into the asset catalog), fonts, `BigButton`, `CategoryButton`, `TopBar`, `WorkshopBottomBar`, `GhostTip`, `Toast`, `PapelPicadoView`, `TitleBanner`, `AvatarBubble`, layout metrics, iPad 600 pt column; `AudioService` and `HapticsService`, which play nothing until `release-polish` delivers the sounds | 3, 11 | `core-domain` (color table) | M0 |
 | `rendering` | `AlebrijeView(config:pose:)`, `PartView`, region masks and `RegionHitTester`, mask cache, `ImageExporter` (thumbnail and photo rendering). Placeholder art for the M0 spike. | 6, 8 (performance notes) | `core-domain` | M0 |
 | `persistence` | SwiftData `Profile`, `Alebrije` and `Photo` models, `VersionedSchema`, `FileStore` (atomic save of image then row, orphan cleanup, low-storage error), cascade deletes of files | 7, 12 (data safety) | `core-domain` | M1 |
 | `profiles-gallery` | App shell (`MiAlebrijeApp`, `AppSession`, `Router`), Screen 1 (loading), Screen 2 (create and "¿Quién juega?"), Screen 3 (gallery grid, empty state, guest mode) | 4, 5 (Screens 1–3) | `design-system`, `persistence` | M1 |
@@ -56,7 +56,7 @@ Mi Alebrije Mágico is a native iOS/iPadOS app for children aged 8–12. They bu
 | `parental` | Reusable `ParentalGateView`, Screen 9 "Para papás", wiring of "Papás" (Screen 2) and "Compartir" (Screen 8) | 5 (Screen 9), 10 | `profiles-gallery`, `play-photos` | M5 |
 | `release-polish` | Final audio, haptics, Reduce Motion pass, VoiceOver labels audit, localization completeness, `PrivacyInfo.xcprivacy`, App Store assets, performance verification on the oldest device | 3, 10, 11, 12 | all modules above | M5 |
 
-**Build order:** `core-domain` → (`design-system`, `rendering`, `persistence` in parallel) → `profiles-gallery` → `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish`
+**Build order:** `core-domain` → (`design-system`, `rendering`, `persistence` in parallel; `design-system` first because it creates the Xcode project) → `profiles-gallery` → `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish`
 
 **Rules for the map**
 - Module ids are fixed. Specs (`SPEC-<id>.md`), docs (`docs/modules/<id>.md`), plans and commits all use them.

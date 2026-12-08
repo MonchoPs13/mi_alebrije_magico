@@ -29,6 +29,7 @@ graph TD
   pp[play-photos]
   par[parental]
   rp[release-polish]
+  core --> ds
   core --> rend
   core --> pers
   ds --> pg
