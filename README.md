@@ -1,33 +1,47 @@
 # Mi Alebrije Mágico
 
-A native iOS/iPadOS app (Swift, SwiftUI, SwiftData) where children aged 8–12 build, decorate, name and play with their own alebrije, while learning about the alebrije and Día de Muertos traditions. Fully offline, no data collection, built for the App Store Kids Category.
+App nativa para iOS/iPadOS (Swift, SwiftUI, SwiftData) en la que niñas y niños de 8 a 12 años arman, decoran, nombran y juegan con su propio alebrije, mientras aprenden sobre los alebrijes y las tradiciones del Día de Muertos. Funciona completamente sin conexión, no recopila datos y está pensada para la categoría Niños del App Store.
 
-## Start here
+> La documentación técnica (`docs/`, `SPEC*.md`) y el código están en inglés; los textos de la app están en español (es-MX).
 
-| You want to… | Read |
+## Por dónde empezar
+
+| Quieres… | Lee |
 |---|---|
-| Understand the product | [`Mi Alebrije Mágico — iOS Product & Technical Specification (v2).pdf`](<Mi Alebrije Mágico — iOS Product & Technical Specification (v2).pdf>) |
-| Understand how the code is organized | [`docs/README.md`](docs/README.md) |
-| Know the engineering rules (structure, style, tests, boundaries) | [`SPEC.md`](SPEC.md) |
-| See what is being built right now | [`tasks/todo.md`](tasks/todo.md) |
+| Entender el producto | [`Mi Alebrije Mágico — iOS Product & Technical Specification (v2).pdf`](<Mi Alebrije Mágico — iOS Product & Technical Specification (v2).pdf>) |
+| Entender cómo está organizado el código | [`docs/README.md`](docs/README.md) y la [vista general de la arquitectura](docs/architecture/overview.md) |
+| Conocer las reglas de ingeniería (estructura, estilo, pruebas, límites) | [`SPEC.md`](SPEC.md) |
+| Ver qué se está construyendo ahora | [`tasks/todo.md`](tasks/todo.md) |
+| Agregar partes, colores, stickers o datos curiosos | [Guía para agregar contenido al catálogo](docs/guides/add-catalog-content.md) |
 
-## Quick start
+## Inicio rápido
 
-**Linux** (core logic only): install a Swift 6 toolchain ([setup guide](docs/guides/setup-linux.md)), then:
+**Linux** (solo la lógica central): instala un toolchain de Swift 6 ([guía de instalación](docs/guides/setup-linux.md)) y luego:
 
 ```bash
-make core-test   # run the AlebrijeCore tests
-make lint        # formatting and documentation rules
+make core-test       # pruebas de AlebrijeCore
+make core-coverage   # pruebas con cobertura (mínimo 90 %)
+make lint            # reglas de formato y documentación
+make catalog-check   # revisa catalog.json, sus imágenes y textos
 ```
 
-**macOS** (full app): Xcode 16+ and `brew install xcodegen`, then `make build`, `make test`. Run `make help` for every command.
+**macOS** (la app completa): Xcode 16 o posterior y `brew install xcodegen`; luego `make build` y `make test`. `make help` muestra todos los comandos.
 
-## Repository layout
+## Estructura del repositorio
 
 ```
-Packages/AlebrijeCore/   Foundation-only rules, testable on Linux
-MiAlebrije/              the iOS app target (created in the design-system module)
-docs/                    architecture, module docs, guides, ADRs, QA
-SPEC.md, SPEC-*.md       engineering specs (SPEC.md §2 lists the modules)
-tasks/                   current plan and task list
+Packages/AlebrijeCore/   reglas que solo usan Foundation, probadas en Linux
+MiAlebrije/              el target de la app iOS (se crea en el módulo design-system)
+docs/                    arquitectura, documentación por módulo, guías, ADRs, QA
+scripts/                 herramientas de desarrollo (verificación de cobertura)
+SPEC.md, SPEC-*.md       especificaciones de ingeniería (SPEC.md §2 lista los módulos)
+tasks/                   plan y lista de tareas actuales
 ```
+
+## Estado
+
+| Módulo | Estado |
+|---|---|
+| `core-domain` (modelo, catálogo, edición y deshacer, navegación, nombres, control parental) | ✅ Terminado: 170 pruebas, 97.8 % de cobertura |
+| `design-system`, `rendering`, `persistence` | Siguiente |
+| `profiles-gallery` → `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |

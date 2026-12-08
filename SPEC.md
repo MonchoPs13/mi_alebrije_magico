@@ -13,7 +13,7 @@
 2. Pure logic lives in a local Swift package, `AlebrijeCore`, that imports only Foundation, so it builds and tests on Linux with `swift test`. Everything that needs SwiftUI, SwiftData, UIKit or AVFoundation lives in the app target.
 3. The Xcode project is generated from `project.yml` with XcodeGen. The `.xcodeproj` is never committed.
 4. Toolchain: Swift 6 language mode with strict concurrency in both the package and the app. We need Xcode 16 or later for Swift 6 and Swift Testing. Deployment target: iOS/iPadOS 17.0, as the PDF says.
-5. Documentation is in English. All UI copy stays in Spanish (es-MX), exactly as the PDF gives it, inside `Localizable.xcstrings`.
+5. Documentation and code are in English. All UI copy stays in Spanish (es-MX), exactly as the PDF gives it, inside `Localizable.xcstrings`. **Commit messages and the root `README.md` (the GitHub landing page) are in Spanish** (decided 2026-12-08); commit subjects keep the task prefix, e.g. `T3: modelo y ConfigCodec`.
 6. There are no runtime third-party dependencies, as PDF §2 and §10 require. Test-only and dev-only tools follow the "Ask first" rule.
 7. No art has been delivered yet. M0 uses placeholder art, as PDF §13 plans.
 
@@ -405,5 +405,5 @@ docs/
 1. **Snapshot testing.** Should we allow `swift-snapshot-testing` (Point-Free) as a **test-only** dependency, or write a small in-house image comparison based on `ImageRenderer`? *Default if no answer: in-house.*
 2. ~~**Git / GitHub.**~~ *Resolved 2026-12-04:* private GitHub repo `mi_alebrije_magico`, and the PDF is committed with the code.
 3. **Bundle identifier and Apple team ID** for `project.yml`. *Default: `com.example.mialebrije`, with no team, until you provide them.*
-4. **Placeholder art for M0.** Is it OK to generate simple geometric placeholder masks and line art with a small script, outside the app bundle's final art? Or will the illustrator provide rough art for the spike?
+4. ~~**Placeholder art for M0.**~~ *Resolved 2026-12-08:* generate simple placeholder art with a script (owned by `rendering`). The user has a Mac for building and running the app.
 5. **Inherited from the PDF:** who the illustrator is and which art format they use (vector PDF or PNG); confirmation of the decisions table (automatic photo save, ¡Guardar! vs Terminar ✔); the Kids age band (9–11).
