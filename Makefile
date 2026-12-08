@@ -1,6 +1,6 @@
 # Mi Alebrije Mágico — developer commands. See SPEC.md §4 and docs/guides/.
 #
-# Linux: core package targets only (core-*, format, lint).
+# Linux: core package and asset targets (core-*, catalog-check, color-assets, placeholder-icon, format, lint).
 # macOS: everything.
 
 SHELL := /bin/bash
@@ -22,7 +22,9 @@ STRINGS     := MiAlebrije/Resources/Localizable.xcstrings
 
 COVERAGE_MIN := 90
 
-.PHONY: help core-build core-test core-coverage catalog-check format lint generate build test ui-test docs all-checks require-macos
+ASSET_CATALOG := MiAlebrije/Resources/Assets.xcassets
+
+.PHONY: help core-build core-test core-coverage catalog-check color-assets placeholder-icon format lint generate build test ui-test docs all-checks require-macos
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -45,6 +47,12 @@ catalog-check: ## Check the app's catalog.json (plus art and strings once they e
 	if [ -d $(ASSETS) ]; then args="$$args --assets $(ASSETS)"; fi; \
 	if [ -f $(STRINGS) ]; then args="$$args --strings $(STRINGS)"; fi; \
 	$(SWIFT) run --package-path $(CORE_PKG) catalog-lint $$args
+
+color-assets: ## Regenerate the app's color sets from ColorToken (ADR 0009)
+	$(SWIFT) run --package-path $(CORE_PKG) color-assets $(ASSET_CATALOG)
+
+placeholder-icon: ## Write the placeholder app icon (until release-polish delivers the real one)
+	python3 scripts/make-placeholder-icon.py $(ASSET_CATALOG)/AppIcon.appiconset
 
 format: ## Reformat all Swift sources in place
 	$(SWIFT) format --in-place --recursive --parallel $(FORMAT_DIRS)

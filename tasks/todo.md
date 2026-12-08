@@ -12,10 +12,10 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Files: `Core/Design/ColorToken.swift`, `Core/Design/ButtonMeaning.swift`, `Core/Design/Contrast.swift`, `CoreTests/Design/DesignTokenTests.swift`
   - Docs: `docs/adr/0009-color-tokens-in-core.md`; start `docs/modules/design-system.md` (template headings, Colors section with the contrast table)
 
-- [ ] **DS2 — Color assets generator (Linux)**
+- [x] **DS2 — Color assets generator (Linux)**
   - Acceptance: `make color-assets` writes one `.colorset` per token (sRGB, components matching the hex), plus `AccentColor` (= marigold) and a placeholder `AppIcon` (1024 × 1024 PNG: navy with a marigold circle, made with the Python standard library); running it twice produces no diff; the script fails if `ColorToken` and its output disagree in count.
   - Verify: `make color-assets && git status --short` (no changes on the second run); `make lint`
-  - Files: `scripts/generate-color-assets.swift`, `scripts/make-placeholder-icon.py`, `Makefile`, generated `MiAlebrije/Resources/Assets.xcassets/…`
+  - Files: `Packages/AlebrijeCore/Sources/color-assets/` (+ `Tests/ColorAssetsTests/`), `Package.swift`, `scripts/make-placeholder-icon.py`, `Makefile`, generated `MiAlebrije/Resources/Assets.xcassets/…` *(the generator became a package tool instead of a script so it can import `ColorToken`)*
   - Docs: module doc "How to add or change a color"
 
 - [ ] **DS3 — Xcode project and app skeleton** · ⛳ checkpoint (first Mac run)

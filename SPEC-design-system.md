@@ -91,7 +91,7 @@ public enum Contrast {
 }
 ```
 
-- `scripts/generate-color-assets.swift` writes `MiAlebrije/Resources/Assets.xcassets/Colors/<token>.colorset/Contents.json` from `ColorToken` (sRGB, one appearance; runs on Linux). Run it with `make color-assets`; the generated files are committed and never edited by hand.
+- The `color-assets` tool writes `MiAlebrije/Resources/Assets.xcassets/Colors/<token>.colorset/Contents.json` from `ColorToken` (sRGB, one appearance; runs on Linux). Run it with `make color-assets`; the generated files are committed and never edited by hand. *(As built in DS2: an executable target in the core package, like `catalog-lint`, because a standalone script can't import `ColorToken`. It also writes `AccentColor` and removes stale color sets. The placeholder icon comes from `scripts/make-placeholder-icon.py`, run with `make placeholder-icon`.)*
 - In the app, `Color.token(.marigold)` reads the named asset. (Xcode's generated asset symbols are turned off with `ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO`, so there is exactly one way to get a color.) Feature code never uses hex values or `Color(red:green:blue:)`.
 - **Contrast is enforced by tests:** every token's `label` must reach 4.5:1, the minimum for the smallest text size the app uses (17 pt). That covers every `ButtonMeaning` and every `CategoryButton` color at any label size. *(As built in DS1: one rule for all colors instead of a per-size check, because option A makes every pair pass 4.5:1.)*
 
@@ -200,7 +200,8 @@ enum HapticEvent { case tap, select, success }      // .light, .medium, .success
 
 ```
 project.yml
-scripts/generate-color-assets.swift
+scripts/make-placeholder-icon.py
+Packages/AlebrijeCore/Sources/color-assets/  ColorAssetWriter.swift, ColorAssetsCommand.swift   (+ Tests/ColorAssetsTests/)
 Packages/AlebrijeCore/Sources/AlebrijeCore/Design/  ColorToken.swift, ButtonMeaning.swift, Contrast.swift
 Packages/AlebrijeCore/Tests/AlebrijeCoreTests/Design/DesignTokenTests.swift
 MiAlebrije/
@@ -231,6 +232,7 @@ docs/adr/0003-xcodegen.md, docs/adr/0009-color-tokens-in-core.md
 | Command | Where | What |
 |---|---|---|
 | `make color-assets` | Linux or Mac | Regenerates the color sets from `ColorToken` |
+| `make placeholder-icon` | Linux or Mac | Writes the placeholder app icon (stop using it once the real icon exists) |
 | `make design-check` | Linux or Mac | Fails if feature or rendering code uses hex colors, `Color(red:…)`, `.font(.system(size:…))` or numeric `.padding(…)` literals outside `DesignSystem/` (a `grep`-based check) |
 | `make generate`, `build`, `test`, `ui-test` | Mac | As in SPEC.md §4 |
 | `make core-test`, `lint`, `core-coverage` | Linux or Mac | Unchanged; the new core `Design/` files count toward the 90% |

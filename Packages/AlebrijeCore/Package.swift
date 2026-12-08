@@ -13,6 +13,7 @@ let package = Package(
     products: [
         .library(name: "AlebrijeCore", targets: ["AlebrijeCore"]),
         .executable(name: "catalog-lint", targets: ["catalog-lint"]),
+        .executable(name: "color-assets", targets: ["color-assets"]),
     ],
     targets: [
         .target(
@@ -22,6 +23,16 @@ let package = Package(
         .executableTarget(
             name: "catalog-lint",
             dependencies: ["AlebrijeCore"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .executableTarget(
+            name: "color-assets",
+            dependencies: ["AlebrijeCore"],
+            swiftSettings: [.swiftLanguageMode(.v6)]
+        ),
+        .testTarget(
+            name: "ColorAssetsTests",
+            dependencies: ["color-assets"],
             swiftSettings: [.swiftLanguageMode(.v6)]
         ),
         .testTarget(
