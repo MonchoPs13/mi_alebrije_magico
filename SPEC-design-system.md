@@ -64,8 +64,12 @@ The color table lives in **AlebrijeCore** as plain data, so that the contrast ru
 // Packages/AlebrijeCore/Sources/AlebrijeCore/Design/ColorToken.swift
 public enum ColorToken: String, CaseIterable, Sendable {
     case bgNight, bgNightDeep, marigold, verdeAvanzar, rojoRegresar,
-         moradoJugar, coralGuardar, azulFotos, rosaMexicano, turquesa, crema
-    public var rgba: RGBA { … }          // the hex values below; RGBA is the catalog type from core-domain
+         moradoJugar, coralGuardar, azulFotos, rosaMexicano, turquesa, crema,
+         white                           // label color; not in the PDF table (added in DS1)
+    public var rgb: UInt32 { … }         // the hex values below
+    public var rgba: RGBA { … }          // RGBA is the catalog type from core-domain
+    public var hex: String { … }         // "#RRGGBB"
+    public var label: ColorToken { … }   // text color on this color; every pair reaches 4.5:1
 }
 
 /// What a button does. PDF §3: each color always means the same thing.
@@ -89,7 +93,7 @@ public enum Contrast {
 
 - `scripts/generate-color-assets.swift` writes `MiAlebrije/Resources/Assets.xcassets/Colors/<token>.colorset/Contents.json` from `ColorToken` (sRGB, one appearance; runs on Linux). Run it with `make color-assets`; the generated files are committed and never edited by hand.
 - In the app, `Color.token(.marigold)` reads the named asset. (Xcode's generated asset symbols are turned off with `ASSETCATALOG_COMPILER_GENERATE_ASSET_SYMBOLS = NO`, so there is exactly one way to get a color.) Feature code never uses hex values or `Color(red:green:blue:)`.
-- **Contrast is enforced by tests:** for every `ButtonMeaning`, and for every fill used by `CategoryButton`, the label color must reach `Contrast.minimumRatio` at the label's font size.
+- **Contrast is enforced by tests:** every token's `label` must reach 4.5:1, the minimum for the smallest text size the app uses (17 pt). That covers every `ButtonMeaning` and every `CategoryButton` color at any label size. *(As built in DS1: one rule for all colors instead of a per-size check, because option A makes every pair pass 4.5:1.)*
 
 **The PDF palette doesn't pass its own contrast rule with white labels** (measured with the PDF hex values):
 

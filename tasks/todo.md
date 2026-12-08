@@ -6,7 +6,7 @@ One section per module, current module first. Each task is one commit with a Spa
 
 Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `DS/` means `MiAlebrije/DesignSystem/`.
 
-- [ ] **DS1 — Color tokens and contrast (core, Linux)**
+- [x] **DS1 — Color tokens and contrast (core, Linux)**
   - Acceptance: `ColorToken` has the 11 PDF tokens with the approved hex values (red `#D64126`, pink `#E11C7B`); `ButtonMeaning` maps advance/back/play/save/photos to fill and label; `Contrast.ratio` matches WCAG reference values (21:1, 1:1, and one published pair); `minimumRatio` is 4.5 below 24 pt and 3.0 from 24 pt; every button meaning and every category fill (marigold, rosaMexicano, moradoJugar, turquesa) passes at 17 pt with its label color.
   - Verify: `make core-test && make core-coverage && make lint`
   - Files: `Core/Design/ColorToken.swift`, `Core/Design/ButtonMeaning.swift`, `Core/Design/Contrast.swift`, `CoreTests/Design/DesignTokenTests.swift`

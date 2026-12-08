@@ -96,4 +96,13 @@ public struct RGBA: Hashable, Sendable {
         blue = Double((full >> 8) & 0xFF) / 255
         alpha = Double(full & 0xFF) / 255
     }
+
+    /// Creates an opaque color from a `0xRRGGBB` value.
+    /// - Parameter rgb: The color, 8 bits per channel; bits above the lowest 24 are ignored.
+    public init(rgb: UInt32) {
+        red = Double((rgb >> 16) & 0xFF) / 255
+        green = Double((rgb >> 8) & 0xFF) / 255
+        blue = Double(rgb & 0xFF) / 255
+        alpha = 1
+    }
 }
