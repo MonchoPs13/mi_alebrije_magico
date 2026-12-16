@@ -121,6 +121,6 @@ It writes in Xcode's own JSON layout, so opening the catalog in Xcode doesn't ch
 
 | Area | Where | What |
 |---|---|---|
-| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into its root and no permission alert appears |
+| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into its root, stays in portrait when the device rotates, and no permission alert appears |
 | Color assets (Linux) | `Packages/AlebrijeCore/Tests/ColorAssetsTests/` | Xcode JSON layout and components, leading zeros, one file per token plus AccentColor, second run writes nothing, stale sets removed, hand edits repaired |
 | Colors (Linux) | `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/Design/DesignTokenTests.swift` | WCAG math against reference values (21:1, 1:1, `#777777` on white = 4.48:1); the 24 pt boundary; the approved hex values; every color's label at 4.5:1; navy, white and cream label choices; each meaning's color |

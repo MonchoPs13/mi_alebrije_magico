@@ -36,19 +36,19 @@ graph LR
 ```
 
 ### Checkpoints
-| After | You run on the Mac | What gets reviewed |
+| After | What runs on GitHub's Mac ([ADR 0010](../docs/adr/0010-cloud-mac.md)) | What gets reviewed |
 |---|---|---|
-| **DS3** | `git pull && make generate && make build && make test && make ui-test` | The project generates, builds with no warnings, launches in portrait with no white flash; unit and UI tests run |
+| **DS3** | `Mac` workflow: `make build`, `make test`, `make ui-test`, `make core-test` | The project generates, builds with no warnings, launches in portrait with no white flash; unit and UI tests run |
 | **DS6** | Same | Buttons compile and behave (press scale, haptic); first look at the colors and fonts in the simulator |
 | **DS10** | Same, plus `make test` on the iPad mini simulator and the manual checklist | Every success criterion in SPEC-design-system §8 |
 
-You can run the Mac commands after any task; at the checkpoints I stop until you paste the output (or the first error).
+The workflow can run after any task, but Mac minutes are limited, so the default is checkpoints only. Work stops at a checkpoint until its run passes and you've looked at the screenshots. *(Changed 2026-12-16: originally you ran the commands on your Mac.)*
 
 ## Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| App code is written without a compiler | Compile errors pile up between Mac runs | First compile at DS3 with almost no code; mid checkpoint at DS6; small tasks; stick to well-known iOS 17 SwiftUI APIs; I report app code as "written, not compiled" until you've run it |
+| App code is written without a compiler | Compile errors pile up between Mac runs | First compile at DS3 with almost no code; mid checkpoint at DS6; small tasks; stick to well-known iOS 17 SwiftUI APIs; I report app code as "written, not compiled" until a Mac run passes |
 | XcodeGen spec mistakes (keys, schemes, package link) | `make generate` fails | Minimal `project.yml` in DS3, documented key by key in ADR 0003; first thing checked at the DS3 checkpoint |
 | Swift 6 strict concurrency in SwiftUI and AVFoundation code | Warnings that we treat as errors | `@MainActor` on services and observable state; `AVAudioPlayer` used only on the main actor; protocols are `@MainActor` |
 | Baloo 2 font file names and PostScript names differ from what `Font.custom` expects | Silent fallback to the system font | `AppFontTests` checks that each Baloo style really resolves to Baloo on the Mac; names recorded in the module doc |

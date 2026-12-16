@@ -15,6 +15,8 @@ UNAME_S     := $(shell uname -s)
 PROJECT := MiAlebrije.xcodeproj
 SCHEME  := MiAlebrije
 DEST    ?= platform=iOS Simulator,name=iPhone SE (3rd generation)
+# Extra xcodebuild options for test and ui-test, e.g. -resultBundlePath (used by .github/workflows/mac.yml)
+XCODEBUILD_FLAGS ?=
 
 CATALOG     := MiAlebrije/Resources/catalog.json
 ASSETS      := MiAlebrije/Resources/Assets.xcassets
@@ -76,10 +78,10 @@ build: generate ## Build the app for the simulator
 	xcodebuild build -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)'
 
 test: generate ## Run app unit and snapshot tests
-	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -only-testing:MiAlebrijeTests
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -only-testing:MiAlebrijeTests $(XCODEBUILD_FLAGS)
 
 ui-test: generate ## Run XCUITest flows
-	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -only-testing:MiAlebrijeUITests
+	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -only-testing:MiAlebrijeUITests $(XCODEBUILD_FLAGS)
 
 docs: generate ## Build DocC documentation into build/docs
 	xcodebuild docbuild -project $(PROJECT) -scheme $(SCHEME) -destination 'generic/platform=iOS' -derivedDataPath build/docs

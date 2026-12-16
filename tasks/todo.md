@@ -1,6 +1,6 @@
 # Tasks
 
-One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run. **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
+One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
 ## `design-system` — in progress (approved 2026-12-08)
 

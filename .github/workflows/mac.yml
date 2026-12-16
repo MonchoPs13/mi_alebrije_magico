@@ -1,0 +1,105 @@
+# Builds and tests the app on a Mac hosted by GitHub (ADR 0010, docs/guides/setup-mac.md §6).
+#
+# Runs only when somebody asks, because Mac minutes in a private repository are limited:
+#   - gh workflow run mac.yml                              (or the "Run workflow" button on GitHub)
+#   - git tag mac/ds3-1 && git push origin mac/ds3-1       (one tag per checkpoint run)
+
+name: Mac
+
+on:
+  workflow_dispatch:
+    inputs:
+      device:
+        description: Simulator name
+        default: iPhone SE (3rd generation)
+      ios:
+        description: Simulator iOS version
+        default: "26.2"
+  push:
+    tags: ["mac/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mac
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Build and test
+    # macos-15 still has the iPhone SE (3rd generation) simulator; macos-26 doesn't.
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash   # adds pipefail, so `make … | tee` fails when make fails
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
+      IOS: ${{ inputs.ios || '26.2' }}
+      OUT: build/ci
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tools and simulator
+        run: |
+          mkdir -p "$OUT"
+          xcodebuild -version
+          swift --version
+          brew install xcodegen
+          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" --arg os "iOS-${IOS//./-}" \
+            '[.devices | to_entries[] | select(.key | endswith($os)) | .value[] | select(.name == $name) | .udid][0] // empty')
+          if [ -z "$udid" ]; then
+            echo "::error::No simulator named '$DEVICE' with iOS $IOS"
+            xcrun simctl list devices available
+            exit 1
+          fi
+          echo "UDID=$udid" >> "$GITHUB_ENV"
+          echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+
+      - name: Build the app
+        id: build
+        run: make build 2>&1 | tee "$OUT/build.log"
+
+      - name: Unit tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make test XCODEBUILD_FLAGS="-resultBundlePath $OUT/unit.xcresult" 2>&1 | tee "$OUT/test.log"
+
+      - name: UI tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: make ui-test XCODEBUILD_FLAGS="-resultBundlePath $OUT/ui.xcresult" 2>&1 | tee "$OUT/ui-test.log"
+
+      # A clean install, so the recording shows the same first launch a new user sees.
+      - name: Record the launch
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*/Build/Products/Debug-iphonesimulator/MiAlebrije.app' -maxdepth 6 | head -1)
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl uninstall "$UDID" com.example.mialebrije || true
+          xcrun simctl install "$UDID" "$app"
+          xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/launch.mp4" &
+          recorder=$!
+          sleep 4
+          xcrun simctl launch "$UDID" com.example.mialebrije
+          sleep 6
+          xcrun simctl io "$UDID" screenshot "$OUT/launch.png"
+          kill -INT "$recorder"
+          wait "$recorder" || true
+
+      - name: Core package tests on macOS
+        if: ${{ !cancelled() }}
+        run: make core-test 2>&1 | tee "$OUT/core-test.log"
+
+      - name: Save logs, results and screenshots
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mac-results
+          path: build/ci
+          retention-days: 7

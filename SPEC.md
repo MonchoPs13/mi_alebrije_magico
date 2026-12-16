@@ -9,7 +9,7 @@
 
 ## Assumptions
 
-1. Code is written on this Linux machine. The iOS app is built, run and UI-tested in Xcode on a Mac.
+1. Code is written on this Linux machine. The iOS app is built, run and UI-tested with Xcode on a Mac: since 2026-12-16 a Mac hosted by GitHub Actions ([ADR 0010](docs/adr/0010-cloud-mac.md)), because nobody on the project has one at hand.
 2. Pure logic lives in a local Swift package, `AlebrijeCore`, that imports only Foundation, so it builds and tests on Linux with `swift test`. Everything that needs SwiftUI, SwiftData, UIKit or AVFoundation lives in the app target.
 3. The Xcode project is generated from `project.yml` with XcodeGen. The `.xcodeproj` is never committed.
 4. Toolchain: Swift 6 language mode with strict concurrency in both the package and the app. We need Xcode 16 or later for Swift 6 and Swift Testing. Deployment target: iOS/iPadOS 17.0, as the PDF says.
@@ -114,6 +114,13 @@ make docs            # xcodebuild docbuild -project MiAlebrije.xcodeproj -scheme
 make all-checks      # lint + core-test + test + ui-test (run before every merge)
 ```
 
+### No Mac at hand
+```bash
+gh workflow run mac.yml                          # build, test, ui-test and core-test on GitHub's Mac
+git tag mac/ds3-1 && git push origin mac/ds3-1   # the same, started with a tag
+```
+Only at checkpoints: Mac minutes are limited. See `docs/guides/setup-mac.md` §6.
+
 The default simulator is the smallest-screen iPhone that runs iOS 17. Override it with `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`.
 
 ---
@@ -128,6 +135,7 @@ app_ss/
 ├── Makefile                     ← wrappers for every command in §4
 ├── project.yml                  ← XcodeGen definition: targets, settings, Info.plist keys
 ├── .swift-format                ← formatter and linter config
+├── .github/workflows/mac.yml    ← builds and tests the app on GitHub's Mac (ADR 0010)
 ├── .gitignore                   ← *.xcodeproj, build/, DerivedData, .build/, .swiftpm/
 │
 ├── Packages/
@@ -334,7 +342,7 @@ docs/
 `0001` record architecture decisions · `0002` hybrid Linux-testable core package · `0003` XcodeGen · `0004` AlebrijeConfig stored as a JSON blob · `0005` one NavigationStack with a Route enum · `0006` own geometry types (`NormalizedPoint`, `Affine2D`) instead of CoreGraphics in the core · `0007` snapshot testing approach
 
 ### Definition of Done (every task)
-- [ ] Code follows §5 and §6. `make lint` and `make core-test` pass. `make test` passes on Mac for app changes.
+- [ ] Code follows §5 and §6. `make lint` and `make core-test` pass. `make test` passes on a Mac (local or GitHub's) for app changes.
 - [ ] New or changed `public` API in `AlebrijeCore` has `///` docs; lint enforces this.
 - [ ] The `docs/modules/<id>.md` of each touched module is updated in the **same change**.
 - [ ] Architecture docs or guides are updated when a flow, a rule or a workflow changed.

@@ -56,3 +56,27 @@ No Apple team is set yet (SPEC.md Open Question 3), so the app runs in the simul
 | A new Swift file isn't in the project | `make generate` |
 | A build warning fails the build | Intended: warnings are errors in our targets (SPEC-design-system §2.1). Fix the warning |
 | A color or launch-screen color looks wrong | Colors are generated: run `make color-assets`, never edit `.colorset` files ([ADR 0009](../adr/0009-color-tokens-in-core.md)) |
+
+## 6. No Mac? Use GitHub's
+
+The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.yml), [ADR 0010](../adr/0010-cloud-mac.md)) runs `make build`, `make test`, `make ui-test` and `make core-test` on a Mac hosted by GitHub. Push your commit first, then start it in one of these ways:
+
+```bash
+gh workflow run mac.yml                                                   # default simulator
+gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.2       # another simulator
+git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed
+```
+
+Read the result:
+
+```bash
+gh run watch                                  # follow the run
+gh run view --log-failed                      # only the steps that failed
+gh run download -n mac-results -D build/ci    # logs, .xcresult files, launch.mp4, launch.png
+```
+
+`gh` needs a token with **Actions: read and write** on this repository; with less, `gh run` answers `HTTP 403: Resource not accessible by personal access token`.
+
+- **Minutes are limited.** In a private repository a Mac minute costs $0.062 and the Free plan includes $12 a month, about 190 minutes (December 2026). Run it at checkpoints, not on every push. A new run cancels the one in progress, and a run stops after 30 minutes.
+- **Results are deleted after 7 days.**
+- **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 itself (the oldest simulator there is iOS 18.5). Those need a real device before release.

@@ -49,7 +49,7 @@ An arrow `A --> B` means *B depends on A*. Dependencies only point one way. `rel
 
 ## Where to start
 
-1. Set up your machine: [Linux](guides/setup-linux.md) (core logic) or [macOS](guides/setup-mac.md) (full app).
+1. Set up your machine: [Linux](guides/setup-linux.md) (core logic) or [macOS](guides/setup-mac.md) (full app; without a Mac, [use GitHub's](guides/setup-mac.md#6-no-mac-use-githubs)).
 2. Read the [architecture overview](architecture/overview.md) and the [glossary](glossary.md) (Spanish product terms).
 3. Read the decision records in [`adr/`](adr/) in order. They are short and explain the big choices.
 4. Read the page in [`modules/`](modules/) for the module you are about to change.

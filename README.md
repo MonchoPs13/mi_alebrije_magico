@@ -27,6 +27,8 @@ make catalog-check   # revisa catalog.json, sus imágenes y textos
 
 **macOS** (la app completa): Xcode 16 o posterior y `brew install xcodegen`; luego `make build` y `make test`. `make help` muestra todos los comandos.
 
+**Sin Mac**: GitHub Actions compila y prueba la app en una Mac en la nube con `gh workflow run mac.yml` ([cómo usarlo](docs/guides/setup-mac.md#6-no-mac-use-githubs)). Los minutos de Mac son limitados, así que solo se usa en los puntos de control.
+
 ## Estructura del repositorio
 
 ```

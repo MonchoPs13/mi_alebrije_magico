@@ -237,13 +237,7 @@ docs/adr/0003-xcodegen.md, docs/adr/0009-color-tokens-in-core.md
 | `make generate`, `build`, `test`, `ui-test` | Mac | As in SPEC.md §4 |
 | `make core-test`, `lint`, `core-coverage` | Linux or Mac | Unchanged; the new core `Design/` files count toward the 90% |
 
-**How Mac-only work is verified.** I write the app code on Linux, where `make lint` and `make design-check` check it but nothing compiles it. At each checkpoint you run on the Mac:
-
-```bash
-git pull && make generate && make build && make test && make ui-test
-```
-
-and paste the output (or the first error). Until you do, I report app code as "written, not compiled".
+**How Mac-only work is verified.** I write the app code on Linux, where `make lint` and `make design-check` check it but nothing compiles it. At each checkpoint the `Mac` workflow runs `make build`, `make test`, `make ui-test` and `make core-test` on a Mac hosted by GitHub and saves logs, test results, a launch recording and a screenshot ([ADR 0010](docs/adr/0010-cloud-mac.md)). Until that run passes, app code is reported as "written, not compiled". *(Changed 2026-12-16; the original plan was that you ran these commands on your own Mac.)*
 
 ---
 
