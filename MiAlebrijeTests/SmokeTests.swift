@@ -32,8 +32,11 @@ struct SmokeTests {
     }
 
     @Test("Portrait only, on iPhone and iPad (PDF §2)")
-    func portraitOnly() {
-        let info = Bundle.main.infoDictionary ?? [:]
+    func portraitOnly() throws {
+        // Read the file itself: on an iPhone, `Bundle.main.infoDictionary` leaves out the `~ipad` keys.
+        let url = try #require(Bundle.main.url(forResource: "Info", withExtension: "plist"))
+        let info = try #require(
+            PropertyListSerialization.propertyList(from: Data(contentsOf: url), format: nil) as? [String: Any])
         #expect(info["UISupportedInterfaceOrientations"] as? [String] == ["UIInterfaceOrientationPortrait"])
         #expect(info["UISupportedInterfaceOrientations~ipad"] as? [String] == ["UIInterfaceOrientationPortrait"])
     }

@@ -116,7 +116,7 @@ make all-checks      # lint + core-test + test + ui-test (run before every merge
 
 ### No Mac at hand
 ```bash
-gh workflow run mac.yml                          # build, test, ui-test and core-test on GitHub's Mac
+gh workflow run mac.yml                          # build, test and ui-test on GitHub's Mac
 git tag mac/ds3-1 && git push origin mac/ds3-1   # the same, started with a tag
 ```
 Only at checkpoints: Mac minutes are limited. See `docs/guides/setup-mac.md` §6.

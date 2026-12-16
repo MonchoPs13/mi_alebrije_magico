@@ -19,6 +19,10 @@ on:
         description: GitHub machine
         type: choice
         options: [macos-26-intel, macos-26]
+      core_tests:
+        description: Also run the core package tests (Linux already does)
+        type: boolean
+        default: false
   push:
     tags: ["mac/**"]
 
@@ -40,8 +44,11 @@ jobs:
         shell: bash   # adds pipefail, so `make … | tee` fails when make fails
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
-      HOMEBREW_NO_AUTO_UPDATE: "1"
-      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      # The official binary. Homebrew compiles XcodeGen from source on Intel, which takes 8 minutes.
+      XCODEGEN_VERSION: 2.49.0
+      XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
+      # Collecting diagnostics after a failed test takes about 5 minutes.
+      TEST_FLAGS: -collect-test-diagnostics never
       DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
       OUT: build/ci
@@ -56,7 +63,11 @@ jobs:
           mkdir -p "$OUT"
           xcodebuild -version
           swift --version
-          brew install xcodegen
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
           udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" --arg os "iOS-${IOS//./-}" \
             '[.devices | to_entries[] | select(.key | endswith($os)) | .value[] | select(.name == $name) | .udid][0] // empty')
           if [ -z "$udid" ]; then
@@ -67,6 +78,7 @@ jobs:
               exit 1
             }
           fi
+          xcrun simctl boot "$udid"   # starts in the background while the app builds
           echo "UDID=$udid" >> "$GITHUB_ENV"
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
 
@@ -76,11 +88,15 @@ jobs:
 
       - name: Unit tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: make test XCODEBUILD_FLAGS="-resultBundlePath $OUT/unit.xcresult" 2>&1 | tee "$OUT/test.log"
+        run: make test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/unit.xcresult" 2>&1 | tee "$OUT/test.log"
 
       - name: UI tests
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: make ui-test XCODEBUILD_FLAGS="-resultBundlePath $OUT/ui.xcresult" 2>&1 | tee "$OUT/ui-test.log"
+        run: make ui-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/ui.xcresult" 2>&1 | tee "$OUT/ui-test.log"
+
+      - name: Screenshots taken by the UI tests
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/screenshots"
 
       # A clean install, so the recording shows the same first launch a new user sees.
       - name: Record the launch
@@ -94,13 +110,12 @@ jobs:
           recorder=$!
           sleep 4
           xcrun simctl launch "$UDID" com.example.mialebrije
-          sleep 6
-          xcrun simctl io "$UDID" screenshot "$OUT/launch.png"
+          sleep 20   # the first launch after an install is slow on this machine
           kill -INT "$recorder"
           wait "$recorder" || true
 
       - name: Core package tests on macOS
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.core_tests }}
         run: make core-test 2>&1 | tee "$OUT/core-test.log"
 
       - name: Save logs, results and screenshots

@@ -38,7 +38,7 @@ graph LR
 ### Checkpoints
 | After | What runs on GitHub's Mac ([ADR 0010](../docs/adr/0010-cloud-mac.md)) | What gets reviewed |
 |---|---|---|
-| **DS3** | `Mac` workflow: `make build`, `make test`, `make ui-test`, `make core-test` | The project generates, builds with no warnings, launches in portrait with no white flash; unit and UI tests run |
+| **DS3** | `Mac` workflow: `make build`, `make test`, `make ui-test`; this once also `make core-test` | The project generates, builds with no warnings, launches in portrait with no white flash; unit and UI tests run |
 | **DS6** | Same | Buttons compile and behave (press scale, haptic); first look at the colors and fonts in the simulator |
 | **DS10** | Same, plus `make test` on the iPad mini simulator and the manual checklist | Every success criterion in SPEC-design-system §8 |
 

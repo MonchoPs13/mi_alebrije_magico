@@ -59,12 +59,13 @@ No Apple team is set yet (SPEC.md Open Question 3), so the app runs in the simul
 
 ## 6. No Mac? Use GitHub's
 
-The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.yml), [ADR 0010](../adr/0010-cloud-mac.md)) runs `make build`, `make test`, `make ui-test` and `make core-test` on a Mac hosted by GitHub. Push your commit first, then start it in one of these ways:
+The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.yml), [ADR 0010](../adr/0010-cloud-mac.md)) runs `make build`, `make test` and `make ui-test` on a Mac hosted by GitHub. Push your commit first, then start it in one of these ways:
 
 ```bash
 gh workflow run mac.yml                                                   # default simulator
 gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator
 gh workflow run mac.yml -f runner=macos-26                                # Apple silicon: faster, but often unavailable
+gh workflow run mac.yml -f core_tests=true                                 # also make core-test; for toolchain changes
 git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed
 ```
 
@@ -73,7 +74,7 @@ Read the result:
 ```bash
 gh run watch                                  # follow the run
 gh run view --log-failed                      # only the steps that failed
-gh run download -n mac-results -D build/ci    # logs, .xcresult files, launch.mp4, launch.png
+gh run download -n mac-results -D build/ci    # logs, .xcresult files, launch.mp4, screenshots/
 ```
 
 `gh` needs a token with **Actions: read and write** on this repository; with less, `gh run` answers `HTTP 403: Resource not accessible by personal access token`.

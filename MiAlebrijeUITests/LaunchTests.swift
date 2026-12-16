@@ -12,6 +12,10 @@ final class LaunchTests: XCTestCase {
         app.launch()
         XCTAssertTrue(app.staticTexts["skeleton.title"].waitForExistence(timeout: 10))
         XCTAssertEqual(app.staticTexts["skeleton.title"].label, "Mi Alebrije Mágico")
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "root-screen"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
     }
 
     @MainActor
