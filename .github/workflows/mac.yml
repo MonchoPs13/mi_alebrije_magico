@@ -14,7 +14,7 @@ on:
         default: iPhone SE (3rd generation)
       ios:
         description: Simulator iOS version
-        default: "26.2"
+        default: "26.5"
   push:
     tags: ["mac/**"]
 
@@ -28,18 +28,18 @@ concurrency:
 jobs:
   app:
     name: Build and test
-    # macos-15 still has the iPhone SE (3rd generation) simulator; macos-26 doesn't.
-    runs-on: macos-15
+    # Not macos-15: since November 2026 its jobs are often cancelled without getting a machine (ADR 0010).
+    runs-on: macos-26
     timeout-minutes: 30
     defaults:
       run:
         shell: bash   # adds pipefail, so `make … | tee` fails when make fails
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
       DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
-      IOS: ${{ inputs.ios || '26.2' }}
+      IOS: ${{ inputs.ios || '26.5' }}
       OUT: build/ci
 
     steps:
@@ -56,9 +56,12 @@ jobs:
           udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" --arg os "iOS-${IOS//./-}" \
             '[.devices | to_entries[] | select(.key | endswith($os)) | .value[] | select(.name == $name) | .udid][0] // empty')
           if [ -z "$udid" ]; then
-            echo "::error::No simulator named '$DEVICE' with iOS $IOS"
-            xcrun simctl list devices available
-            exit 1
+            # The machine only comes with the newest devices; older ones (iPhone SE) have to be created.
+            udid=$(xcrun simctl create "$DEVICE" "$DEVICE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS//./-}") || {
+              echo "::error::Can't create a '$DEVICE' simulator with iOS $IOS"
+              xcrun simctl list devicetypes runtimes
+              exit 1
+            }
           fi
           echo "UDID=$udid" >> "$GITHUB_ENV"
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"

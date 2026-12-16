@@ -10,9 +10,9 @@ The app can only be compiled with Xcode on macOS (ADR 0002). The plan was to run
 
 ## Decision
 
-- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-15` machine. It adds no build logic of its own, so a local Mac still works the same way.
+- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-26` machine. It adds no build logic of its own, so a local Mac still works the same way.
 - It runs **only on request**: by hand, or by pushing a `mac/…` tag. Tags also record which commit each checkpoint checked.
-- It uses `macos-15` because `macos-26` has no iPhone SE (3rd generation) simulator, our smallest screen.
+- It uses `macos-26` and creates the iPhone SE (3rd generation) simulator, our smallest screen, because that machine doesn't come with one. `macos-15` has it, but our first two runs there were cancelled after 15 minutes without getting a machine, a known GitHub problem ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)).
 - It saves logs, test results, a recording of the first launch and a screenshot, so that a person can review how the app looks.
 - It has read-only access to the repository, no secrets, and only GitHub's own actions, pinned to a commit.
 
@@ -30,5 +30,6 @@ The app can only be compiled with Xcode on macOS (ADR 0002). The plan was to run
 - App code can be checked without owning a Mac, but feedback takes minutes, so tasks stay small and Linux tests stay the first line of defense.
 - Nobody can tap through the app. Screenshots, recordings and UI tests replace that until a device is available.
 - Vibration, sound with the silent switch, saving photos and iOS 17 still need a real device before release.
-- The Xcode version and simulator are written in the workflow. GitHub removes old images (`macos-15` ends in November 2027), so they need updating from time to time.
+- The Xcode version and simulator are written in the workflow. GitHub replaces its images over time, so they need updating now and then.
+- GitHub sometimes has no free Mac. A run cancelled after 15 minutes with no steps is that problem, not ours.
 - Revisit this if a Mac becomes available or the included minutes aren't enough.

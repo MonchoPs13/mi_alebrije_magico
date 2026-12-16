@@ -63,7 +63,7 @@ The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.ym
 
 ```bash
 gh workflow run mac.yml                                                   # default simulator
-gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.2       # another simulator
+gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator
 git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed
 ```
 
@@ -79,4 +79,5 @@ gh run download -n mac-results -D build/ci    # logs, .xcresult files, launch.mp
 
 - **Minutes are limited.** In a private repository a Mac minute costs $0.062 and the Free plan includes $12 a month, about 190 minutes (December 2026). Run it at checkpoints, not on every push. A new run cancels the one in progress, and a run stops after 30 minutes.
 - **Results are deleted after 7 days.**
-- **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 itself (the oldest simulator there is iOS 18.5). Those need a real device before release.
+- **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 and 18 (the machine comes with iOS 26 simulators only). Those need a real device before release.
+- **A run cancelled after 15 minutes with no steps** never got a machine: GitHub had none free ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Run it again later.
