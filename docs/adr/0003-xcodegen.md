@@ -33,4 +33,4 @@ The app is written on Linux and built on a Mac (ADR 0002). An `.xcodeproj` is a 
 - Every Mac build starts with `make generate` (the `build`, `test`, `ui-test` and `docs` targets do it automatically).
 - After pulling changes that add or remove files, regenerate the project; Xcode reloads it.
 - Changing a build setting or Info.plist key means editing `project.yml`, which shows up in review and needs approval (SPEC.md §9).
-- `project.yml` can't be checked on Linux; mistakes show up at the next `make generate` on the Mac.
+- `project.yml` can't be checked on Linux; mistakes show up at the next `make generate` on a Mac (local or GitHub's, [ADR 0010](0010-cloud-mac.md)).

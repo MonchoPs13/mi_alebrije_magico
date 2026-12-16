@@ -72,7 +72,7 @@ git tag mac/ds3-1 && git push origin mac/ds3-1                            # no g
 Read the result:
 
 ```bash
-gh run watch                                  # follow the run
+gh run list -L 3                              # state of the latest runs (`gh run watch` doesn't accept fine-grained tokens)
 gh run view --log-failed                      # only the steps that failed
 gh run download -n mac-results -D build/ci    # logs, .xcresult files, launch.mp4, screenshots/
 ```

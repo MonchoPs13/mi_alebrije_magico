@@ -78,7 +78,6 @@ jobs:
               exit 1
             }
           fi
-          xcrun simctl boot "$udid"   # starts in the background while the app builds
           echo "UDID=$udid" >> "$GITHUB_ENV"
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
 

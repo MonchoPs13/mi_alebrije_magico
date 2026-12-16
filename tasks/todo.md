@@ -18,7 +18,7 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Files: `Packages/AlebrijeCore/Sources/color-assets/` (+ `Tests/ColorAssetsTests/`), `Package.swift`, `scripts/make-placeholder-icon.py`, `Makefile`, generated `MiAlebrije/Resources/Assets.xcassets/…` *(the generator became a package tool instead of a script so it can import `ColorToken`)*
   - Docs: module doc "How to add or change a color"
 
-- [~] **DS3 — Xcode project and app skeleton** · ⛳ checkpoint (first Mac run)
+- [x] **DS3 — Xcode project and app skeleton** · ⛳ checkpoint (first Mac run, passed 2026-12-16: [run 49850700532](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/49850700532), Xcode 26.6, iPhone SE (3rd generation) with iOS 26.5)
   - Acceptance: `project.yml` defines the three targets, the local package, the scheme and exactly the Info.plist keys in SPEC-design-system §2.1 (`UIAppFonts` arrives in DS4); settings: Swift 6, complete concurrency, warnings as errors, generated asset symbols off, `es-MX`; `MiAlebrijeApp` shows a navy screen with the app name; `Localizable.xcstrings` has the §2.5 navigation keys; `Sounds/README.md` lists expected files; `LaunchTests` launches the app and finds the root identifier.
   - Verify (Mac): `make generate && make build && make test && make ui-test`; launch shows no white flash, portrait only
   - Files: `project.yml`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrije/Resources/Localizable.xcstrings`, `MiAlebrije/Resources/Sounds/README.md`, `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift`
