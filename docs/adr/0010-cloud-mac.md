@@ -10,9 +10,10 @@ The app can only be compiled with Xcode on macOS (ADR 0002). The plan was to run
 
 ## Decision
 
-- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-26` machine. It adds no build logic of its own, so a local Mac still works the same way.
+- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-26-intel` machine. It adds no build logic of its own, so a local Mac still works the same way.
 - It runs **only on request**: by hand, or by pushing a `mac/…` tag. Tags also record which commit each checkpoint checked.
-- It uses `macos-26` and creates the iPhone SE (3rd generation) simulator, our smallest screen, because that machine doesn't come with one. `macos-15` has it, but our first two runs there were cancelled after 15 minutes without getting a machine, a known GitHub problem ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)).
+- It uses an **Intel** Mac because GitHub is short of Apple silicon ones: our first three runs (`macos-15` twice, `macos-26` once) were cancelled after 15 minutes without getting a machine ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Intel costs the same and has the same Xcode, but is slower. The `runner` option switches back to Apple silicon.
+- It creates the iPhone SE (3rd generation) simulator, our smallest screen, because the machine doesn't come with one.
 - It saves logs, test results, a recording of the first launch and a screenshot, so that a person can review how the app looks.
 - It has read-only access to the repository, no secrets, and only GitHub's own actions, pinned to a commit.
 

@@ -64,6 +64,7 @@ The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.ym
 ```bash
 gh workflow run mac.yml                                                   # default simulator
 gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator
+gh workflow run mac.yml -f runner=macos-26                                # Apple silicon: faster, but often unavailable
 git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed
 ```
 
