@@ -12,6 +12,7 @@ App nativa para iOS/iPadOS (Swift, SwiftUI, SwiftData) en la que niñas y niños
 | Entender cómo está organizado el código | [`docs/README.md`](docs/README.md) y la [vista general de la arquitectura](docs/architecture/overview.md) |
 | Conocer las reglas de ingeniería (estructura, estilo, pruebas, límites) | [`SPEC.md`](SPEC.md) |
 | Ver qué se está construyendo ahora | [`tasks/todo.md`](tasks/todo.md) |
+| Crear el arte, los sonidos o los textos de la app | [Guía de recursos](docs/guides/guia-de-recursos.md) (en español) |
 | Agregar partes, colores, stickers o datos curiosos | [Guía para agregar contenido al catálogo](docs/guides/add-catalog-content.md) |
 
 ## Inicio rápido

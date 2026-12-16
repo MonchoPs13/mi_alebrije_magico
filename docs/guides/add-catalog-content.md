@@ -3,6 +3,7 @@
 Adding content to Mi Alebrije Mágico needs **no Swift code**. You add art files named after an ID, an entry in `catalog.json`, and a display name in the String Catalog. Then you check everything with one command.
 
 > **Reference:** every field and rule is in [architecture/catalog.md](../architecture/catalog.md).
+> What to draw, sizes and delivery rules for the art team: [guia-de-recursos.md](guia-de-recursos.md) (in Spanish).
 > The art steps for Xcode (layer export settings, vector vs PNG) are completed with the `rendering` module.
 
 ## 1. Choose the ID
