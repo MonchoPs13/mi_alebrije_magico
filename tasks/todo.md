@@ -24,11 +24,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Files: `project.yml`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrije/Resources/Localizable.xcstrings`, `MiAlebrije/Resources/Sounds/README.md`, `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift`
   - Docs: `docs/adr/0003-xcodegen.md`, `docs/guides/setup-mac.md`
 
-- [ ] **DS4 — Fonts, metrics and color access**
+- [~] **DS4 — Fonts, metrics and color access**
   - Acceptance: Baloo 2 Bold and ExtraBold downloaded from the official `google/fonts` repository with `OFL.txt`, source commit and SHA-256 recorded; `UIAppFonts` added; `AppFont` provides the five §2.3 styles with SF Pro Rounded fallback; Dynamic Type capped at Accessibility Medium; `Metrics` holds every §2.4 value with its PDF citation; `Color.token(_:)` reads the named asset; `make design-check` added and passing.
   - Verify: `make lint && make design-check`; Mac: `ColorAssetTests` (every token matches its hex within 1/255) and `AppFontTests` (Baloo resolves; fallback works when a name is missing)
   - Files: `DS/Tokens/AppFont.swift`, `DS/Tokens/Metrics.swift`, `DS/Tokens/Color+Token.swift`, `MiAlebrije/Resources/Fonts/…`, `project.yml`, `Makefile`, `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift`, `AppFontTests.swift`
   - Docs: module doc "Typography" and "Metrics" sections
+  - *As built:* Baloo 2 is one variable font file (Google no longer publishes static Bold/ExtraBold); styles are applied with `.alebrijeFont(_:)` instead of `Font` constants (SPEC-design-system §2.3)
 
 - [ ] **DS5 — Sound and haptics services**
   - Acceptance: `SoundEffect`, `MusicTrack`, `HapticEvent`; `AudioService` with `.ambient` session, music at 30% volume, music and effects flags persisted in `UserDefaults`, missing files silent, music stops in the background and resumes only if enabled; `HapticsService` maps tap/select/success to light/medium/success; both behind `@MainActor` protocols with fakes for tests and previews; nothing logs names.

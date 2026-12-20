@@ -48,7 +48,7 @@ Who it is for: developers of the feature modules (`profiles-gallery` onward), an
 | `UISupportedInterfaceOrientations` (iPhone and iPad) | Portrait only | PDF §2 |
 | `UIRequiresFullScreen` | `YES` | iPadOS refuses portrait-only apps that allow Split View and Slide Over |
 | `UIUserInterfaceStyle` | `Dark` | The app is always night-themed; system alerts and sheets match it |
-| `UIAppFonts` | The Baloo 2 Bold and ExtraBold files | PDF §3 |
+| `UIAppFonts` | The Baloo 2 Bold and ExtraBold files *(as built in DS4: one file, `Baloo2-Variable.ttf`, which contains both)* | PDF §3 |
 | `ITSAppUsesNonExemptEncryption` | `NO` | No encryption; avoids an App Store Connect question |
 | `CFBundleDisplayName` | "Mi Alebrije" (fits under the icon; full name in the store) | Confirm with the product owner |
 
@@ -136,6 +136,7 @@ The illustrator still confirms the final values (PDF §3); any change must keep 
 
 - Baloo 2 (SIL Open Font License 1.1) is downloaded from the official Google Fonts repository and committed with `OFL.txt` (approved 2026-12-08). `AppFont` registers nothing at run time; the files are listed in `UIAppFonts`. If a font file fails to load, every Baloo style falls back to SF Pro Rounded at the same size and weight, so the app never shows a wrong font.
 - The app caps Dynamic Type at **Accessibility Medium** (`.dynamicTypeSize(...DynamicTypeSize.accessibility1)`), as PDF §11 asks.
+- *As built in DS4:* (1) Google Fonts now publishes Baloo 2 only as a variable font, so one file (`Baloo2-Variable.ttf`) replaces the two static files; its named styles load by PostScript name (`Baloo2-Bold`, `Baloo2-ExtraBold`). (2) The styles are applied with a modifier, `.alebrijeFont(.body)`, instead of `Font.alebrijeBody` constants, because growing text needs `@ScaledMetric`, which only works inside a view. The table's sizes and fonts are unchanged.
 
 ### 2.4 Layout metrics — PDF §3 "Touch targets and layout"
 

@@ -10,20 +10,21 @@ struct MiAlebrijeApp: App {
     var body: some Scene {
         WindowGroup {
             SkeletonRootView()
+                .dynamicTypeSize(...AppFont.largestTextSize)
         }
     }
 }
 
 /// A night-blue screen with the app's name. It proves that the project, the asset catalog, the String
-/// Catalog and the AlebrijeCore package are all wired up (the color name comes from `ColorToken`).
+/// Catalog, the Baloo 2 font and the AlebrijeCore package are all wired up.
 struct SkeletonRootView: View {
     var body: some View {
         ZStack {
-            Color(ColorToken.bgNight.rawValue)
+            Color.token(.bgNight)
                 .ignoresSafeArea()
             Text("app.name")
-                .font(.system(.largeTitle, design: .rounded, weight: .heavy))
-                .foregroundStyle(Color(ColorToken.marigold.rawValue))
+                .alebrijeFont(.display)
+                .foregroundStyle(Color.token(.marigold))
                 .multilineTextAlignment(.center)
                 .accessibilityIdentifier("skeleton.title")
         }

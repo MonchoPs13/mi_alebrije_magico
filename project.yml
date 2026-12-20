@@ -68,7 +68,9 @@ targets:
         # Always night-themed; system alerts and sheets match.
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
-        # UIAppFonts arrives with the Baloo 2 files in DS4.
+        # PDF §3: Baloo 2 for titles and buttons (Resources/Fonts/README.md).
+        UIAppFonts:
+          - Baloo2-Variable.ttf
         # No NS…UsageDescription keys may ever be added (SPEC.md §9).
 
   MiAlebrijeTests:

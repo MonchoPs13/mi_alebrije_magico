@@ -1,0 +1,58 @@
+import CoreGraphics
+
+/// Every size, spacing and timing the PDF gives, in one place (PDF §3 "Touch targets and layout",
+/// "Buttons" and "Motion"; §5 for per-screen sizes). Feature code uses these instead of number literals,
+/// and `make design-check` catches numeric paddings outside `DesignSystem/`.
+enum Metrics {
+    // MARK: Touch targets and layout (PDF §3)
+
+    /// Height of primary buttons: "at least 64 pt tall".
+    static let primaryButtonHeight: CGFloat = 64
+    /// Side margin for full-width buttons and content: "full width minus 24 pt margins".
+    static let screenMargin: CGFloat = 24
+    /// Space between tappable items and between paired buttons: "at least 12 pt".
+    static let itemSpacing: CGFloat = 12
+    /// Secondary buttons and icon buttons: "at least 56 × 56 pt" (also PDF §11 "Motor").
+    static let secondaryButtonSize: CGFloat = 56
+    /// Apple's minimum touch target. Nothing tappable may be smaller.
+    static let minimumTouchTarget: CGFloat = 44
+    /// Keep buttons out of "the bottom 20 pt, the home-indicator zone".
+    static let homeIndicatorClearance: CGFloat = 20
+
+    // MARK: Buttons (PDF §3)
+
+    /// "20 pt corner radius".
+    static let cornerRadius: CGFloat = 20
+    /// "a darker 6 pt 3D bottom edge".
+    static let buttonEdgeDepth: CGFloat = 6
+    /// "On press: scale to 0.94 with a spring".
+    static let pressedScale: CGFloat = 0.94
+
+    // MARK: Component sizes (PDF §2, §5)
+
+    /// iPad: "the content column is capped at 600 pt wide and centered" (§2).
+    static let contentColumnMaxWidth: CGFloat = 600
+    /// Category and tool buttons: "about 80 × 88 pt" (§5 Screen 4).
+    static let categoryButtonSize = CGSize(width: 80, height: 88)
+    /// The selected category button "scales to 1.08×" (§5 Screen 4).
+    static let selectedCategoryScale: CGFloat = 1.08
+    /// The camera button: "round, blue, 72 pt" (§5 Screen 7).
+    static let cameraButtonSize: CGFloat = 72
+    /// The avatar in the gallery header: "avatar (56 pt)" (§5 Screen 3).
+    static let headerAvatarSize: CGFloat = 56
+    /// The avatars to choose from: "about 104 pt each" (§5 Screen 2).
+    static let pickerAvatarSize: CGFloat = 104
+    /// The chosen avatar "grows to 1.2×" (§5 Screen 2).
+    static let selectedAvatarScale: CGFloat = 1.2
+    /// Name fields: "cream pill, 64 pt tall" (§5 Screen 2).
+    static let textFieldHeight: CGFloat = 64
+
+    // MARK: Motion and feedback (PDF §3, §5)
+
+    /// Spring animations "of 0.3 to 0.5 s"; we use the middle.
+    static let springDuration: Double = 0.4
+    /// Idle breathing: "a 2–3% scale pulse".
+    static let breathingScale: CGFloat = 1.025
+    /// Toasts disappear "after 3 s" (§5 Screen 7).
+    static let toastDuration: Duration = .seconds(3)
+}

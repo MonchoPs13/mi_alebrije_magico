@@ -187,7 +187,7 @@ app_ss/
 |---|---|
 | Identifiers | English (`GalleryScreen`, `AlebrijeDraft`). Spanish only for product nouns with no good translation (`Alebrije`, `Ofrenda`); see `docs/glossary.md` |
 | UI strings | Never hard-code them. Use semantic keys in `Localizable.xcstrings` (`gallery.empty.message`) whose es-MX values match the PDF exactly |
-| Colors and fonts | Only through tokens: `Color.marigold`, `Font.alebrijeButton`. No hex values or raw sizes in feature code |
+| Colors and fonts | Only through tokens: `Color.token(.marigold)`, `.alebrijeFont(.button)`. No hex values or raw sizes in feature code (`make design-check`) |
 | Numbers from the PDF | In `Metrics` (`Metrics.primaryButtonHeight = 64`), with a comment citing the PDF section |
 | Access control | Everything in `AlebrijeCore` that the app uses is `public` and has `///` docs. The app target uses the default `internal`; use `private` wherever possible |
 | Concurrency | View models and `@Observable` state are `@MainActor`. File I/O and encoding run on a `FileStore` actor. Core value types are `Sendable` |
