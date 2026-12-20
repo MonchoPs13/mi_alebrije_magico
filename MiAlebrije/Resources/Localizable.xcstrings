@@ -121,6 +121,30 @@
         }
       }
     },
+    "decorator.hint.paint" : {
+      "comment" : "Ghost hint on Screen 5 when \"Siguiente\" is tapped before painting anything. At most 8 words.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Dale color a tu alebrije!"
+          }
+        }
+      }
+    },
+    "fact.01" : {
+      "comment" : "\"¿Sabías que…?\" fact 1 from the PDF starter set (§9). At most 20 words. A cultural adviser must review all facts before release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los alebrijes nacieron en la Ciudad de México en 1936."
+          }
+        }
+      }
+    },
     "fact.title" : {
       "comment" : "Title of the fact cards (Screens 1, 3 and 6).",
       "extractionState" : "manual",
@@ -189,6 +213,42 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anterior"
+          }
+        }
+      }
+    },
+    "toast.photoSaved" : {
+      "comment" : "Toast after the camera takes a photo, which saves automatically (Screen 7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Foto guardada!"
+          }
+        }
+      }
+    },
+    "toast.saved" : {
+      "comment" : "Toast after \"¡Guardar!\" saves the alebrije (Screen 6).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Guardado!"
+          }
+        }
+      }
+    },
+    "toast.viewPhotos" : {
+      "comment" : "Small button on the \"¡Foto guardada!\" toast that opens Mis fotos (Screen 7 → 8).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ver Mis fotos"
           }
         }
       }

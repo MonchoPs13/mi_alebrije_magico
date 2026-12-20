@@ -51,11 +51,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Layout and motion" section; acceptance-matrix row for Reduce Motion
   - *As built:* the showcase title is now a `TitleBanner`, the showcase uses `.contentColumn()`, and display text gets a 1.15× line height on iOS 26+ (Baloo 2's own is 1.6×). Compiles at the DS10 Mac check
 
-- [ ] **DS8 — Ghost mascot, toasts and fact card**
+- [~] **DS8 — Ghost mascot, toasts and fact card**
   - Acceptance: `GhostMascot` drawn with shapes, bobbing (static under Reduce Motion); `GhostTip` with a speech bubble; `ToastCenter` (`@MainActor @Observable`) shows a toast for 3 s with an injected clock, a new toast replaces the old one, optional action button, VoiceOver announcement; `.toastOverlay()`; `FactCard` grows with Dynamic Type without clipping.
   - Verify: `make lint`; Mac: `ToastCenterTests`, previews at Accessibility Medium
   - Files: `DS/Components/GhostMascot.swift` (+ `GhostTip`), `FactCard.swift`, `DS/Feedback/ToastCenter.swift`, `DS/Modifiers/ToastOverlay.swift`, `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift`
   - Docs: module doc "Messages" section; acceptance-matrix row for Dynamic Type
+  - *As built:* message components take `String` keys; toasts stay 6 s with VoiceOver when they have a button; the showcase's "¡Guardar!" and camera buttons show the real toasts. Compiles at the DS10 Mac check
 
 - [ ] **DS9 — Bars, avatar bubble and text field**
   - Acceptance: `TopBar` (house icon + "Galería" on the left, name and avatar on the right, no back arrow); `WorkshopBottomBar` (red "Anterior" omitted when `onBack` is nil; green "Siguiente" or "Terminar"); bars keep 20 pt clear of the home indicator; `AvatarBubble` shows the catalog image or the drawn ghost fallback; `CreamTextField` 64 pt pill with pencil icon, works with `.shake`.

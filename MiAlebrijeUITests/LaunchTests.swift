@@ -8,8 +8,9 @@ final class LaunchTests: XCTestCase {
     }
 
     @MainActor
-    private func launch() -> XCUIApplication {
+    private func launch(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
+        app.launchArguments += arguments
         app.launch()
         XCTAssertTrue(app.staticTexts["showcase.title"].waitForExistence(timeout: 30))
         return app
@@ -82,13 +83,54 @@ final class LaunchTests: XCTestCase {
     func testLayoutAndMotionSection() {
         let app = launch()
         let shake = app.buttons["showcase.shake"]
-        for _ in 0..<4 where !shake.isHittable {
-            app.swipeUp()
-        }
-        XCTAssertTrue(shake.isHittable)
+        reveal(shake, in: app)
         shake.tap()
         XCTAssertTrue(shake.exists, "Shaking moves the view but leaves it in place")
         attachScreenshot(of: app, named: "showcase-layout-and-motion")
+    }
+
+    @MainActor
+    func testToastsShowAndHide() {
+        let app = launch()
+        let message = app.staticTexts["toast.message"]
+        app.buttons["showcase.save"].tap()
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertEqual(message.label, "¡Guardado!")
+        XCTAssertTrue(message.waitForNonExistence(timeout: 8), "PDF §5: the toast disappears after 3 s")
+
+        let camera = app.buttons["showcase.camera"]
+        reveal(camera, in: app)
+        camera.tap()
+        let action = app.buttons["toast.action"]
+        XCTAssertTrue(action.waitForExistence(timeout: 5))
+        XCTAssertEqual(action.label, "Ver Mis fotos")
+        attachScreenshot(of: app, named: "toast-photo-saved")
+        action.tap()
+        XCTAssertTrue(message.waitForNonExistence(timeout: 3), "The toast's button closes it")
+    }
+
+    @MainActor
+    func testMessagesAtLargestTextSize() {
+        // Accessibility Medium is the largest size the app allows (PDF §11).
+        let app = launch(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"])
+        let fact = app.descendants(matching: .any)["showcase.fact"]
+        reveal(fact, in: app)
+        XCTAssertTrue(fact.label.contains("1936"), "VoiceOver reads the whole fact with its title")
+        let window = app.windows.firstMatch.frame
+        XCTAssertLessThanOrEqual(fact.frame.maxX, window.maxX, "The card fits the width and wraps instead")
+        XCTAssertGreaterThan(fact.frame.height, 150, "The card grows with the text")
+        let tip = app.staticTexts["showcase.ghostTip"]
+        XCTAssertEqual(tip.label, "¡Dale color a tu alebrije!")
+        attachScreenshot(of: app, named: "messages-accessibility-medium")
+    }
+
+    /// Scrolls the showcase until the element can be tapped.
+    @MainActor
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        for _ in 0..<8 where !element.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
     }
 }
 

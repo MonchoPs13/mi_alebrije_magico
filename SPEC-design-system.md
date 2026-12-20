@@ -170,6 +170,8 @@ All components live in `MiAlebrije/DesignSystem/`, take **localization keys** (`
 
 *As built in DS7:* `TitleBanner` also takes an optional `identifier:` for UI tests; `.alebrijeSpring(value:)` takes the value to animate, and `Animation.alebrije(reduceMotion:)` serves `withAnimation`; `.shake(trigger:)` lives with the other motion helpers in `Modifiers/Motion.swift`. All decoration (papel picado, calaveritas, the iPad stars) is drawn with shapes, no art needed. `.display` text uses a 1.15× line height on iOS 26 and later, because Baloo 2's own 1.6× spreads two-line titles apart (earlier iOS keeps the font's spacing).
 
+*As built in DS8:* `GhostTip(_:identifier:)`, `FactCard(textKey:)` and `ToastCenter.show(_:action:)` take `String` keys, since their messages come from logic (core's `messageKey`, the catalog's fact keys) and the toast center resolves the key to announce it. `ToastAction(titleKey:perform:)` is the toast button. While VoiceOver runs, a toast with a button stays 6 s instead of 3. The ghost floats with a new `.bobbing()` motion helper. Keys added: `toast.saved`, `toast.photoSaved`, `toast.viewPhotos`, `decorator.hint.paint` and `fact.01` (PDF starter fact 1, for the showcase; the rest of the facts come with the content).
+
 Copy used by the components (keys in `Localizable.xcstrings`, es-MX as in the PDF): `nav.gallery` "Galería", `nav.previous` "Anterior", `nav.back` "Atrás", `nav.next` "Siguiente", `nav.finish` "Terminar", `fact.title` "¿Sabías que…?". **Arrows, ✔, 🏠 and 📷 are drawn as SF Symbols next to the text, not written in the strings**, so VoiceOver reads "Siguiente" instead of "Siguiente, flecha derecha". The visible result is the same as the PDF.
 
 ### 2.6 Feedback services — PDF §3 "Motion, sound and haptics"

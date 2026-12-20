@@ -23,9 +23,9 @@ PDF sections implemented: §3 (design system and UX rules), §11 (contrast, touc
 | Sound and haptics | `DesignSystem/Feedback/` | `AudioService`, `HapticsService`, `\.soundPlayer`, `\.hapticPlayer` | ✅ |
 | Buttons | `DesignSystem/Components/` | `AlebrijeButtonStyle`, `BigButton`, `BigButtonPair`, `CategoryButton`, `RoundLabeledButton` | ✅ |
 | Layout and motion | `DesignSystem/Components/`, `Modifiers/` | `NightBackground`, `.contentColumn()`, `PapelPicadoView`, `TitleBanner`, `CalaveritaView`, `.alebrijeSpring(value:)`, `.breathing()`, `.shake(trigger:)` | ✅ written, not compiled |
-| Messages | `DesignSystem/Components/`, `Feedback/` | `GhostTip`, `ToastCenter`, `FactCard` | DS8 |
+| Messages | `DesignSystem/Components/`, `Feedback/`, `Modifiers/` | `GhostMascot`, `GhostTip`, `FactCard`, `ToastCenter`, `.toastOverlay()` | ✅ written, not compiled |
 | Bars and identity | `DesignSystem/Components/` | `TopBar`, `WorkshopBottomBar`, `AvatarBubble`, `CreamTextField` | DS9 |
-| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons, layout and motion; the rest comes in DS8–DS10 |
+| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons, layout and motion, messages; the rest comes in DS9–DS10 |
 
 ## 3. How it works
 
@@ -212,9 +212,46 @@ All the decoration is drawn with shapes in the token colors, so it needs no art 
 | `.alebrijeSpring(value:)` | Animates changes to `value` with a 0.4 s spring | Changes happen instantly |
 | `Animation.alebrije(reduceMotion:)` | The same spring, for `withAnimation` | `nil` |
 | `.breathing()` | A slow pulse to 1.025×, 1.6 s in and 1.6 s out, anchored at the bottom | Still |
+| `.bobbing()` | The ghost's float: ±4 pt, 1.2 s each way | Still |
 | `.shake(trigger:)` | Shakes sideways (±12 pt, 0.4 s) each time `trigger` changes, for "try again" | A short fade to 35% and back |
 | `PapelPicadoView` | Sways | Hangs still |
 | Buttons | Shrink to 0.94× | Darken |
+
+### Messages
+
+The app talks to the child in three ways (PDF §3 "Copy rules": at most 8 words, informal "tú", never blaming):
+
+| Component | Looks like | Use it for |
+|---|---|---|
+| `GhostTip(_:identifier:)` | The ghost mascot (72 pt) beside a cream speech bubble with navy body text | Hints and friendly errors: "¡Escribe tu nombre!", "¡Ya no caben más flores!", empty states |
+| `FactCard(textKey:)` | A deep-navy card with a marigold border, "¿Sabías que…?" in marigold and the fact in cream | Screens 1, 3 and 6 |
+| `ToastCenter` + `.toastOverlay()` | A cream card at the top with a green check, the message, and an optional small blue button | "¡Guardado!", "¡Foto guardada!" + "Ver Mis fotos" |
+
+```swift
+// A hint after a failed name check (the key comes from AlebrijeCore):
+GhostTip(failure.messageKey, identifier: "profile.nameHint")
+
+// A toast from any screen:
+@Environment(ToastCenter.self) private var toasts: ToastCenter?
+toasts?.show("toast.photoSaved", action: ToastAction(titleKey: "toast.viewPhotos") { router.openPhotos() })
+```
+
+- **Keys are `String`s here**, not `LocalizedStringKey`, because these messages usually come from logic (`NameValidator.Failure.messageKey`, `Catalog.factKeys`) and the toast center needs the key to announce the text.
+- **The ghost mascot** (`GhostMascot`) is drawn with shapes until the art exists: a cream chibi ghost with a thick navy outline, big eyes, pink cheeks, a tilted purple painter's beret and paint dots. It floats with `.bobbing()` and is hidden from VoiceOver; VoiceOver reads only the bubble.
+- **Large text.** The bubble, the fact and the toast message wrap and grow with the user's text size (`fixedSize(horizontal: false, vertical: true)`), up to Accessibility Medium; nothing is cut off. VoiceOver reads the fact card as one element: title, then fact.
+- **One toast center.** `MiAlebrijeApp` creates it, puts it in the environment and applies `.toastOverlay()` once at the root, so toasts float above every screen. Screens read it as an optional, like the sound and haptic services, so previews and tests work without one.
+
+`ToastCenter` rules:
+
+| Rule | From |
+|---|---|
+| One toast at a time; a new toast replaces the current one and restarts the timer. The old timer can't close the new toast | |
+| A toast closes after `Metrics.toastDuration` (3 s) | PDF §5 Screen 7 |
+| While VoiceOver is running, a toast with a button stays 6 s, so there's time to reach the button | WCAG 2.2.1 |
+| VoiceOver announces the message when it appears | PDF §11 |
+| The button runs its action and closes the toast | |
+| It slides in from the top with the app's spring; under Reduce Motion it fades | PDF §11 |
+| Tests inject `sleep`, `announce` and `isVoiceOverRunning`, and wait on `hideTask` | |
 
 ### Sound and haptics
 
@@ -265,6 +302,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 |---|---|---|
 | Change a color value | `rgb` in `ColorToken.swift` | `make core-test` (contrast), `make color-assets`; commit the Swift change and the regenerated color set together |
 | Add a color | A new case in `ColorToken`, with `rgb`, `label` and a `///` comment saying what it means | Same |
+| Add a message | Write it in the String Catalog with a comment (≤ 8 words, "tú", friendly). Show it with `GhostTip` on the screen, or `toasts?.show(_:action:)` for a confirmation that disappears | Mac run |
 | Add a decoration | Draw it in a nonisolated enum called from a `Canvas` (see `PapelPicadoDrawing`), use only token colors, hide it from VoiceOver, keep any motion still under Reduce Motion, and add it to the showcase | Mac run |
 | Add an animation | Use `.alebrijeSpring(value:)` or `Animation.alebrije(reduceMotion:)`; a new kind of motion goes in `Motion.swift` with its Reduce Motion fallback | Mac run |
 | Add a button kind | Prefer a new `ButtonMeaning` or a `CategoryButton` color. A new component should reuse `ButtonSurface` and `.pressFeedback(isPressed:)`, take a localization key and an identifier, and get a showcase entry | Mac run |
@@ -284,6 +322,8 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
 | Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt; only display text tightens its line height |
 | Decorations (Mac) | `MiAlebrijeTests/DesignSystem/DecorationTests.swift` | Papel picado flags have real holes, stay inside their rectangle and use six different colors |
+| Toasts (Mac) | `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift` | Shows and announces in Spanish; hides after 3 s; a new toast replaces the old, whose timer can't hide it; the button runs and closes; 6 s with VoiceOver and a button; `dismiss()` |
+| Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testToastsShowAndHide`, `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
 | Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testLayoutAndMotionSection` | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
 | Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |

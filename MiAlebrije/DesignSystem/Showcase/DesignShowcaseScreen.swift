@@ -4,12 +4,13 @@ import SwiftUI
 /// Every design-system component on one screen (SPEC-design-system §2.7). It's the app's root until
 /// `profiles-gallery` builds Screen 1, and it's what the UI tests screenshot for review.
 ///
-/// Sections are added as components are built: buttons (DS6), layout and motion (DS7); messages and bars come
-/// in DS8–DS9, colors and fonts in DS10. Section headings and demo captions are developer notes, so they aren't
+/// Sections are added as components are built: buttons (DS6), layout and motion (DS7), messages (DS8); bars
+/// come in DS9, colors and fonts in DS10. "¡Guardar!" and the camera show their real toasts. Section headings and demo captions are developer notes, so they aren't
 /// localized.
 struct DesignShowcaseScreen: View {
     @State private var selectedCategory = PartSlot.head
     @State private var shakes = 0
+    @Environment(ToastCenter.self) private var toasts: ToastCenter?
 
     var body: some View {
         ScrollView {
@@ -17,6 +18,7 @@ struct DesignShowcaseScreen: View {
                 TitleBanner("app.name", identifier: "showcase.title")
                 buttons
                 layoutAndMotion
+                messages
             }
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.bottom, Metrics.itemSpacing * 2)
@@ -33,7 +35,9 @@ struct DesignShowcaseScreen: View {
             BigButtonPair {
                 BigButton("action.play", icon: "party.popper.fill", meaning: .play, identifier: "showcase.play") {}
             } trailing: {
-                BigButton("action.save", icon: "heart.fill", meaning: .save, identifier: "showcase.save") {}
+                BigButton("action.save", icon: "heart.fill", meaning: .save, identifier: "showcase.save") {
+                    toasts?.show("toast.saved")
+                }
             }
             BigButtonPair {
                 BigButton("nav.previous", icon: "arrow.left", meaning: .back, identifier: "showcase.previous") {}
@@ -65,7 +69,9 @@ struct DesignShowcaseScreen: View {
                 ) {}
                 RoundLabeledButton(
                     "action.photo", icon: "camera.fill", color: .azulFotos, size: .large, identifier: "showcase.camera"
-                ) {}
+                ) {
+                    toasts?.show("toast.photoSaved", action: ToastAction(titleKey: "toast.viewPhotos") {})
+                }
             }
         }
     }
@@ -101,6 +107,18 @@ extension DesignShowcaseScreen {
             .shake(trigger: shakes)
             .accessibilityIdentifier("showcase.shake")
             ShowcaseCaption(".shake(trigger:) — a fade under Reduce Motion · .contentColumn() caps this page at 600 pt")
+        }
+    }
+}
+
+extension DesignShowcaseScreen {
+    fileprivate var messages: some View {
+        VStack(spacing: Metrics.itemSpacing * 2) {
+            ShowcaseHeading("Messages")
+            GhostTip("decorator.hint.paint", identifier: "showcase.ghostTip")
+            FactCard(textKey: "fact.01")
+                .accessibilityIdentifier("showcase.fact")
+            ShowcaseCaption("Toasts: tap «¡Guardar!» or the camera above")
         }
     }
 }

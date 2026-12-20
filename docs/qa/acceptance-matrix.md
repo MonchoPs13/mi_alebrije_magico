@@ -117,6 +117,8 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 | DR.3 | Text on each button color meets 4.5:1 (3:1 at ≥ 24 pt) | design-system | `Design/DesignTokenTests.swift` › every label at 4.5:1 | ✅ |
 | DR.4 | Nothing in the app is smaller than 17 pt | design-system | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` › sizes; `BigButton` shrinks to 17 pt at most | ✅ |
 | DR.5 | Reduce Motion: bounces become fades | design-system | Built into the components: buttons darken instead of shrinking, springs become instant, breathing and papel picado hold still, the shake becomes a fade (`Modifiers/Motion.swift`). Checked by hand with Reduce Motion on at DS10 🖐 | ⏳ |
+| DR.6 | Body text grows with Dynamic Type up to Accessibility Medium without being cut off | design-system | `AppFontTests` › sizes; `LaunchTests` › `testMessagesAtLargestTextSize` (fact card and ghost tip at Accessibility Medium, with screenshot) | ⏳ runs at the DS10 Mac check |
+| DR.7 | VoiceOver hears every message, and timed messages leave time to act | design-system | `ToastCenterTests` (announcement in Spanish, 6 s with VoiceOver and a button) | ⏳ runs at the DS10 Mac check |
 
 ## Non-functional targets (PDF §12)
 

@@ -32,6 +32,12 @@ extension View {
         modifier(Breathing())
     }
 
+    /// The ghost mascot's gentle float: up and down by 4 pt every 2.4 s. Still under Reduce Motion.
+    /// - Returns: The view.
+    func bobbing() -> some View {
+        modifier(Bobbing())
+    }
+
     /// Shakes the view sideways each time `trigger` changes, for "try again" feedback such as an empty name
     /// (PDF §5 Screen 2). Under Reduce Motion it fades briefly instead.
     /// - Parameter trigger: Any value that changes when the view should shake, such as a counter.
@@ -63,6 +69,29 @@ private struct Breathing: ViewModifier {
             let halfCycle = Self.halfCycle
             content.phaseAnimator([false, true]) { view, isIn in
                 view.scaleEffect(isIn ? Metrics.breathingScale : 1, anchor: .bottom)
+            } animation: { _ in
+                .easeInOut(duration: halfCycle)
+            }
+        }
+    }
+}
+
+private struct Bobbing: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How far it floats up and down, in points.
+    private static var height: CGFloat { 4 }
+    /// Seconds to float up (and the same to come down).
+    private static var halfCycle: Double { 1.2 }
+
+    func body(content: Content) -> some View {
+        if reduceMotion {
+            content
+        } else {
+            let height = Self.height
+            let halfCycle = Self.halfCycle
+            content.phaseAnimator([false, true]) { view, isUp in
+                view.offset(y: isUp ? -height : height)
             } animation: { _ in
                 .easeInOut(duration: halfCycle)
             }
