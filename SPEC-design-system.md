@@ -190,6 +190,7 @@ enum HapticEvent { case tap, select, success }      // .light, .medium, .success
 - Files are looked up as `Sounds/<name>.caf` (effects) and `Sounds/<name>.m4a` (music). **A missing file is silent and never crashes**; this is the normal state until `release-polish`.
 - Both services sit behind small protocols (`SoundPlaying`, `HapticPlaying`) so tests and previews use fakes. They are injected with `.environment`.
 - Nothing is logged except the missing file's name, once, at debug level.
+- *As built in DS5:* the environment values are optional (`\.soundPlayer`, `\.hapticPlayer`, `nil` unless the app root injects them), so a component in a preview or test is silent without setup. The fakes are `RecordingSoundPlayer` and `RecordingHapticPlayer`. `AudioService` takes its file loader and session setup as parameters, so tests use fake clips (`AudioClip`, which `AVAudioPlayer` conforms to). The nine extra effects in the asset guide (`select`, `brush`, `trash`…) are added by the modules that play them.
 
 ### 2.7 Showcase screen
 

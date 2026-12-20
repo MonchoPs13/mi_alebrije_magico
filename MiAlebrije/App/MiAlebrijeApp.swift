@@ -7,10 +7,19 @@ import SwiftUI
 /// DS10 replaces ``SkeletonRootView`` with the design-system showcase.
 @main
 struct MiAlebrijeApp: App {
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var audio = AudioService()
+    @State private var haptics = HapticsService()
+
     var body: some Scene {
         WindowGroup {
             SkeletonRootView()
                 .dynamicTypeSize(...AppFont.largestTextSize)
+                .environment(\.soundPlayer, audio)
+                .environment(\.hapticPlayer, haptics)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            audio.scenePhaseChanged(phase)
         }
     }
 }

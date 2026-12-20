@@ -31,7 +31,7 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Typography" and "Metrics" sections
   - *As built:* Baloo 2 is one variable font file (Google no longer publishes static Bold/ExtraBold); styles are applied with `.alebrijeFont(_:)` instead of `Font` constants (SPEC-design-system §2.3)
 
-- [ ] **DS5 — Sound and haptics services**
+- [~] **DS5 — Sound and haptics services**
   - Acceptance: `SoundEffect`, `MusicTrack`, `HapticEvent`; `AudioService` with `.ambient` session, music at 30% volume, music and effects flags persisted in `UserDefaults`, missing files silent, music stops in the background and resumes only if enabled; `HapticsService` maps tap/select/success to light/medium/success; both behind `@MainActor` protocols with fakes for tests and previews; nothing logs names.
   - Verify: `make lint`; Mac: `AudioServiceTests`, `HapticsServiceTests`
   - Files: `DS/Feedback/SoundEffect.swift`, `DS/Feedback/AudioService.swift`, `DS/Feedback/HapticsService.swift`, `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift`, `HapticsServiceTests.swift`
