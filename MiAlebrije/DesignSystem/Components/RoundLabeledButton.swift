@@ -4,7 +4,8 @@ import SwiftUI
 /// A round button with its label underneath (PDF §3: "Every icon button has a visible text label"): Deshacer and
 /// Borrar todo on Screen 5 (56 pt), the camera on Screen 7 (72 pt).
 ///
-/// The circle and the label are one button, so tapping the label works too. VoiceOver reads the label.
+/// The circle and the label are one button, so tapping the label works too. VoiceOver reads the label. At large
+/// text sizes the label wraps onto a second line instead of pushing the row wider than the screen.
 struct RoundLabeledButton: View {
     /// The two sizes the PDF uses.
     enum Size: Sendable {
@@ -80,8 +81,9 @@ private struct RoundLabeledButtonStyle: ButtonStyle {
             configuration.label
                 .alebrijeFont(.caption)
                 .foregroundStyle(Color.token(.crema))
-                .lineLimit(1)
-                .fixedSize()
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .contentShape(Rectangle())
     }

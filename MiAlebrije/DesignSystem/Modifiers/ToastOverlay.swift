@@ -55,6 +55,8 @@ private struct ToastView: View {
                     Text(LocalizedStringKey(action.titleKey))
                         .alebrijeFont(.caption)
                         .lineLimit(1)
+                        // Kept on one line in a fixed-size button, so it stops growing before it crowds out the message.
+                        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                         .padding(.horizontal, Metrics.itemSpacing)
                         .frame(minHeight: Metrics.minimumTouchTarget)
                 }

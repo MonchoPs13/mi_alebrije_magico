@@ -70,7 +70,7 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Verify (Mac): `make generate && make build && make test && make ui-test`, `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`, manual checklist; Linux: `make core-test && make core-coverage && make lint && make design-check`
   - Files: `DS/Showcase/DesignShowcaseScreen.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/LaunchTests.swift`, docs below
   - Docs: finish `docs/modules/design-system.md` (answers the three §8.6 questions, manual checklist); `docs/qa/acceptance-matrix.md` "Design and accessibility" section; update `docs/architecture/overview.md`, `docs/glossary.md`, `docs/README.md`, root `README.md` (in Spanish)
-  - *As built:* the iPad mini runs in the same cloud run as the iPhone SE (`-f ipad=true`, both simulators at once) instead of a separate `make test`; Reduce Motion and VoiceOver listening wait for a Mac or device (module doc §8)
+  - *As built:* the iPad mini gets its own cloud run (`-f device='iPad mini (A17 Pro)'`; testing both simulators at once failed to boot the second one on the Intel machine); Reduce Motion and VoiceOver listening wait for a Mac or device (module doc §8)
 
 ---
 

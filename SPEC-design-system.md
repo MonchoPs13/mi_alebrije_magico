@@ -174,6 +174,8 @@ All components live in `MiAlebrije/DesignSystem/`, take **localization keys** (`
 
 *As built in DS9:* `CreamTextField` takes `identifier:` and `onSubmit:`; `AvatarBubble` takes `avatarID: String?` (`nil` for guests); `TopBar` shows "Invitado" (`profile.guestName`) for a `nil` name. The "Galería" button is cream: the PDF gives it no color, and red would read as "back". Bottom-bar clearance is a reusable `.homeIndicatorClearance()` modifier. Keys added: `profile.guestName`, `profile.namePrompt`.
 
+*Found at the DS10 check:* on the iPad mini, iPadOS 26 warns that `UIRequiresFullScreen` "will soon be ignored" and that all orientations "will soon be required". The app stays portrait-only as the PDF asks, but a future iPadOS may force a landscape iPad layout; `release-polish` must check this with the product owner.
+
 Copy used by the components (keys in `Localizable.xcstrings`, es-MX as in the PDF): `nav.gallery` "Galería", `nav.previous` "Anterior", `nav.back` "Atrás", `nav.next` "Siguiente", `nav.finish` "Terminar", `fact.title` "¿Sabías que…?". **Arrows, ✔, 🏠 and 📷 are drawn as SF Symbols next to the text, not written in the strings**, so VoiceOver reads "Siguiente" instead of "Siguiente, flecha derecha". The visible result is the same as the PDF.
 
 ### 2.6 Feedback services — PDF §3 "Motion, sound and haptics"

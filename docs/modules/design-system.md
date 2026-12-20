@@ -56,7 +56,7 @@ Info.plist keys, each approved in SPEC-design-system §2.1:
 |---|---|---|
 | `UILaunchScreen` → `UIColorName` | `bgNight` | The launch screen is the same navy as the app: no white flash (PDF §5 Screen 1) |
 | `UISupportedInterfaceOrientations` (+ `~ipad`) | Portrait | PDF §2 |
-| `UIRequiresFullScreen` | `true` | iPadOS only accepts portrait-only apps that opt out of Split View |
+| `UIRequiresFullScreen` | `true` | iPadOS only accepts portrait-only apps that opt out of Split View. **Risk:** on the iPad mini, iPadOS 26 warns that this key "will soon be ignored" and that "support for all orientations will soon be required". If that happens, the iPad layout must also work in landscape (PDF §2 says portrait only); to raise with the product owner before `release-polish` |
 | `UIUserInterfaceStyle` | `Dark` | System alerts and sheets match the night theme |
 | `CFBundleDisplayName` | "Mi Alebrije" | Fits under the icon |
 | `ITSAppUsesNonExemptEncryption` | `false` | No encryption |
@@ -366,7 +366,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 | Bars and identity (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Bars, avatars and the name field") | "Galería" is read without the house and is ≥ 56 pt; the profile reads as the name, or "Invitado"; the name field shows its prompt and takes typing; Screen 4's bar has no "Anterior"; "Terminar" on the finish bar; screenshot |
 | Toasts (Mac) | `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift` | Shows and announces in Spanish; hides after 3 s; a new toast replaces the old, whose timer can't hide it; the button runs and closes; 6 s with VoiceOver and a button; `dismiss()` |
 | Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (toast steps), `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
-| Showcase (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (steps "Buttons…" and "Colors and fonts") | Baloo 2 is loaded; on iPad the content column is at most 600 pt; screenshots of every section, on iPhone SE and, with `ipad=true`, on iPad mini |
+| Showcase (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (steps "Buttons…" and "Colors and fonts") | Baloo 2 is loaded; on iPad the content column is at most 600 pt; screenshots of every section, on iPhone SE and, in an iPad run, on iPad mini |
 | Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Layout and motion") | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
 | Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |
@@ -382,7 +382,7 @@ Done once at the end of the module (SPEC-design-system §8.5), and again wheneve
 | Check | How | How it was checked |
 |---|---|---|
 | iPhone SE layout: nothing cut off, 24 pt margins, buttons in reach | Showcase on iPhone SE (3rd generation) | Cloud screenshots (`showcase*`) |
-| iPad mini layout: content in a 600 pt centered column, sides decorated | Showcase on iPad mini | Cloud run with `-f ipad=true`: `testShowcase` checks the column width; `showcase-ipad` screenshot |
+| iPad mini layout: content in a 600 pt centered column, sides decorated | Showcase on iPad mini | Cloud run with `-f device='iPad mini (A17 Pro)'`: `testShowcase` checks the column width; `showcase-ipad` screenshot |
 | Accessibility Medium text: messages wrap and grow, nothing clipped | Settings → Accessibility → Display & Text Size → Larger Text | `testMessagesAtLargestTextSize` and its screenshot |
 | Reduce Motion: buttons darken instead of shrinking, papel picado and the ghost hold still, the shake becomes a fade | Settings → Accessibility → Motion → Reduce Motion | 🖐 Needs a Mac or a device: animations don't show in still screenshots |
 | VoiceOver: every button reads its words, decoration is silent, the selected category says "seleccionado", toasts are announced | Settings → Accessibility → VoiceOver, or Xcode's Accessibility Inspector | Labels and traits by UI tests; 🖐 listening needs a Mac or a device |

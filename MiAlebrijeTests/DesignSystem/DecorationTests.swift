@@ -11,13 +11,14 @@ struct DecorationTests {
 
     @Test("A flag is solid paper with cut-outs that show the background through")
     func flagHasHoles() {
-        let path = PapelPicadoFlag.path(in: flag)
+        // Core Graphics answers the way the even-odd fill draws; SwiftUI's `Path.contains(_:eoFill:)` didn't on iOS 26.
+        let path = PapelPicadoFlag.path(in: flag).cgPath
         let flowerCenter = CGPoint(x: flag.midX, y: (flag.maxY - flag.height * 0.12) * 0.58)
         let petal = CGPoint(x: flowerCenter.x, y: flowerCenter.y - flag.width * 0.11)
         let corner = CGPoint(x: 2, y: 2)
-        #expect(path.contains(corner, eoFill: true))
-        #expect(path.contains(flowerCenter, eoFill: true), "The flower's middle is paper")
-        #expect(!path.contains(petal, eoFill: true), "Each petal is a hole")
+        #expect(path.contains(corner, using: .evenOdd))
+        #expect(path.contains(flowerCenter, using: .evenOdd), "The flower's middle is paper")
+        #expect(!path.contains(petal, using: .evenOdd), "Each petal is a hole")
     }
 
     @Test("A flag stays inside its rectangle, apart from the scallops' small dip")

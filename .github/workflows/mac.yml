@@ -3,6 +3,8 @@
 # Runs only when somebody asks, because Mac minutes in a private repository are limited:
 #   - gh workflow run mac.yml                              (or the "Run workflow" button on GitHub)
 #   - gh workflow run mac.yml -f mode=compile              (only check that everything compiles, about 6 minutes)
+#   - gh workflow run mac.yml -f device='iPad mini (A17 Pro)'   (the iPad layout; one simulator per run, because
+#     this Intel machine can't boot two at once)
 #   - git tag mac/ds3-1 && git push origin mac/ds3-1       (one tag per checkpoint run, full mode)
 #
 # To spend few minutes, the app and both test targets are compiled once (make ci-build) and every test runs from
@@ -23,10 +25,6 @@ on:
       ios:
         description: Simulator iOS version
         default: "26.5"
-      ipad:
-        description: Also run every test on an iPad mini, at the same time (end-of-module checkpoints)
-        type: boolean
-        default: false
       runner:
         description: GitHub machine
         type: choice
@@ -63,7 +61,6 @@ jobs:
       TEST_FLAGS: -collect-test-diagnostics never
       DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
-      IPAD_DEVICE: iPad mini (A17 Pro)
       OUT: build/ci
       MODE: ${{ inputs.mode || 'full' }}
 
@@ -98,10 +95,6 @@ jobs:
           }
           udid=$(simulator "$DEVICE")
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
-          if [ "${{ inputs.ipad }}" = true ]; then
-            # Passed to ci-test as a second destination: xcodebuild tests both simulators at once.
-            echo "EXTRA_DEST=-destination id=$(simulator "$IPAD_DEVICE")" >> "$GITHUB_ENV"
-          fi
 
       - name: Compile the app and the tests
         id: build
@@ -109,7 +102,7 @@ jobs:
 
       - name: Unit and UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
-        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS $EXTRA_DEST -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
+        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
 
       - name: Screenshots taken by the UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}

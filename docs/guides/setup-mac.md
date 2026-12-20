@@ -64,7 +64,7 @@ The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.ym
 ```bash
 gh workflow run mac.yml                                                   # full: compile and run every test (about 15 minutes)
 gh workflow run mac.yml -f mode=compile                                   # only check that it compiles (about 6 minutes)
-gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator
+gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator (one per run: the Intel machine can't boot two at once)
 gh workflow run mac.yml -f runner=macos-26                                # Apple silicon: faster, but often unavailable
 gh workflow run mac.yml -f core_tests=true                                 # also make core-test; for toolchain changes
 git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed

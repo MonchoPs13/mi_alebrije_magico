@@ -52,7 +52,7 @@ final class LaunchTests: XCTestCase {
         step("The selected category is marked by more than color") {
             let head = app.buttons["showcase.category.head"]
             let wings = app.buttons["showcase.category.wings"]
-            reveal(wings, in: app)
+            guard reveal(wings, in: app) else { return }
             XCTAssertTrue(head.isSelected)
             XCTAssertFalse(wings.isSelected)
             wings.tap()
@@ -63,7 +63,7 @@ final class LaunchTests: XCTestCase {
 
         step("The camera's toast has a button that closes it") {
             let camera = app.buttons["showcase.camera"]
-            reveal(camera, in: app)
+            guard reveal(camera, in: app) else { return }
             camera.tap()
             let action = app.buttons["toast.action"]
             XCTAssertTrue(action.waitForExistence(timeout: 5))
@@ -75,7 +75,7 @@ final class LaunchTests: XCTestCase {
 
         step("Layout and motion") {
             let shake = app.buttons["showcase.shake"]
-            reveal(shake, in: app)
+            guard reveal(shake, in: app) else { return }
             shake.tap()
             XCTAssertTrue(shake.exists, "Shaking moves the view but leaves it in place")
             attachScreenshot(of: app, named: "showcase-layout-and-motion")
@@ -83,7 +83,7 @@ final class LaunchTests: XCTestCase {
 
         step("Bars, avatars and the name field") {
             let gallery = app.buttons.matching(identifier: "topBar.gallery").firstMatch
-            reveal(gallery, in: app)
+            guard reveal(gallery, in: app) else { return }
             XCTAssertEqual(gallery.label, "Galería", "VoiceOver reads the word, not the house")
             XCTAssertGreaterThanOrEqual(gallery.frame.height, 56, "PDF §3: secondary buttons are at least 56 pt")
             let profiles = app.descendants(matching: .any).matching(identifier: "topBar.profile")
@@ -91,7 +91,7 @@ final class LaunchTests: XCTestCase {
             XCTAssertEqual(profiles.element(boundBy: 1).label, "Invitado")
 
             let field = app.textFields["showcase.name"]
-            reveal(field, in: app)
+            guard reveal(field, in: app) else { return }
             XCTAssertGreaterThanOrEqual(field.frame.height, 44)
             XCTAssertEqual(field.placeholderValue, "Pon tu nombre aquí")
             field.tap()
@@ -100,7 +100,7 @@ final class LaunchTests: XCTestCase {
             field.typeText("\n")
 
             let forward = app.buttons.matching(identifier: "workshop.forward")
-            reveal(forward.element(boundBy: 2), in: app)
+            guard reveal(forward.element(boundBy: 2), in: app) else { return }
             XCTAssertEqual(forward.count, 3)
             XCTAssertEqual(app.buttons.matching(identifier: "workshop.back").count, 2, "Screen 4's bar has no Anterior")
             XCTAssertEqual(forward.element(boundBy: 2).label, "Terminar")
@@ -109,7 +109,7 @@ final class LaunchTests: XCTestCase {
 
         step("Colors and fonts") {
             let status = app.staticTexts["showcase.fontStatus"]
-            reveal(status, in: app)
+            guard reveal(status, in: app) else { return }
             XCTAssertEqual(status.label, "Baloo 2 is loaded")
             attachScreenshot(of: app, named: "showcase-fonts")
             app.swipeDown()
@@ -131,7 +131,7 @@ final class LaunchTests: XCTestCase {
         // Accessibility Medium is the largest size the app allows (PDF §11).
         let app = launch(arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityM"])
         let fact = app.descendants(matching: .any)["showcase.fact"]
-        reveal(fact, in: app)
+        guard reveal(fact, in: app) else { return }
         XCTAssertTrue(fact.label.contains("1936"), "VoiceOver reads the whole fact with its title")
         let window = app.windows.firstMatch.frame
         XCTAssertLessThanOrEqual(fact.frame.maxX, window.maxX, "The card fits the width and wraps instead")
@@ -166,13 +166,24 @@ final class LaunchTests: XCTestCase {
         add(screenshot)
     }
 
-    /// Scrolls the showcase down until the element can be tapped.
+    /// Scrolls the showcase down in short drags until the element is fully on screen, clear of the toast area.
+    /// `isHittable` isn't used: it stayed false for some on-screen SwiftUI buttons on iOS 26.
+    /// - Returns: Whether the element was reached; a step stops early when it wasn't, instead of failing slowly.
     @MainActor
-    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
-        for _ in 0..<10 where !element.isHittable {
-            app.swipeUp()
+    @discardableResult
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
+        let window = app.windows.firstMatch
+        let visible = window.frame.insetBy(dx: 0, dy: 80)
+        for _ in 0..<30 {
+            if element.exists, visible.contains(element.frame) {
+                return true
+            }
+            let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+            let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            start.press(forDuration: 0.05, thenDragTo: end)
         }
-        XCTAssertTrue(element.isHittable, "Couldn't scroll to \(element)")
+        XCTFail("Couldn't scroll to \(element)")
+        return false
     }
 }
 
