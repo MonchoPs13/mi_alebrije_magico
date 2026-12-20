@@ -105,6 +105,14 @@ enum AppFont: CaseIterable, Sendable {
         }
     }
 
+    /// The distance between lines of wrapped text, as a multiple of the font size, or `nil` for the font's own.
+    /// Baloo 2 asks for 1.6× (its ascender and descender leave room for stacked accents), which spreads a
+    /// two-line title too far apart, so display text uses 1.15×. Applied on iOS 26 and later only, where
+    /// `lineHeight(_:)` exists; earlier versions keep the wider spacing.
+    var lineHeightFactor: Double? {
+        self == .display ? 1.15 : nil
+    }
+
     /// Whether the app can load a font by PostScript name.
     /// - Parameter postScriptName: For example `"Baloo2-Bold"`.
     /// - Returns: `true` if `UIFont` finds it.
@@ -133,6 +141,11 @@ private struct AppFontModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.font(style.font(size: style.size(scaled: scaledSize)))
+        let styled = content.font(style.font(size: style.size(scaled: scaledSize)))
+        if #available(iOS 26.0, *) {
+            styled.lineHeight(style.lineHeightFactor.map { AttributedString.LineHeight.multiple(factor: $0) })
+        } else {
+            styled
+        }
     }
 }

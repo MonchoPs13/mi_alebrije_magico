@@ -44,11 +44,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Buttons" section; acceptance-matrix rows for touch targets and color-not-the-only-signal
   - *As built:* `DesignShowcaseScreen` (buttons section) is already the app root, so the cloud Mac's UI tests screenshot the buttons; DS10 completes it
 
-- [ ] **DS7 — Background, column, motion and title banner**
+- [~] **DS7 — Background, column, motion and title banner**
   - Acceptance: `NightBackground` with optional radial glow; `.contentColumn()` caps at 600 pt and centers on iPad, with decorated sides; `.alebrijeSpring()`, `.breathing()` and `.shake(trigger:)` become fades or nothing under Reduce Motion; `PapelPicadoView` sways and is static under Reduce Motion; `TitleBanner` uses the display font, marigold with a cream outline, optional calaveritas.
   - Verify: `make lint && make design-check`; Mac: build and previews (iPhone SE and iPad mini)
   - Files: `DS/Components/NightBackground.swift`, `PapelPicadoView.swift`, `TitleBanner.swift`, `DS/Modifiers/ContentColumn.swift`, `DS/Modifiers/Motion.swift` (spring, breathing, shake)
   - Docs: module doc "Layout and motion" section; acceptance-matrix row for Reduce Motion
+  - *As built:* the showcase title is now a `TitleBanner`, the showcase uses `.contentColumn()`, and display text gets a 1.15× line height on iOS 26+ (Baloo 2's own is 1.6×). Compiles at the DS10 Mac check
 
 - [ ] **DS8 — Ghost mascot, toasts and fact card**
   - Acceptance: `GhostMascot` drawn with shapes, bobbing (static under Reduce Motion); `GhostTip` with a speech bubble; `ToastCenter` (`@MainActor @Observable`) shows a toast for 3 s with an injected clock, a new toast replaces the old one, optional action button, VoiceOver announcement; `.toastOverlay()`; `FactCard` grows with Dynamic Type without clipping.

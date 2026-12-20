@@ -55,4 +55,11 @@ struct AppFontTests {
         #expect(AppFont.caption.size(scaled: 14) == 17)
         #expect(AppFont.allCases.allSatisfy { $0.size >= AppFont.minimumSize })
     }
+
+    @Test("Only display text tightens Baloo 2's 1.6× line height, and never below the font size")
+    func lineHeight() throws {
+        let factor = try #require(AppFont.display.lineHeightFactor)
+        #expect(factor >= 1.1 && factor < 1.6)
+        #expect(AppFont.allCases.filter { $0.lineHeightFactor != nil } == [.display])
+    }
 }

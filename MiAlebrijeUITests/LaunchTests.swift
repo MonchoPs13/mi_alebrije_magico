@@ -77,6 +77,19 @@ final class LaunchTests: XCTestCase {
         XCTAssertFalse(head.isSelected)
         attachScreenshot(of: app, named: "showcase-wings-selected")
     }
+
+    @MainActor
+    func testLayoutAndMotionSection() {
+        let app = launch()
+        let shake = app.buttons["showcase.shake"]
+        for _ in 0..<4 where !shake.isHittable {
+            app.swipeUp()
+        }
+        XCTAssertTrue(shake.isHittable)
+        shake.tap()
+        XCTAssertTrue(shake.exists, "Shaking moves the view but leaves it in place")
+        attachScreenshot(of: app, named: "showcase-layout-and-motion")
+    }
 }
 
 extension XCUIElement {

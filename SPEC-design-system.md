@@ -54,7 +54,7 @@ Who it is for: developers of the feature modules (`profiles-gallery` onward), an
 
 No usage-description keys (`NS…UsageDescription`) exist, and none may be added (SPEC.md §9 "Never").
 
-**App skeleton:** `MiAlebrijeApp` shows `DesignShowcaseScreen` inside `.contentColumn()` on the night background. `profiles-gallery` replaces this root with its own and keeps the showcase reachable only in Debug builds.
+**App skeleton:** `MiAlebrijeApp` shows `DesignShowcaseScreen`, which lays itself out with `.contentColumn()` on the night background (*as built in DS7:* each screen applies `.contentColumn()` itself, so screens can choose the glow). `profiles-gallery` replaces this root with its own and keeps the showcase reachable only in Debug builds.
 
 ### 2.2 Color tokens — PDF §3 "Colors and their meaning", §11 "Contrast"
 
@@ -167,6 +167,8 @@ All components live in `MiAlebrije/DesignSystem/`, take **localization keys** (`
 | `.alebrijeSpring()`, `.breathing()` | Animations | Spring of `springDuration`; breathing scale pulse. Both become fades or nothing under Reduce Motion |
 
 *As built in DS6:* every component takes an `identifier:` argument; `BigButton` adds `iconSide:` (`.leading` or `.trailing`, for "← Anterior" and "Siguiente →"); category and round buttons take a `ColorToken`; the surface is the shared `ButtonSurface` view and the press behavior the shared `.pressFeedback(isPressed:)` modifier. `DesignShowcaseScreen` became the app root in DS6 (planned for DS10) so the cloud Mac can screenshot each component group as it's built. The button showcase added the keys `category.head/body/wings/tail`, `action.play`, `action.save`, `action.undo`, `action.clearAll` (PDF wording) and `action.photo` "Foto", the camera's label, which the PDF doesn't give (confirmed by the product owner on 2026-12-20).
+
+*As built in DS7:* `TitleBanner` also takes an optional `identifier:` for UI tests; `.alebrijeSpring(value:)` takes the value to animate, and `Animation.alebrije(reduceMotion:)` serves `withAnimation`; `.shake(trigger:)` lives with the other motion helpers in `Modifiers/Motion.swift`. All decoration (papel picado, calaveritas, the iPad stars) is drawn with shapes, no art needed. `.display` text uses a 1.15× line height on iOS 26 and later, because Baloo 2's own 1.6× spreads two-line titles apart (earlier iOS keeps the font's spacing).
 
 Copy used by the components (keys in `Localizable.xcstrings`, es-MX as in the PDF): `nav.gallery` "Galería", `nav.previous` "Anterior", `nav.back` "Atrás", `nav.next` "Siguiente", `nav.finish` "Terminar", `fact.title` "¿Sabías que…?". **Arrows, ✔, 🏠 and 📷 are drawn as SF Symbols next to the text, not written in the strings**, so VoiceOver reads "Siguiente" instead of "Siguiente, flecha derecha". The visible result is the same as the PDF.
 

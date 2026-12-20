@@ -4,25 +4,24 @@ import SwiftUI
 /// Every design-system component on one screen (SPEC-design-system §2.7). It's the app's root until
 /// `profiles-gallery` builds Screen 1, and it's what the UI tests screenshot for review.
 ///
-/// Sections are added as components are built: buttons now; layout, messages and bars in DS7–DS9; colors and
-/// fonts in DS10. Section headings are developer notes, so they aren't localized.
+/// Sections are added as components are built: buttons (DS6), layout and motion (DS7); messages and bars come
+/// in DS8–DS9, colors and fonts in DS10. Section headings and demo captions are developer notes, so they aren't
+/// localized.
 struct DesignShowcaseScreen: View {
     @State private var selectedCategory = PartSlot.head
+    @State private var shakes = 0
 
     var body: some View {
         ScrollView {
             VStack(spacing: Metrics.itemSpacing * 2) {
-                Text("app.name")
-                    .alebrijeFont(.display)
-                    .foregroundStyle(Color.token(.marigold))
-                    .multilineTextAlignment(.center)
-                    .accessibilityIdentifier("showcase.title")
+                TitleBanner("app.name", identifier: "showcase.title")
                 buttons
+                layoutAndMotion
             }
             .padding(.horizontal, Metrics.screenMargin)
-            .padding(.vertical, Metrics.itemSpacing * 2)
+            .padding(.bottom, Metrics.itemSpacing * 2)
         }
-        .background(Color.token(.bgNight).ignoresSafeArea())
+        .contentColumn()
     }
 
     private var buttons: some View {
@@ -69,6 +68,57 @@ struct DesignShowcaseScreen: View {
                 ) {}
             }
         }
+    }
+}
+
+extension DesignShowcaseScreen {
+    fileprivate var layoutAndMotion: some View {
+        VStack(spacing: Metrics.itemSpacing * 2) {
+            ShowcaseHeading("Layout and motion")
+            TitleBanner("fact.title", decorations: .calaveritas)
+            NightBackground(glowAt: .center)
+                .frame(height: 160)
+                .overlay {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: 64, weight: .bold))
+                        .foregroundStyle(Color.token(.marigold))
+                        .breathing()
+                }
+                .clipShape(RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous))
+                .overlay(alignment: .bottomLeading) {
+                    ShowcaseCaption("NightBackground(glowAt: .center) · .breathing()")
+                }
+            Button {
+                shakes += 1
+            } label: {
+                Text(verbatim: "Tap to shake")
+                    .alebrijeFont(.body)
+                    .foregroundStyle(Color.token(.bgNight))
+                    .frame(maxWidth: .infinity, minHeight: Metrics.textFieldHeight)
+                    .background(Capsule().fill(Color.token(.crema)))
+            }
+            .buttonStyle(.plain)
+            .shake(trigger: shakes)
+            .accessibilityIdentifier("showcase.shake")
+            ShowcaseCaption(".shake(trigger:) — a fade under Reduce Motion · .contentColumn() caps this page at 600 pt")
+        }
+    }
+}
+
+/// A one-line developer note under a demo.
+private struct ShowcaseCaption: View {
+    let text: String
+
+    init(_ text: String) {
+        self.text = text
+    }
+
+    var body: some View {
+        Text(verbatim: text)
+            .alebrijeFont(.caption)
+            .foregroundStyle(Color.token(.crema).opacity(0.85))
+            .padding(Metrics.itemSpacing / 2)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

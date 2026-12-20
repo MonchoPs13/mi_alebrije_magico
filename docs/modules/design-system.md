@@ -22,10 +22,10 @@ PDF sections implemented: §3 (design system and UX rules), §11 (contrast, touc
 | Design check | `scripts/design-check.sh` | `make design-check` | ✅ |
 | Sound and haptics | `DesignSystem/Feedback/` | `AudioService`, `HapticsService`, `\.soundPlayer`, `\.hapticPlayer` | ✅ |
 | Buttons | `DesignSystem/Components/` | `AlebrijeButtonStyle`, `BigButton`, `BigButtonPair`, `CategoryButton`, `RoundLabeledButton` | ✅ |
-| Layout and motion | `DesignSystem/Components/`, `Modifiers/` | `NightBackground`, `.contentColumn()`, `PapelPicadoView`, `TitleBanner` | DS7 |
+| Layout and motion | `DesignSystem/Components/`, `Modifiers/` | `NightBackground`, `.contentColumn()`, `PapelPicadoView`, `TitleBanner`, `CalaveritaView`, `.alebrijeSpring(value:)`, `.breathing()`, `.shake(trigger:)` | ✅ written, not compiled |
 | Messages | `DesignSystem/Components/`, `Feedback/` | `GhostTip`, `ToastCenter`, `FactCard` | DS8 |
 | Bars and identity | `DesignSystem/Components/` | `TopBar`, `WorkshopBottomBar`, `AvatarBubble`, `CreamTextField` | DS9 |
-| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons section; the rest comes in DS7–DS10 |
+| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons, layout and motion; the rest comes in DS8–DS10 |
 
 ## 3. How it works
 
@@ -141,6 +141,7 @@ Five styles, from PDF §3. Apply one with `.alebrijeFont(_:)`:
 - **Fallback.** If a Baloo style can't be loaded, `AppFont` uses SF Pro Rounded at the same size and a matching weight (`fallbackWeight`), so the layout doesn't change. `AppFont.face(isInstalled:)` decides this; tests pass a fake `isInstalled`.
 - **Text size limit.** The app root applies `.dynamicTypeSize(...AppFont.largestTextSize)`, which is Accessibility Medium (PDF §11). Body text and captions grow up to that size; titles and buttons keep their size.
 - **Why a modifier and not `Font` constants.** Growing text needs `@ScaledMetric`, which only works inside a view. `.alebrijeFont(_:)` is a small `ViewModifier` that reads it, applies the 17 pt minimum and picks the face.
+- **Line height of titles.** Baloo 2's own line height is 1.6× the font size (its ascender and descender leave room for stacked accents), so a two-line title looked too airy. `.display` sets `lineHeightFactor` 1.15, applied with SwiftUI's `lineHeight(.multiple(factor:))`, which exists from iOS 26. On iOS 17–25 titles keep the wider spacing: SwiftUI has no reliable way to tighten lines there (negative `lineSpacing` is ignored), and it's only cosmetic.
 
 ### Metrics
 
@@ -178,6 +179,42 @@ BigButton("nav.next", icon: "arrow.right", iconSide: .trailing, meaning: .advanc
 - **Fixed-size labels.** Category labels stop growing at the "Large" text size so they fit their 80 pt square. On the iPhone SE, four category buttons with 24 pt margins and 12 pt gaps get about 73 pt each instead of 80 (the PDF's numbers add up to 356 pt in a 327 pt space). `decorator` must check that "Patrones" still fits.
 - **Margins.** Buttons fill the width they're given; the screen adds `Metrics.screenMargin`.
 - Every component takes an `identifier` for UI tests.
+
+### Layout and motion
+
+Every screen is built the same way (PDF §2, §3):
+
+```swift
+VStack(spacing: Metrics.itemSpacing * 2) {
+    TitleBanner("builder.title", decorations: .calaveritas, identifier: "builder.title")
+    …
+}
+.padding(.horizontal, Metrics.screenMargin)
+.contentColumn(glowAt: .center)
+```
+
+| Piece | What it does |
+|---|---|
+| `.contentColumn(glowAt:)` | Caps the content at 600 pt wide and centers it, over a `NightBackground`. When the screen is wider than the column plus margins (iPad), each side gets scattered stars and its own string of papel picado. It adds no side margins: the screen adds `Metrics.screenMargin` |
+| `NightBackground(glowAt:)` | `bgNight` under the safe areas, with an optional warm marigold radial glow (about 280 pt) behind the character |
+| `TitleBanner(_:decorations:identifier:)` | Papel picado (52 pt) above the title in `.display`, marigold with a 2 pt cream outline, optionally between two calaveritas. VoiceOver reads the title once, as a heading |
+| `PapelPicadoView` | Flags 40 pt wide with 6 pt gaps, as many as fit, in pink, marigold, green, purple, turquoise and blue. Each has a scalloped edge and cut-out flower and diamonds (holes, filled with the even-odd rule). They sway ±4° over 3.2 s, each a little out of step |
+| `CalaveritaView` | A small cream sugar skull with pink flower eyes |
+
+All the decoration is drawn with shapes in the token colors, so it needs no art and is hidden from VoiceOver. The drawing code lives in enums with no actor isolation (`PapelPicadoDrawing`, `CalaveritaDrawing`, `StarfieldDrawing`), so `Canvas` can call them under Swift 6 strict concurrency. When the illustrated art arrives, these views can swap their drawing for images without screens changing.
+
+**Text outline.** SwiftUI can't stroke text, so `TitleBanner` draws the title eight times in cream, nudged 2 pt in each direction, under the marigold copy. The copies are hidden from VoiceOver.
+
+**Motion** (`Modifiers/Motion.swift`). Each helper honors Reduce Motion (PDF §11) by itself, so screens don't check it:
+
+| Helper | Normally | Under Reduce Motion |
+|---|---|---|
+| `.alebrijeSpring(value:)` | Animates changes to `value` with a 0.4 s spring | Changes happen instantly |
+| `Animation.alebrije(reduceMotion:)` | The same spring, for `withAnimation` | `nil` |
+| `.breathing()` | A slow pulse to 1.025×, 1.6 s in and 1.6 s out, anchored at the bottom | Still |
+| `.shake(trigger:)` | Shakes sideways (±12 pt, 0.4 s) each time `trigger` changes, for "try again" | A short fade to 35% and back |
+| `PapelPicadoView` | Sways | Hangs still |
+| Buttons | Shrink to 0.94× | Darken |
 
 ### Sound and haptics
 
@@ -228,6 +265,8 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 |---|---|---|
 | Change a color value | `rgb` in `ColorToken.swift` | `make core-test` (contrast), `make color-assets`; commit the Swift change and the regenerated color set together |
 | Add a color | A new case in `ColorToken`, with `rgb`, `label` and a `///` comment saying what it means | Same |
+| Add a decoration | Draw it in a nonisolated enum called from a `Canvas` (see `PapelPicadoDrawing`), use only token colors, hide it from VoiceOver, keep any motion still under Reduce Motion, and add it to the showcase | Mac run |
+| Add an animation | Use `.alebrijeSpring(value:)` or `Animation.alebrije(reduceMotion:)`; a new kind of motion goes in `Motion.swift` with its Reduce Motion fallback | Mac run |
 | Add a button kind | Prefer a new `ButtonMeaning` or a `CategoryButton` color. A new component should reuse `ButtonSurface` and `.pressFeedback(isPressed:)`, take a localization key and an identifier, and get a showcase entry | Mac run |
 | Add a sound effect | A case in `SoundEffect` (its raw value is the file name), the file in `Resources/Sounds/`, a row in `Resources/Sounds/README.md` and in the [asset guide](../guides/guia-de-recursos.md#4-sonidos) | Mac run |
 | Add a haptic | A case in `HapticEvent` and its row in `HapticsService.output(for:)` | Mac run |
@@ -243,7 +282,9 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 |---|---|---|
 | App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into the showcase, stays in portrait when the device rotates, and no permission alert appears |
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
-| Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt |
+| Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt; only display text tightens its line height |
+| Decorations (Mac) | `MiAlebrijeTests/DesignSystem/DecorationTests.swift` | Papel picado flags have real holes, stay inside their rectangle and use six different colors |
+| Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testLayoutAndMotionSection` | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
 | Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |
 | Haptics (Mac) | `MiAlebrijeTests/DesignSystem/HapticsServiceTests.swift` | Each event's haptic matches PDF §3; every event plays without crashing; the recording fakes record |
