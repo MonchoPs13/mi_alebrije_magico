@@ -1,6 +1,66 @@
 {
   "sourceLanguage" : "es-MX",
   "strings" : {
+    "action.clearAll" : {
+      "comment" : "Screen 5: round button that clears all decoration, after a confirmation.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar todo"
+          }
+        }
+      }
+    },
+    "action.photo" : {
+      "comment" : "Screen 7: label under the round camera button. The PDF requires a visible label on every icon button but gives none for the camera; confirm with the product owner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        }
+      }
+    },
+    "action.play" : {
+      "comment" : "Purple button that opens Screen 7 (Screens 3 and 6). The party icon is drawn next to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡A Jugar!"
+          }
+        }
+      }
+    },
+    "action.save" : {
+      "comment" : "Coral button on Screen 6 that saves the alebrije and stays on the screen. The heart icon is drawn next to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Guardar!"
+          }
+        }
+      }
+    },
+    "action.undo" : {
+      "comment" : "Screen 5: round button that undoes the last decoration.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deshacer"
+          }
+        }
+      }
+    },
     "app.name" : {
       "comment" : "The app's full name, shown on the temporary root screen and in titles.",
       "extractionState" : "manual",
@@ -9,6 +69,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mi Alebrije Mágico"
+          }
+        }
+      }
+    },
+    "category.body" : {
+      "comment" : "Screen 4: category button for bodies (pink).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuerpo"
+          }
+        }
+      }
+    },
+    "category.head" : {
+      "comment" : "Screen 4: category button for heads (marigold).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cabeza"
+          }
+        }
+      }
+    },
+    "category.tail" : {
+      "comment" : "Screen 4: category button for tails (turquoise).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cola"
+          }
+        }
+      }
+    },
+    "category.wings" : {
+      "comment" : "Screen 4: category button for wings (purple).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alas"
           }
         }
       }

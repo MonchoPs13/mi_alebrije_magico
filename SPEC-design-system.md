@@ -166,6 +166,8 @@ All components live in `MiAlebrije/DesignSystem/`, take **localization keys** (`
 | `.contentColumn()` | Every screen | Caps content at 600 pt wide and centers it on iPad, with the night background and papel picado on the sides (PDF §2) |
 | `.alebrijeSpring()`, `.breathing()` | Animations | Spring of `springDuration`; breathing scale pulse. Both become fades or nothing under Reduce Motion |
 
+*As built in DS6:* every component takes an `identifier:` argument; `BigButton` adds `iconSide:` (`.leading` or `.trailing`, for "← Anterior" and "Siguiente →"); category and round buttons take a `ColorToken`; the surface is the shared `ButtonSurface` view and the press behavior the shared `.pressFeedback(isPressed:)` modifier. `DesignShowcaseScreen` became the app root in DS6 (planned for DS10) so the cloud Mac can screenshot each component group as it's built. The button showcase added the keys `category.head/body/wings/tail`, `action.play`, `action.save`, `action.undo`, `action.clearAll` (PDF wording) and `action.photo` "Foto", the camera's label, which the PDF doesn't give (to confirm with the product owner).
+
 Copy used by the components (keys in `Localizable.xcstrings`, es-MX as in the PDF): `nav.gallery` "Galería", `nav.previous` "Anterior", `nav.back` "Atrás", `nav.next` "Siguiente", `nav.finish` "Terminar", `fact.title` "¿Sabías que…?". **Arrows, ✔, 🏠 and 📷 are drawn as SF Symbols next to the text, not written in the strings**, so VoiceOver reads "Siguiente" instead of "Siguiente, flecha derecha". The visible result is the same as the PDF.
 
 ### 2.6 Feedback services — PDF §3 "Motion, sound and haptics"

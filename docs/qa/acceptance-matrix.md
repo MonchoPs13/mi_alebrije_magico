@@ -4,7 +4,7 @@ Every acceptance criterion in PDF §5 and every target in PDF §12, with what ch
 
 **Status:** ✅ checked by an automated test · 🧩 the rule's logic is tested in `core-domain`; the screen or device part is still pending in the named module · ⏳ pending in the named module · 🖐 manual check (steps written when the module is built)
 
-Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unless they say otherwise. Last updated: 2026-12-04 (end of `core-domain`).
+Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unless they say otherwise. Last updated: 2026-12-20 (`design-system` DS6).
 
 ## Screen 1 — Pantalla de carga
 
@@ -107,6 +107,16 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 | C.2 | Adding content needs art and a JSON entry, no code | core-domain | `Catalog/CatalogDecodingTests.swift`, `Tests/CatalogLintTests/`, [guide](../guides/add-catalog-content.md) | ✅ |
 | C.3 | The design config is versioned and migrates | core-domain | `Model/ConfigCodecTests.swift` › "Migrates older versions step by step" | ✅ |
 | C.4 | Facts are reviewed by a cultural adviser before release | release-polish | — | ⏳ 🖐 |
+
+## Design and accessibility rules (PDF §3, §11)
+
+| ID | Rule | Module | Check | Status |
+|---|---|---|---|---|
+| D.1 | Primary buttons ≥ 64 pt tall; secondary and icon buttons ≥ 56 × 56 pt; nothing tappable below 44 pt | design-system | `MiAlebrijeUITests/LaunchTests.swift` › `testButtonsMeetTouchTargets` (showcase); each screen keeps using the components | ⏳ written, runs at the DS6 Mac check |
+| D.2 | Color is never the only signal: every colored button has text; selected items also lift or get a ring | design-system | Components require a label key; `LaunchTests` › `testSelectedCategoryIsNotShownByColorAlone` (selected trait); ring and lift reviewed on the showcase screenshot 🖐 | ⏳ written, runs at the DS6 Mac check |
+| D.3 | Text on each button color meets 4.5:1 (3:1 at ≥ 24 pt) | design-system | `Design/DesignTokenTests.swift` › every label at 4.5:1 | ✅ |
+| D.4 | Nothing in the app is smaller than 17 pt | design-system | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` › sizes; `BigButton` shrinks to 17 pt at most | ⏳ written, runs at the DS6 Mac check |
+| D.5 | Reduce Motion: bounces become fades | design-system | Buttons darken instead of shrinking; manual check at DS10 🖐 | ⏳ |
 
 ## Non-functional targets (PDF §12)
 

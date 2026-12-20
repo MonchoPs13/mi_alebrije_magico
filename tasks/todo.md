@@ -37,11 +37,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Files: `DS/Feedback/SoundEffect.swift`, `DS/Feedback/AudioService.swift`, `DS/Feedback/HapticsService.swift`, `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift`, `HapticsServiceTests.swift`
   - Docs: module doc "Sound and haptics" section
 
-- [ ] **DS6 — Buttons** · ⛳ checkpoint (second Mac run)
+- [~] **DS6 — Buttons** · ⛳ checkpoint (second Mac run)
   - Acceptance: `AlebrijeButtonStyle(meaning:)` with radius 20, glossy highlight, 6 pt bottom edge, press scale 0.94 with spring, light haptic and pop sound, and no scale under Reduce Motion; `BigButton` (≥ 64 pt, full width minus margins, icon hidden from VoiceOver); `BigButtonPair` (12 pt gap); `CategoryButton` (80 × 88, ring and lift when selected, "seleccionado" for VoiceOver); `RoundLabeledButton` (56 and 72 pt, visible label); all take localization keys and an accessibility identifier; previews for each.
   - Verify: `make lint && make design-check`; Mac: build, `make test`, look at the previews
   - Files: `DS/Components/AlebrijeButtonStyle.swift`, `BigButton.swift` (+ `BigButtonPair`), `CategoryButton.swift`, `RoundLabeledButton.swift`
   - Docs: module doc "Buttons" section; acceptance-matrix rows for touch targets and color-not-the-only-signal
+  - *As built:* `DesignShowcaseScreen` (buttons section) is already the app root, so the cloud Mac's UI tests screenshot the buttons; DS10 completes it
 
 - [ ] **DS7 — Background, column, motion and title banner**
   - Acceptance: `NightBackground` with optional radial glow; `.contentColumn()` caps at 600 pt and centers on iPad, with decorated sides; `.alebrijeSpring()`, `.breathing()` and `.shake(trigger:)` become fades or nothing under Reduce Motion; `PapelPicadoView` sways and is static under Reduce Motion; `TitleBanner` uses the display font, marigold with a cream outline, optional calaveritas.

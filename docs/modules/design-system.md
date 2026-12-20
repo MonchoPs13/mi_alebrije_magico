@@ -21,11 +21,11 @@ PDF sections implemented: §3 (design system and UX rules), §11 (contrast, touc
 | Typography and metrics | `DesignSystem/Tokens/` | `AppFont`, `.alebrijeFont(_:)`, `Metrics` | ✅ written, not compiled |
 | Design check | `scripts/design-check.sh` | `make design-check` | ✅ |
 | Sound and haptics | `DesignSystem/Feedback/` | `AudioService`, `HapticsService`, `\.soundPlayer`, `\.hapticPlayer` | ✅ written, not compiled |
-| Buttons | `DesignSystem/Components/` | `AlebrijeButtonStyle`, `BigButton`, `CategoryButton`, `RoundLabeledButton` | DS6 |
+| Buttons | `DesignSystem/Components/` | `AlebrijeButtonStyle`, `BigButton`, `BigButtonPair`, `CategoryButton`, `RoundLabeledButton` | ✅ written, not compiled |
 | Layout and motion | `DesignSystem/Components/`, `Modifiers/` | `NightBackground`, `.contentColumn()`, `PapelPicadoView`, `TitleBanner` | DS7 |
 | Messages | `DesignSystem/Components/`, `Feedback/` | `GhostTip`, `ToastCenter`, `FactCard` | DS8 |
 | Bars and identity | `DesignSystem/Components/` | `TopBar`, `WorkshopBottomBar`, `AvatarBubble`, `CreamTextField` | DS9 |
-| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` | DS10 |
+| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons section; the rest comes in DS7–DS10 |
 
 ## 3. How it works
 
@@ -55,7 +55,7 @@ Info.plist keys, each approved in SPEC-design-system §2.1:
 
 There are no permission keys (`NS…UsageDescription`), and a unit test fails if one appears.
 
-**Temporary root.** `MiAlebrijeApp` shows `SkeletonRootView`: the app name on the night background. It exists to prove that the package, the asset catalog and the String Catalog are wired up. DS10 replaces it with the showcase, and `profiles-gallery` later puts Screen 1 there.
+**Temporary root.** `MiAlebrijeApp` shows `DesignShowcaseScreen`, which lists every component built so far, so the cloud Mac's UI tests can screenshot them for review. `profiles-gallery` later puts Screen 1 there. The app root also creates the sound and haptic services, caps the text size and forwards scene-phase changes to the audio service.
 
 ### Colors
 
@@ -153,6 +153,32 @@ Five styles, from PDF §3. Apply one with `.alebrijeFont(_:)`:
 | Components (§2, §5) | `contentColumnMaxWidth` 600, `categoryButtonSize` 80 × 88, `selectedCategoryScale` 1.08, `cameraButtonSize` 72, `headerAvatarSize` 56, `pickerAvatarSize` 104, `selectedAvatarScale` 1.2, `textFieldHeight` 64 |
 | Motion (§3, §5) | `springDuration` 0.4 s, `breathingScale` 1.025, `toastDuration` 3 s |
 
+### Buttons
+
+Every button is one of four components, all drawn by `AlebrijeButtonStyle` (PDF §3 "Buttons"):
+
+| Component | Looks like | Use it for |
+|---|---|---|
+| `BigButton(_:icon:iconSide:meaning:identifier:action:)` | Full-width bar, ≥ 64 pt tall, Baloo 2 Bold label, optional SF Symbol before or after it | Every primary action: "Siguiente", "¡A crear!", "Mis Fotos"… |
+| `BigButtonPair { … } trailing: { … }` | Two of them sharing the width, 12 pt apart | "¡A Jugar!" + "¡Guardar!" (Screen 6), "Anterior" + "Siguiente" |
+| `CategoryButton(_:icon:color:isSelected:identifier:action:)` | Square, about 80 × 88 pt, icon over a label | Screen 4 categories, Screen 5 tools |
+| `RoundLabeledButton(_:icon:color:size:identifier:action:)` | Circle of 56 pt (`.regular`) or 72 pt (`.large`), label underneath | Deshacer, Borrar todo, the camera |
+
+```swift
+BigButton("nav.next", icon: "arrow.right", iconSide: .trailing, meaning: .advance, identifier: "builder.next") {
+    router.next()
+}
+```
+
+- **Color comes from meaning.** `BigButton` takes a `ButtonMeaning` (`.advance` green, `.back` red, `.play` purple, `.save` coral, `.photos` blue), never a color. Category and round buttons take a `ColorToken`, because their colors name a category rather than an action. The label color always comes from `ColorToken.label`, which the contrast tests check.
+- **The surface** (`ButtonSurface`): the fill, a white gloss that fades out by the middle (kept faint so labels keep their contrast), and a 6 pt darker edge drawn below. The edge adds 6 pt to the button's height, so a `BigButton` is 70 pt tall.
+- **On press** (`.pressFeedback(isPressed:)`): scale to 0.94 with a spring, `pop` sound and `.tap` haptic, through the injected services. Under Reduce Motion the button darkens instead of shrinking. Disabled buttons are half transparent; the PDF asks to keep them rare.
+- **Labels** are localization keys. Arrows, the house, the camera and other symbols are SF Symbols beside the text, hidden from VoiceOver, so VoiceOver reads only "Siguiente". `BigButton` labels shrink at most to 17 pt to fit.
+- **Selection** (`CategoryButton`): the selected one lifts to 1.08× and gets a marigold ring and glow, so color is never the only signal (PDF §11). It carries the `.isSelected` accessibility trait, which VoiceOver reads as "seleccionado".
+- **Fixed-size labels.** Category labels stop growing at the "Large" text size so they fit their 80 pt square. On the iPhone SE, four category buttons with 24 pt margins and 12 pt gaps get about 73 pt each instead of 80 (the PDF's numbers add up to 356 pt in a 327 pt space). `decorator` must check that "Patrones" still fits.
+- **Margins.** Buttons fill the width they're given; the screen adds `Metrics.screenMargin`.
+- Every component takes an `identifier` for UI tests.
+
 ### Sound and haptics
 
 Two services play feedback (PDF §3 "Motion, sound and haptics"). The app creates one of each at the root and puts them in the SwiftUI environment; components read them from there:
@@ -202,6 +228,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 |---|---|---|
 | Change a color value | `rgb` in `ColorToken.swift` | `make core-test` (contrast), `make color-assets`; commit the Swift change and the regenerated color set together |
 | Add a color | A new case in `ColorToken`, with `rgb`, `label` and a `///` comment saying what it means | Same |
+| Add a button kind | Prefer a new `ButtonMeaning` or a `CategoryButton` color. A new component should reuse `ButtonSurface` and `.pressFeedback(isPressed:)`, take a localization key and an identifier, and get a showcase entry | Mac run |
 | Add a sound effect | A case in `SoundEffect` (its raw value is the file name), the file in `Resources/Sounds/`, a row in `Resources/Sounds/README.md` and in the [asset guide](../guides/guia-de-recursos.md#4-sonidos) | Mac run |
 | Add a haptic | A case in `HapticEvent` and its row in `HapticsService.output(for:)` | Mac run |
 | Change a text style's size or weight | `size`, `preferredFace` and `fallbackWeight` in `AppFont.swift`. Keep every size ≥ 17 pt; `AppFontTests` checks it | Mac run |
@@ -214,9 +241,10 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 
 | Area | Where | What |
 |---|---|---|
-| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into its root, stays in portrait when the device rotates, and no permission alert appears |
+| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into the showcase, stays in portrait when the device rotates, and no permission alert appears |
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
 | Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt |
+| Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |
 | Haptics (Mac) | `MiAlebrijeTests/DesignSystem/HapticsServiceTests.swift` | Each event's haptic matches PDF §3; every event plays without crashing; the recording fakes record |
 | Design rules (Linux) | `make design-check` | Screens don't set colors, fonts or paddings by hand |
