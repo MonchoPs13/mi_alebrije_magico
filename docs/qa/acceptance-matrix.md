@@ -112,10 +112,10 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Rule | Module | Check | Status |
 |---|---|---|---|---|
-| D.1 | Primary buttons ≥ 64 pt tall; secondary and icon buttons ≥ 56 × 56 pt; nothing tappable below 44 pt | design-system | `MiAlebrijeUITests/LaunchTests.swift` › `testButtonsMeetTouchTargets` (showcase); each screen keeps using the components | ⏳ written, runs at the DS6 Mac check |
-| D.2 | Color is never the only signal: every colored button has text; selected items also lift or get a ring | design-system | Components require a label key; `LaunchTests` › `testSelectedCategoryIsNotShownByColorAlone` (selected trait); ring and lift reviewed on the showcase screenshot 🖐 | ⏳ written, runs at the DS6 Mac check |
+| D.1 | Primary buttons ≥ 64 pt tall; secondary and icon buttons ≥ 56 × 56 pt; nothing tappable below 44 pt | design-system | `MiAlebrijeUITests/LaunchTests.swift` › `testButtonsMeetTouchTargets` (showcase); each screen keeps using the components | ✅ |
+| D.2 | Color is never the only signal: every colored button has text; selected items also lift or get a ring | design-system | Components require a label key; `LaunchTests` › `testSelectedCategoryIsNotShownByColorAlone` (selected trait); ring and lift reviewed on the showcase screenshot 🖐 | ✅ |
 | D.3 | Text on each button color meets 4.5:1 (3:1 at ≥ 24 pt) | design-system | `Design/DesignTokenTests.swift` › every label at 4.5:1 | ✅ |
-| D.4 | Nothing in the app is smaller than 17 pt | design-system | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` › sizes; `BigButton` shrinks to 17 pt at most | ⏳ written, runs at the DS6 Mac check |
+| D.4 | Nothing in the app is smaller than 17 pt | design-system | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` › sizes; `BigButton` shrinks to 17 pt at most | ✅ |
 | D.5 | Reduce Motion: bounces become fades | design-system | Buttons darken instead of shrinking; manual check at DS10 🖐 | ⏳ |
 
 ## Non-functional targets (PDF §12)
