@@ -217,6 +217,30 @@
         }
       }
     },
+    "profile.guestName" : {
+      "comment" : "Shown instead of a name for guests: in the top bar next to the ghost avatar (Screens 4–8).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitado"
+          }
+        }
+      }
+    },
+    "profile.namePrompt" : {
+      "comment" : "Screen 2: prompt inside the empty name field; VoiceOver reads it as the field label.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pon tu nombre aquí"
+          }
+        }
+      }
+    },
     "toast.photoSaved" : {
       "comment" : "Toast after the camera takes a photo, which saves automatically (Screen 7).",
       "extractionState" : "manual",

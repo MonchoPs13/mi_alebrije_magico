@@ -58,11 +58,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Messages" section; acceptance-matrix row for Dynamic Type
   - *As built:* message components take `String` keys; toasts stay 6 s with VoiceOver when they have a button; the showcase's "¡Guardar!" and camera buttons show the real toasts. Compiles at the DS10 Mac check
 
-- [ ] **DS9 — Bars, avatar bubble and text field**
+- [~] **DS9 — Bars, avatar bubble and text field**
   - Acceptance: `TopBar` (house icon + "Galería" on the left, name and avatar on the right, no back arrow); `WorkshopBottomBar` (red "Anterior" omitted when `onBack` is nil; green "Siguiente" or "Terminar"); bars keep 20 pt clear of the home indicator; `AvatarBubble` shows the catalog image or the drawn ghost fallback; `CreamTextField` 64 pt pill with pencil icon, works with `.shake`.
   - Verify: `make lint && make design-check`; Mac: build and previews
   - Files: `DS/Components/TopBar.swift`, `WorkshopBottomBar.swift`, `AvatarBubble.swift`, `CreamTextField.swift`, `MiAlebrije/Resources/Localizable.xcstrings`
   - Docs: module doc "Bars and identity" section; `docs/guides/add-a-string.md`
+  - *As built:* "Galería" is cream (no PDF color; red would mean "back"); `.homeIndicatorClearance()` is its own modifier; the forward button keeps its place on the right even without "Anterior". Compiles at the DS10 Mac check
 
 - [ ] **DS10 — Showcase and finish** · ⛳ checkpoint (module done)
   - Acceptance: `DesignShowcaseScreen` shows every token and component (colors with contrast numbers, fonts, every button meaning and state, bars, banner, ghost tips, toast trigger, text field with shake, fact card, avatars) and is the app root; `LaunchTests` finds the showcase identifiers and sees no permission alert; every SPEC-design-system §8 criterion is met; manual checklist done once.

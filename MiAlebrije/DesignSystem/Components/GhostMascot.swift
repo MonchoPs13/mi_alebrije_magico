@@ -5,15 +5,28 @@ import SwiftUI
 /// and paint dots, drawn with shapes until the illustrated version exists. It bobs gently, and holds still
 /// under Reduce Motion. Decoration, hidden from VoiceOver: what it says is in ``GhostTip``.
 ///
-/// Give it a square frame; it draws to fit.
+/// Give it a square frame; it draws to fit. In small places where motion would distract, such as the avatar in
+/// the top bar, pass `floats: false`.
 struct GhostMascot: View {
+    private let floats: Bool
+
+    /// Creates the ghost.
+    /// - Parameter floats: Whether it bobs gently. It never does under Reduce Motion.
+    init(floats: Bool = true) {
+        self.floats = floats
+    }
+
     var body: some View {
-        Canvas { context, size in
+        let ghost = Canvas { context, size in
             GhostDrawing.draw(in: &context, unit: min(size.width, size.height))
         }
         .aspectRatio(1, contentMode: .fit)
-        .bobbing()
         .accessibilityHidden(true)
+        if floats {
+            ghost.bobbing()
+        } else {
+            ghost
+        }
     }
 }
 

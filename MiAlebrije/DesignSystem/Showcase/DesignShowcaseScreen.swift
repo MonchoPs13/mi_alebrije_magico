@@ -4,12 +4,14 @@ import SwiftUI
 /// Every design-system component on one screen (SPEC-design-system §2.7). It's the app's root until
 /// `profiles-gallery` builds Screen 1, and it's what the UI tests screenshot for review.
 ///
-/// Sections are added as components are built: buttons (DS6), layout and motion (DS7), messages (DS8); bars
-/// come in DS9, colors and fonts in DS10. "¡Guardar!" and the camera show their real toasts. Section headings and demo captions are developer notes, so they aren't
+/// Sections are added as components are built: buttons (DS6), layout and motion (DS7), messages (DS8), bars
+/// and identity (DS9); colors and fonts come in DS10. "¡Guardar!" and the camera show their real toasts. Section headings and demo captions are developer notes, so they aren't
 /// localized.
 struct DesignShowcaseScreen: View {
     @State private var selectedCategory = PartSlot.head
     @State private var shakes = 0
+    @State private var name = ""
+    @State private var nameShakes = 0
     @Environment(ToastCenter.self) private var toasts: ToastCenter?
 
     var body: some View {
@@ -19,6 +21,7 @@ struct DesignShowcaseScreen: View {
                 buttons
                 layoutAndMotion
                 messages
+                barsAndIdentity
             }
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.bottom, Metrics.itemSpacing * 2)
@@ -119,6 +122,33 @@ extension DesignShowcaseScreen {
             FactCard(textKey: "fact.01")
                 .accessibilityIdentifier("showcase.fact")
             ShowcaseCaption("Toasts: tap «¡Guardar!» or the camera above")
+        }
+    }
+}
+
+extension DesignShowcaseScreen {
+    fileprivate var barsAndIdentity: some View {
+        VStack(spacing: Metrics.itemSpacing * 2) {
+            ShowcaseHeading("Bars and identity")
+            TopBar(profileName: "Xóchitl", avatarID: "avatar_xolo") {}
+            TopBar(profileName: nil, avatarID: nil) {}
+            ShowcaseCaption("TopBar: a child (art missing → ghost) and a guest")
+            HStack(alignment: .top, spacing: Metrics.itemSpacing * 2) {
+                AvatarBubble(avatarID: "avatar_calaverita", name: "Citlali", size: Metrics.pickerAvatarSize)
+                AvatarBubble(avatarID: "avatar_cempasuchil", name: "Tizoc")
+                AvatarBubble(avatarID: nil, name: "Invitado")
+            }
+            CreamTextField("profile.namePrompt", text: $name, identifier: "showcase.name") {
+                if name.trimmingCharacters(in: .whitespaces).isEmpty {
+                    nameShakes += 1
+                }
+            }
+            .shake(trigger: nameShakes)
+            ShowcaseCaption("Tap «Listo» with an empty name to shake")
+            WorkshopBottomBar(onBack: nil, forward: .next) {}
+            WorkshopBottomBar(onBack: {}, forward: .next) {}
+            WorkshopBottomBar(onBack: {}, forward: .finish) {}
+            ShowcaseCaption("WorkshopBottomBar on Screens 4, 5 and 6")
         }
     }
 }

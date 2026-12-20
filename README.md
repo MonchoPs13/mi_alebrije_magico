@@ -14,6 +14,7 @@ App nativa para iOS/iPadOS (Swift, SwiftUI, SwiftData) en la que niñas y niños
 | Ver qué se está construyendo ahora | [`tasks/todo.md`](tasks/todo.md) |
 | Crear el arte, los sonidos o los textos de la app | [Guía de recursos](docs/guides/guia-de-recursos.md) (en español) |
 | Agregar partes, colores, stickers o datos curiosos | [Guía para agregar contenido al catálogo](docs/guides/add-catalog-content.md) |
+| Agregar o cambiar un texto de la app | [Guía para agregar textos](docs/guides/add-a-string.md) (en inglés) |
 
 ## Inicio rápido
 

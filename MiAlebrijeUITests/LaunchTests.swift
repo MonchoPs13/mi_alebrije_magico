@@ -124,6 +124,34 @@ final class LaunchTests: XCTestCase {
         attachScreenshot(of: app, named: "messages-accessibility-medium")
     }
 
+    @MainActor
+    func testBarsAndIdentity() {
+        let app = launch()
+        let gallery = app.buttons.matching(identifier: "topBar.gallery").firstMatch
+        reveal(gallery, in: app)
+        XCTAssertEqual(gallery.label, "Galería", "VoiceOver reads the word, not the house")
+        XCTAssertGreaterThanOrEqual(gallery.frame.height, 56, "PDF §3: secondary buttons are at least 56 pt")
+        let profiles = app.descendants(matching: .any).matching(identifier: "topBar.profile")
+        XCTAssertEqual(profiles.element(boundBy: 0).label, "Xóchitl")
+        XCTAssertEqual(profiles.element(boundBy: 1).label, "Invitado")
+
+        let field = app.textFields["showcase.name"]
+        reveal(field, in: app)
+        XCTAssertGreaterThanOrEqual(field.frame.height, 44)
+        XCTAssertEqual(field.placeholderValue, "Pon tu nombre aquí")
+        field.tap()
+        field.typeText("Luna")
+        XCTAssertEqual(field.value as? String, "Luna")
+        field.typeText("\n")
+
+        let forward = app.buttons.matching(identifier: "workshop.forward")
+        reveal(forward.element(boundBy: 2), in: app)
+        XCTAssertEqual(forward.count, 3)
+        XCTAssertEqual(app.buttons.matching(identifier: "workshop.back").count, 2, "Screen 4's bar has no Anterior")
+        XCTAssertEqual(forward.element(boundBy: 2).label, "Terminar")
+        attachScreenshot(of: app, named: "showcase-bars")
+    }
+
     /// Scrolls the showcase until the element can be tapped.
     @MainActor
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {

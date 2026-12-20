@@ -24,8 +24,8 @@ PDF sections implemented: §3 (design system and UX rules), §11 (contrast, touc
 | Buttons | `DesignSystem/Components/` | `AlebrijeButtonStyle`, `BigButton`, `BigButtonPair`, `CategoryButton`, `RoundLabeledButton` | ✅ |
 | Layout and motion | `DesignSystem/Components/`, `Modifiers/` | `NightBackground`, `.contentColumn()`, `PapelPicadoView`, `TitleBanner`, `CalaveritaView`, `.alebrijeSpring(value:)`, `.breathing()`, `.shake(trigger:)` | ✅ written, not compiled |
 | Messages | `DesignSystem/Components/`, `Feedback/`, `Modifiers/` | `GhostMascot`, `GhostTip`, `FactCard`, `ToastCenter`, `.toastOverlay()` | ✅ written, not compiled |
-| Bars and identity | `DesignSystem/Components/` | `TopBar`, `WorkshopBottomBar`, `AvatarBubble`, `CreamTextField` | DS9 |
-| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 buttons, layout and motion, messages; the rest comes in DS9–DS10 |
+| Bars and identity | `DesignSystem/Components/`, `Modifiers/` | `TopBar`, `WorkshopBottomBar`, `AvatarBubble`, `CreamTextField`, `.homeIndicatorClearance()` | ✅ written, not compiled |
+| Showcase | `DesignSystem/Showcase/` | `DesignShowcaseScreen` (the app root for now) | 🚧 every component; colors and fonts come in DS10 |
 
 ## 3. How it works
 
@@ -253,6 +253,33 @@ toasts?.show("toast.photoSaved", action: ToastAction(titleKey: "toast.viewPhotos
 | It slides in from the top with the app's spring; under Reduce Motion it fades | PDF §11 |
 | Tests inject `sleep`, `announce` and `isVoiceOverRunning`, and wait on `hideTask` | |
 
+### Bars and identity
+
+Screens 4–8 share the same frame, so the child never gets lost (PDF §3 "Consistent navigation"):
+
+```swift
+VStack(spacing: Metrics.itemSpacing * 2) {
+    TopBar(profileName: profile?.name, avatarID: profile?.avatarID) { router.goToGallery() }
+    TitleBanner("builder.title", decorations: .calaveritas)
+    …                                                    // the screen's content
+    WorkshopBottomBar(onBack: nil, forward: .next) { router.next() }
+}
+.padding(.horizontal, Metrics.screenMargin)
+.contentColumn()
+```
+
+| Component | What it does |
+|---|---|
+| `TopBar(profileName:avatarID:onGallery:)` | Left: a cream "Galería" button with a house (≥ 56 pt). Right: the child's name and a 56 pt avatar, read by VoiceOver as just the name. A `nil` name means a guest: "Invitado" and the ghost. There's **never** a back arrow, and the button is cream, not red, so going home never looks like stepping back. The "¿Salir sin guardar?" question is the screen's job |
+| `WorkshopBottomBar(onBack:forward:onForward:)` | Red "← Anterior" on the left (hidden when `onBack` is `nil`, on Screen 4) and green "Siguiente →" (`.next`) or "Terminar ✔" (`.finish`) on the right. The forward button stays on the right half even without "Anterior", so it's always in the same place. Identifiers `workshop.back` and `workshop.forward` |
+| `AvatarBubble(avatarID:name:size:)` | The avatar image named after its catalog ID (`avatar_xolo`) in a circle with a marigold ring, 56 pt (`headerAvatarSize`) or 104 pt (`pickerAvatarSize`). Without an ID (guest) or while the art is missing, it shows a still ghost. An optional name goes underneath |
+| `CreamTextField(_:text:identifier:onSubmit:)` | A cream pill 64 pt tall with a pencil and the prompt in faded navy. No autocorrect, each word capitalized, "Listo" on the return key (PDF §5 Screen 2). For "try again", the screen adds `.shake(trigger:)` |
+| `.homeIndicatorClearance()` | Keeps a bottom bar's buttons out of the bottom 20 pt of the screen, or above the safe area where that's taller (PDF §3). It measures the bottom inset with `onGeometryChange` and pads by the larger of the two. `WorkshopBottomBar` applies it |
+
+- **Children's names are shown with `Text(verbatim:)`**, never looked up as localization keys, and never logged.
+- Length limits, allowed letters and the word filter belong to `NameValidator` in AlebrijeCore, not to the text field.
+- The PDF's Screen 6 asks for a "wide white box" for the name; the field uses cream for both screens so the two name fields look the same. A dice button for random names (Screen 6, "SHOULD") isn't part of the field yet, because the PDF gives it no visible label; `ofrenda` decides it.
+
 ### Sound and haptics
 
 Two services play feedback (PDF §3 "Motion, sound and haptics"). The app creates one of each at the root and puts them in the SwiftUI environment; components read them from there:
@@ -302,6 +329,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 |---|---|---|
 | Change a color value | `rgb` in `ColorToken.swift` | `make core-test` (contrast), `make color-assets`; commit the Swift change and the regenerated color set together |
 | Add a color | A new case in `ColorToken`, with `rgb`, `label` and a `///` comment saying what it means | Same |
+| Add a screen with the workshop frame | `TopBar` at the top, `WorkshopBottomBar` last, `.contentColumn()` around everything; see "Bars and identity" | Mac run |
 | Add a message | Write it in the String Catalog with a comment (≤ 8 words, "tú", friendly). Show it with `GhostTip` on the screen, or `toasts?.show(_:action:)` for a confirmation that disappears | Mac run |
 | Add a decoration | Draw it in a nonisolated enum called from a `Canvas` (see `PapelPicadoDrawing`), use only token colors, hide it from VoiceOver, keep any motion still under Reduce Motion, and add it to the showcase | Mac run |
 | Add an animation | Use `.alebrijeSpring(value:)` or `Animation.alebrije(reduceMotion:)`; a new kind of motion goes in `Motion.swift` with its Reduce Motion fallback | Mac run |
@@ -322,6 +350,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
 | Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt; only display text tightens its line height |
 | Decorations (Mac) | `MiAlebrijeTests/DesignSystem/DecorationTests.swift` | Papel picado flags have real holes, stay inside their rectangle and use six different colors |
+| Bars and identity (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testBarsAndIdentity` | "Galería" is read without the house and is ≥ 56 pt; the profile reads as the name, or "Invitado"; the name field shows its prompt and takes typing; Screen 4's bar has no "Anterior"; "Terminar" on the finish bar; screenshot |
 | Toasts (Mac) | `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift` | Shows and announces in Spanish; hides after 3 s; a new toast replaces the old, whose timer can't hide it; the button runs and closes; 6 s with VoiceOver and a button; `dismiss()` |
 | Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testToastsShowAndHide`, `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
 | Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testLayoutAndMotionSection` | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
