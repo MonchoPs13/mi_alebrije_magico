@@ -4,8 +4,9 @@ import SwiftUI
 /// Every design-system component on one screen (SPEC-design-system §2.7). It's the app's root until
 /// `profiles-gallery` builds Screen 1, and it's what the UI tests screenshot for review.
 ///
-/// Sections are added as components are built: buttons (DS6), layout and motion (DS7), messages (DS8), bars
-/// and identity (DS9); colors and fonts come in DS10. "¡Guardar!" and the camera show their real toasts. Section headings and demo captions are developer notes, so they aren't
+/// Sections: buttons, layout and motion, messages, bars and identity, then colors (with each label's contrast)
+/// and fonts. "¡Guardar!" and the camera show their real toasts. Section headings and captions are developer
+/// notes, so they aren't localized. When you add a component, add it here and a step to `LaunchTests`. Section headings and demo captions are developer notes, so they aren't
 /// localized.
 struct DesignShowcaseScreen: View {
     @State private var selectedCategory = PartSlot.head
@@ -22,6 +23,8 @@ struct DesignShowcaseScreen: View {
                 layoutAndMotion
                 messages
                 barsAndIdentity
+                colors
+                fonts
             }
             .padding(.horizontal, Metrics.screenMargin)
             .padding(.bottom, Metrics.itemSpacing * 2)
@@ -42,6 +45,13 @@ struct DesignShowcaseScreen: View {
                     toasts?.show("toast.saved")
                 }
             }
+            BigButtonPair {
+                BigButton("nav.photos", icon: "photo.on.rectangle", meaning: .photos, identifier: "showcase.photos") {}
+            } trailing: {
+                BigButton("nav.next", meaning: .advance, identifier: "showcase.disabled") {}
+                    .disabled(true)
+            }
+            ShowcaseCaption("Every ButtonMeaning; the last one is disabled (keep those rare)")
             BigButtonPair {
                 BigButton("nav.previous", icon: "arrow.left", meaning: .back, identifier: "showcase.previous") {}
             } trailing: {
@@ -149,6 +159,78 @@ extension DesignShowcaseScreen {
             WorkshopBottomBar(onBack: {}, forward: .next) {}
             WorkshopBottomBar(onBack: {}, forward: .finish) {}
             ShowcaseCaption("WorkshopBottomBar on Screens 4, 5 and 6")
+        }
+    }
+}
+
+extension DesignShowcaseScreen {
+    fileprivate var colors: some View {
+        VStack(spacing: Metrics.itemSpacing * 2) {
+            ShowcaseHeading("Colors")
+            LazyVGrid(
+                columns: [GridItem(.adaptive(minimum: 140), spacing: Metrics.itemSpacing)],
+                spacing: Metrics.itemSpacing
+            ) {
+                ForEach(ColorToken.allCases, id: \.self) { token in
+                    ColorSwatch(token: token)
+                }
+            }
+            ShowcaseCaption("Each color with its label color and their contrast; PDF §11 asks for 4.5:1")
+        }
+    }
+
+    fileprivate var fonts: some View {
+        VStack(alignment: .leading, spacing: Metrics.itemSpacing) {
+            ShowcaseHeading("Fonts")
+            ForEach(AppFont.allCases, id: \.self) { style in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: "¡Hola, Xóchitl! ¿Qué ñandú?")
+                        .alebrijeFont(style)
+                        .foregroundStyle(Color.token(.crema))
+                    ShowcaseCaption("\(style) · \(Int(style.size)) pt · \(style.faceDescription)")
+                }
+            }
+            ShowcaseCaption(
+                AppFont.isInstalled("Baloo2-Bold") ? "Baloo 2 is loaded" : "Baloo 2 is MISSING: fallback in use"
+            )
+            .accessibilityIdentifier("showcase.fontStatus")
+        }
+    }
+}
+
+/// One color token, its name and hex value, drawn in its label color with their contrast ratio.
+private struct ColorSwatch: View {
+    let token: ColorToken
+
+    var body: some View {
+        let ratio = Contrast.ratio(token.rgba, token.label.rgba)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: token.rawValue)
+                .alebrijeFont(.caption)
+            Text(verbatim: "\(token.hex) · \(ratio.formatted(.number.precision(.fractionLength(1)))):1")
+                .alebrijeFont(.caption)
+        }
+        .foregroundStyle(Color.token(token.label))
+        .frame(maxWidth: .infinity, minHeight: Metrics.primaryButtonHeight, alignment: .leading)
+        .padding(Metrics.itemSpacing)
+        .background(
+            RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous)
+                .fill(Color.token(token))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous)
+                .strokeBorder(Color.token(.crema).opacity(0.3), lineWidth: 1)
+        )
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension AppFont {
+    /// What the showcase prints about the face in use.
+    fileprivate var faceDescription: String {
+        switch face() {
+        case .baloo(let name): name
+        case .systemRounded: "SF Pro Rounded"
         }
     }
 }

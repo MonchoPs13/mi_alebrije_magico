@@ -23,6 +23,10 @@ on:
       ios:
         description: Simulator iOS version
         default: "26.5"
+      ipad:
+        description: Also run every test on an iPad mini, at the same time (end-of-module checkpoints)
+        type: boolean
+        default: false
       runner:
         description: GitHub machine
         type: choice
@@ -59,6 +63,7 @@ jobs:
       TEST_FLAGS: -collect-test-diagnostics never
       DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
+      IPAD_DEVICE: iPad mini (A17 Pro)
       OUT: build/ci
       MODE: ${{ inputs.mode || 'full' }}
 
@@ -77,18 +82,26 @@ jobs:
           echo "$XCODEGEN_SHA256  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
           unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-          udid=$(xcrun simctl list devices available -j | jq -r --arg name "$DEVICE" --arg os "iOS-${IOS//./-}" \
-            '[.devices | to_entries[] | select(.key | endswith($os)) | .value[] | select(.name == $name) | .udid][0] // empty')
-          if [ -z "$udid" ]; then
-            # The machine only comes with the newest devices; older ones (iPhone SE) have to be created.
-            udid=$(xcrun simctl create "$DEVICE" "$DEVICE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS//./-}") || {
-              echo "::error::Can't create a '$DEVICE' simulator with iOS $IOS"
-              xcrun simctl list devicetypes runtimes
-              exit 1
-            }
-          fi
-          echo "UDID=$udid" >> "$GITHUB_ENV"
+          simulator() {   # prints the UDID of an iOS $IOS simulator named $1, creating it if needed
+            local udid
+            udid=$(xcrun simctl list devices available -j | jq -r --arg name "$1" --arg os "iOS-${IOS//./-}" \
+              '[.devices | to_entries[] | select(.key | endswith($os)) | .value[] | select(.name == $name) | .udid][0] // empty')
+            if [ -z "$udid" ]; then
+              # The machine only comes with the newest devices; older ones (iPhone SE) have to be created.
+              udid=$(xcrun simctl create "$1" "$1" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS//./-}") || {
+                echo "::error::Can't create a '$1' simulator with iOS $IOS" >&2
+                xcrun simctl list devicetypes runtimes >&2
+                return 1
+              }
+            fi
+            echo "$udid"
+          }
+          udid=$(simulator "$DEVICE")
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
+          if [ "${{ inputs.ipad }}" = true ]; then
+            # Passed to ci-test as a second destination: xcodebuild tests both simulators at once.
+            echo "EXTRA_DEST=-destination id=$(simulator "$IPAD_DEVICE")" >> "$GITHUB_ENV"
+          fi
 
       - name: Compile the app and the tests
         id: build
@@ -96,7 +109,7 @@ jobs:
 
       - name: Unit and UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
-        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
+        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS $EXTRA_DEST -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
 
       - name: Screenshots taken by the UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}

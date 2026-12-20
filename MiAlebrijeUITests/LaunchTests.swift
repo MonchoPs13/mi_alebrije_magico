@@ -26,6 +26,10 @@ final class LaunchTests: XCTestCase {
             let next = app.buttons["showcase.next"]
             XCTAssertEqual(next.label, "Siguiente", "VoiceOver reads the words, not the arrow")
             XCTAssertGreaterThanOrEqual(next.frame.height, 64, "PDF §3: primary buttons are at least 64 pt tall")
+            if app.windows.firstMatch.frame.width > 700 {
+                XCTAssertLessThanOrEqual(next.frame.width, 600, "PDF §2: on iPad, content stays in a 600 pt column")
+                attachScreenshot(of: app, named: "showcase-ipad")
+            }
             for identifier in ["showcase.undo", "showcase.clearAll"] {
                 let frame = app.buttons[identifier].frame
                 XCTAssertGreaterThanOrEqual(frame.width, 56, "PDF §3: secondary buttons are at least 56 × 56 pt")
@@ -101,6 +105,15 @@ final class LaunchTests: XCTestCase {
             XCTAssertEqual(app.buttons.matching(identifier: "workshop.back").count, 2, "Screen 4's bar has no Anterior")
             XCTAssertEqual(forward.element(boundBy: 2).label, "Terminar")
             attachScreenshot(of: app, named: "showcase-bars")
+        }
+
+        step("Colors and fonts") {
+            let status = app.staticTexts["showcase.fontStatus"]
+            reveal(status, in: app)
+            XCTAssertEqual(status.label, "Baloo 2 is loaded")
+            attachScreenshot(of: app, named: "showcase-fonts")
+            app.swipeDown()
+            attachScreenshot(of: app, named: "showcase-colors")
         }
 
         step("It stays in portrait when the device turns") {

@@ -65,11 +65,12 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Bars and identity" section; `docs/guides/add-a-string.md`
   - *As built:* "Galería" is cream (no PDF color; red would mean "back"); `.homeIndicatorClearance()` is its own modifier; the forward button keeps its place on the right even without "Anterior". Compiles at the DS10 Mac check
 
-- [ ] **DS10 — Showcase and finish** · ⛳ checkpoint (module done)
+- [~] **DS10 — Showcase and finish** · ⛳ checkpoint (module done)
   - Acceptance: `DesignShowcaseScreen` shows every token and component (colors with contrast numbers, fonts, every button meaning and state, bars, banner, ghost tips, toast trigger, text field with shake, fact card, avatars) and is the app root; `LaunchTests` finds the showcase identifiers and sees no permission alert; every SPEC-design-system §8 criterion is met; manual checklist done once.
   - Verify (Mac): `make generate && make build && make test && make ui-test`, `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`, manual checklist; Linux: `make core-test && make core-coverage && make lint && make design-check`
   - Files: `DS/Showcase/DesignShowcaseScreen.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/LaunchTests.swift`, docs below
   - Docs: finish `docs/modules/design-system.md` (answers the three §8.6 questions, manual checklist); `docs/qa/acceptance-matrix.md` "Design and accessibility" section; update `docs/architecture/overview.md`, `docs/glossary.md`, `docs/README.md`, root `README.md` (in Spanish)
+  - *As built:* the iPad mini runs in the same cloud run as the iPhone SE (`-f ipad=true`, both simulators at once) instead of a separate `make test`; Reduce Motion and VoiceOver listening wait for a Mac or device (module doc §8)
 
 ---
 

@@ -205,6 +205,18 @@
         }
       }
     },
+    "nav.photos" : {
+      "comment" : "Blue button that opens Mis Fotos (Screens 3 and 7). The photo icon is drawn next to it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mis Fotos"
+          }
+        }
+      }
+    },
     "nav.previous" : {
       "comment" : "Workshop bottom bar, Screens 5–6: one step back. The left arrow is drawn next to it.",
       "extractionState" : "manual",

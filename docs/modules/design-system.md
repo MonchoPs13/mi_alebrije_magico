@@ -11,6 +11,15 @@ It also owns the Xcode project (`project.yml`) and the app skeleton, because it 
 
 PDF sections implemented: §3 (design system and UX rules), §11 (contrast, touch targets, Reduce Motion, Dynamic Type), parts of §2 (iPad column, portrait) and §8 (audio session).
 
+**Quick answers**
+
+| Question | Answer |
+|---|---|
+| Which component makes a green forward button? | `BigButton("nav.next", icon: "arrow.right", iconSide: .trailing, meaning: .advance, identifier: "…") { … }`. The color comes from `ButtonMeaning.advance`; you never pick green yourself. In the workshop, `WorkshopBottomBar` already contains it ([Buttons](#buttons)) |
+| How do I add a new color token? | Add a case to `ColorToken` in `AlebrijeCore/Design/ColorToken.swift` with its `rgb`, its `label` color and a comment saying what it means; run `make core-test` (the contrast tests must pass) and `make color-assets`; commit both. Use it with `Color.token(.yourColor)` ([Colors](#colors)) |
+| How does a screen get the iPad 600 pt column? | End the screen's view with `.contentColumn()`. It caps the content at 600 pt, centers it and decorates the sides on iPad; the screen adds `Metrics.screenMargin` inside ([Layout and motion](#layout-and-motion)) |
+| Where can I see every component? | Run the app: until Screen 1 exists, it opens on `DesignShowcaseScreen`. The cloud Mac's screenshots show it too |
+
 ## 2. Public surface
 
 | Area | Where | Main types | Status |
@@ -357,6 +366,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 | Bars and identity (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Bars, avatars and the name field") | "Galería" is read without the house and is ≥ 56 pt; the profile reads as the name, or "Invitado"; the name field shows its prompt and takes typing; Screen 4's bar has no "Anterior"; "Terminar" on the finish bar; screenshot |
 | Toasts (Mac) | `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift` | Shows and announces in Spanish; hides after 3 s; a new toast replaces the old, whose timer can't hide it; the button runs and closes; 6 s with VoiceOver and a button; `dismiss()` |
 | Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (toast steps), `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
+| Showcase (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (steps "Buttons…" and "Colors and fonts") | Baloo 2 is loaded; on iPad the content column is at most 600 pt; screenshots of every section, on iPhone SE and, with `ipad=true`, on iPad mini |
 | Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Layout and motion") | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
 | Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |
@@ -364,3 +374,16 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 | Design rules (Linux) | `make design-check` | Screens don't set colors, fonts or paddings by hand |
 | Color assets (Linux) | `Packages/AlebrijeCore/Tests/ColorAssetsTests/` | Xcode JSON layout and components, leading zeros, one file per token plus AccentColor, second run writes nothing, stale sets removed, hand edits repaired |
 | Colors (Linux) | `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/Design/DesignTokenTests.swift` | WCAG math against reference values (21:1, 1:1, `#777777` on white = 4.48:1); the 24 pt boundary; the approved hex values; every color's label at 4.5:1; navy, white and cream label choices; each meaning's color |
+
+## 8. Manual checklist
+
+Done once at the end of the module (SPEC-design-system §8.5), and again whenever a component changes how it looks or moves. Without a Mac, the cloud run's screenshots cover what they can; the rest waits for a Mac or a device.
+
+| Check | How | How it was checked |
+|---|---|---|
+| iPhone SE layout: nothing cut off, 24 pt margins, buttons in reach | Showcase on iPhone SE (3rd generation) | Cloud screenshots (`showcase*`) |
+| iPad mini layout: content in a 600 pt centered column, sides decorated | Showcase on iPad mini | Cloud run with `-f ipad=true`: `testShowcase` checks the column width; `showcase-ipad` screenshot |
+| Accessibility Medium text: messages wrap and grow, nothing clipped | Settings → Accessibility → Display & Text Size → Larger Text | `testMessagesAtLargestTextSize` and its screenshot |
+| Reduce Motion: buttons darken instead of shrinking, papel picado and the ghost hold still, the shake becomes a fade | Settings → Accessibility → Motion → Reduce Motion | 🖐 Needs a Mac or a device: animations don't show in still screenshots |
+| VoiceOver: every button reads its words, decoration is silent, the selected category says "seleccionado", toasts are announced | Settings → Accessibility → VoiceOver, or Xcode's Accessibility Inspector | Labels and traits by UI tests; 🖐 listening needs a Mac or a device |
+

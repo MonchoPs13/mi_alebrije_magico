@@ -10,11 +10,11 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Día de Muertos** | Day of the Dead, celebrated on November 1–2; the app's visual theme | — |
 | **Ofrenda** | The altar with marigolds, candles, food and photos made for Día de Muertos. Screen 6 and the default ¡A Jugar! background | `Route.ofrenda`, `scene_ofrenda` |
 | **Cempasúchil** | Mexican marigold, the orange flower of Día de Muertos | `color_naranja_cempasuchil`, `sticker_cempasuchil` |
-| **Papel picado** | Colorful paper cut into patterns and hung as banners | `PapelPicadoView` (design system) |
+| **Papel picado** | Colorful paper cut into patterns and hung as banners | `PapelPicadoView`, drawn in code (design system) |
 | **Calaverita (de azúcar)** | Small sugar skull, often with a name on the forehead | `avatar_calaverita`, `sticker_calaverita` |
 | **Xoloitzcuintle (xolo), Xólotl** | Mexican hairless dog; one of the avatars | `avatar_xolo`, `head_xolo` |
 | **Pan de muerto** | Sweet bread made for Día de Muertos | Ofrenda art |
-| **Fantasmita pintor** | The ghost painter mascot that gives tips and fills empty states | `GhostTip` (design system) |
+| **Fantasmita pintor** | The ghost painter mascot that gives tips and fills empty states | `GhostMascot`, `GhostTip` (design system) |
 | **¿Sabías que…?** | "Did you know…?" fact cards | `FactProvider`, `catalog.factKeys` |
 | **Galería / Mi Galería** | The child's home screen with their alebrijes (Screen 3) | root of the navigation stack |
 | **Taller** | Workshop: Screens 4 (build), 5 (decorate) and 6 (name and save) | `Route.isWorkshop`, `DraftState` |
@@ -48,3 +48,9 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`) |
 | **Module** | One capability in the [capability map](../SPEC.md#2-capability-map-needs-approval-before-any-module-spec-is-written), e.g. `core-domain`, `builder` |
 | **ADR** | Architecture Decision Record, in [`adr/`](adr/) |
+| **Design token** | A named design value: a color (`ColorToken`), a text style (`AppFont`) or a size (`Metrics`). Screens use tokens, never raw values; `make design-check` enforces it |
+| **Button meaning** | What a button does, which decides its color: `ButtonMeaning.advance` green, `.back` red, `.play` purple, `.save` coral, `.photos` blue |
+| **Content column** | The centered, at most 600 pt wide area every screen lives in, so iPad layouts don't stretch (`.contentColumn()`) |
+| **Toast** | A short message at the top that disappears after 3 s ("¡Guardado!"), shown through `ToastCenter` |
+| **Showcase** | `DesignShowcaseScreen`: every design-system component on one screen, the app's root until Screen 1 exists |
+| **Checkpoint / cloud Mac run** | A run of the `Mac` GitHub workflow that compiles and tests the app on a Mac hosted by GitHub ([ADR 0010](adr/0010-cloud-mac.md)); app code is "written, not compiled" until one passes |

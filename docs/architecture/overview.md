@@ -33,7 +33,7 @@ flowchart TB
 | **AlebrijeCore** | Every rule that needs only Foundation: saved-design format, catalog and fallbacks, editing and undo, part layout math, navigation rules, names, parental gate logic, file naming and cleanup rules | No Apple UI or storage frameworks; no I/O; tested on Linux ([ADR 0002](../adr/0002-hybrid-core-package.md)) |
 | **Persistence** | SwiftData models and the files on disk | Images first, then the row (PDF §12; [acceptance matrix](../qa/acceptance-matrix.md) row D.1); uses `ConfigCodec`, `FileLayout`, `OrphanFinder` |
 | **Rendering** | Drawing an alebrije from a `ResolvedAlebrije` in any pose; hit-testing; exporting thumbnails and photos | One `AlebrijeView(config:pose:)` everywhere (PDF §6); uses `CreatureLayout`, `StickerPoseMapper`, `AssetNames` |
-| **Design system** | Visual tokens and shared components | Feature code uses tokens only, never raw colors or sizes |
+| **Design system** | Visual tokens, shared components (buttons, bars, banners, ghost tips, toasts, fact cards), the iPad content column, motion that honors Reduce Motion, sound and haptics ([module doc](../modules/design-system.md)) | Feature code uses tokens only, never raw colors or sizes (`make design-check`) |
 | **App shell & state** | `@Observable` wrappers around core values: `Router` wraps `NavigationModel`, `AlebrijeDraft` wraps `DraftState` | Thin: forward to the core, publish changes to SwiftUI |
 | **Features** | One folder per screen | Ask the core for decisions instead of re-implementing rules |
 
