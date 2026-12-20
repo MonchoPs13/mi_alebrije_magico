@@ -14,7 +14,7 @@
       }
     },
     "action.photo" : {
-      "comment" : "Screen 7: label under the round camera button. The PDF requires a visible label on every icon button but gives none for the camera; confirm with the product owner.",
+      "comment" : "Screen 7: label under the round camera button. Not in the PDF, which requires a visible label on every icon button; \"Foto\" confirmed by the product owner on 2026-12-20.",
       "extractionState" : "manual",
       "localizations" : {
         "es-MX" : {
