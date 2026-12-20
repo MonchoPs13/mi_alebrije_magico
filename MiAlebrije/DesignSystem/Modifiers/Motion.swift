@@ -42,7 +42,7 @@ extension View {
     /// (PDF §5 Screen 2). Under Reduce Motion it fades briefly instead.
     /// - Parameter trigger: Any value that changes when the view should shake, such as a counter.
     /// - Returns: The view.
-    func shake<Trigger: Equatable>(trigger: Trigger) -> some View {
+    func shake<Trigger: Equatable & Sendable>(trigger: Trigger) -> some View {
         modifier(Shake(trigger: trigger))
     }
 }
@@ -99,7 +99,7 @@ private struct Bobbing: ViewModifier {
     }
 }
 
-private struct Shake<Trigger: Equatable>: ViewModifier {
+private struct Shake<Trigger: Equatable & Sendable>: ViewModifier {
     let trigger: Trigger
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
