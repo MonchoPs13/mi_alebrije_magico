@@ -280,6 +280,10 @@ VStack(spacing: Metrics.itemSpacing * 2) {
 - Length limits, allowed letters and the word filter belong to `NameValidator` in AlebrijeCore, not to the text field.
 - The PDF's Screen 6 asks for a "wide white box" for the name; the field uses cream for both screens so the two name fields look the same. A dice button for random names (Screen 6, "SHOULD") isn't part of the field yet, because the PDF gives it no visible label; `ofrenda` decides it.
 
+### UI tests on the cloud Mac
+
+Launching the app is the slowest part of a UI test on GitHub's Intel Mac (20–40 s, and querying SpringBoard for alerts took almost 2 minutes), and Mac minutes are limited. So `LaunchTests` launches the app only twice: `testShowcase` walks down the showcase in named steps (`step("…") { … }`, which the report lists separately) and keeps going after a failure so one run reports every problem; `testMessagesAtLargestTextSize` launches at Accessibility Medium. When adding a component, add a step to `testShowcase` in the order the showcase scrolls (`reveal(_:in:)` only scrolls down) rather than a new test.
+
 ### Sound and haptics
 
 Two services play feedback (PDF §3 "Motion, sound and haptics"). The app creates one of each at the root and puts them in the SwiftUI environment; components read them from there:
@@ -346,14 +350,14 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 
 | Area | Where | What |
 |---|---|---|
-| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys; portrait only; the app launches into the showcase, stays in portrait when the device rotates, and no permission alert appears |
+| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys, so iOS can't show a permission prompt; portrait only; the app launches into the showcase and stays in portrait when the device rotates |
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
 | Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt; only display text tightens its line height |
 | Decorations (Mac) | `MiAlebrijeTests/DesignSystem/DecorationTests.swift` | Papel picado flags have real holes, stay inside their rectangle and use six different colors |
-| Bars and identity (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testBarsAndIdentity` | "Galería" is read without the house and is ≥ 56 pt; the profile reads as the name, or "Invitado"; the name field shows its prompt and takes typing; Screen 4's bar has no "Anterior"; "Terminar" on the finish bar; screenshot |
+| Bars and identity (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Bars, avatars and the name field") | "Galería" is read without the house and is ≥ 56 pt; the profile reads as the name, or "Invitado"; the name field shows its prompt and takes typing; Screen 4's bar has no "Anterior"; "Terminar" on the finish bar; screenshot |
 | Toasts (Mac) | `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift` | Shows and announces in Spanish; hides after 3 s; a new toast replaces the old, whose timer can't hide it; the button runs and closes; 6 s with VoiceOver and a button; `dismiss()` |
-| Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testToastsShowAndHide`, `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
-| Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testLayoutAndMotionSection` | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
+| Messages (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (toast steps), `testMessagesAtLargestTextSize` | "¡Guardado!" appears and goes; "¡Foto guardada!" shows "Ver Mis fotos", which closes it; at Accessibility Medium the fact card fits the width and grows, and the ghost's message is read; screenshots |
+| Layout and motion (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase` (step "Layout and motion") | The title banner keeps the title's identifier; the shake demo is reachable and still there after shaking; screenshot of the section |
 | Buttons (Mac, UI) | `MiAlebrijeUITests/LaunchTests.swift` | The showcase is the root; primary buttons ≥ 64 pt; round buttons ≥ 56 pt; categories ≥ 44 pt; VoiceOver label without the arrow; the selected category has the selected trait and moves on tap; screenshots of the showcase |
 | Sound (Mac) | `MiAlebrijeTests/DesignSystem/AudioServiceTests.swift` | Session set up once; effects play and restart; effects off → nothing loads; missing files silent and looked up once; music loops at 30%; same track not restarted, new track replaces old; background stops, foreground resumes only if music is on and a track is current; both settings start on and persist |
 | Haptics (Mac) | `MiAlebrijeTests/DesignSystem/HapticsServiceTests.swift` | Each event's haptic matches PDF §3; every event plays without crashing; the recording fakes record |

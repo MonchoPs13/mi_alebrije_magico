@@ -112,8 +112,8 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Rule | Module | Check | Status |
 |---|---|---|---|---|
-| DR.1 | Primary buttons ≥ 64 pt tall; secondary and icon buttons ≥ 56 × 56 pt; nothing tappable below 44 pt | design-system | `MiAlebrijeUITests/LaunchTests.swift` › `testButtonsMeetTouchTargets` (showcase); each screen keeps using the components | ✅ |
-| DR.2 | Color is never the only signal: every colored button has text; selected items also lift or get a ring | design-system | Components require a label key; `LaunchTests` › `testSelectedCategoryIsNotShownByColorAlone` (selected trait); ring and lift reviewed on the showcase screenshot 🖐 | ✅ |
+| DR.1 | Primary buttons ≥ 64 pt tall; secondary and icon buttons ≥ 56 × 56 pt; nothing tappable below 44 pt | design-system | `MiAlebrijeUITests/LaunchTests.swift` › `testShowcase`, steps "Buttons meet the touch targets" and "Bars, avatars and the name field"; each screen keeps using the components | ✅ |
+| DR.2 | Color is never the only signal: every colored button has text; selected items also lift or get a ring | design-system | Components require a label key; `LaunchTests` › `testShowcase`, step "The selected category is marked by more than color" (selected trait); ring and lift reviewed on the showcase screenshot 🖐 | ✅ |
 | DR.3 | Text on each button color meets 4.5:1 (3:1 at ≥ 24 pt) | design-system | `Design/DesignTokenTests.swift` › every label at 4.5:1 | ✅ |
 | DR.4 | Nothing in the app is smaller than 17 pt | design-system | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` › sizes; `BigButton` shrinks to 17 pt at most | ✅ |
 | DR.5 | Reduce Motion: bounces become fades | design-system | Built into the components: buttons darken instead of shrinking, springs become instant, breathing and papel picado hold still, the shake becomes a fade (`Modifiers/Motion.swift`). Checked by hand with Reduce Motion on at DS10 🖐 | ⏳ |

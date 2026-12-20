@@ -15,8 +15,10 @@ UNAME_S     := $(shell uname -s)
 PROJECT := MiAlebrije.xcodeproj
 SCHEME  := MiAlebrije
 DEST    ?= platform=iOS Simulator,name=iPhone SE (3rd generation)
-# Extra xcodebuild options for test and ui-test, e.g. -resultBundlePath (used by .github/workflows/mac.yml)
+# Extra xcodebuild options for test, ui-test and ci-test, e.g. -resultBundlePath (used by .github/workflows/mac.yml)
 XCODEBUILD_FLAGS ?=
+# Where ci-build puts its products, so ci-test finds them
+DERIVED ?= build/DerivedData
 
 CATALOG     := MiAlebrije/Resources/catalog.json
 ASSETS      := MiAlebrije/Resources/Assets.xcassets
@@ -26,7 +28,7 @@ COVERAGE_MIN := 90
 
 ASSET_CATALOG := MiAlebrije/Resources/Assets.xcassets
 
-.PHONY: help core-build core-test core-coverage catalog-check color-assets placeholder-icon design-check format lint generate build test ui-test docs all-checks require-macos
+.PHONY: help core-build core-test core-coverage catalog-check color-assets placeholder-icon design-check format lint generate build test ui-test ci-build ci-test docs all-checks require-macos
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -85,6 +87,12 @@ test: generate ## Run app unit and snapshot tests
 
 ui-test: generate ## Run XCUITest flows
 	xcodebuild test -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -only-testing:MiAlebrijeUITests $(XCODEBUILD_FLAGS)
+
+ci-build: generate ## Compile the app and both test targets once, running nothing (the cloud Mac's first step)
+	xcodebuild build-for-testing -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -derivedDataPath $(DERIVED)
+
+ci-test: require-macos ## Run unit and UI tests together from the ci-build products, without building again
+	xcodebuild test-without-building -project $(PROJECT) -scheme $(SCHEME) -destination '$(DEST)' -derivedDataPath $(DERIVED) $(XCODEBUILD_FLAGS)
 
 docs: generate ## Build DocC documentation into build/docs
 	xcodebuild docbuild -project $(PROJECT) -scheme $(SCHEME) -destination 'generic/platform=iOS' -derivedDataPath build/docs

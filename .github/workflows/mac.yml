@@ -2,13 +2,21 @@
 #
 # Runs only when somebody asks, because Mac minutes in a private repository are limited:
 #   - gh workflow run mac.yml                              (or the "Run workflow" button on GitHub)
-#   - git tag mac/ds3-1 && git push origin mac/ds3-1       (one tag per checkpoint run)
+#   - gh workflow run mac.yml -f mode=compile              (only check that everything compiles, about 6 minutes)
+#   - git tag mac/ds3-1 && git push origin mac/ds3-1       (one tag per checkpoint run, full mode)
+#
+# To spend few minutes, the app and both test targets are compiled once (make ci-build) and every test runs from
+# those products in one go (make ci-test).
 
 name: Mac
 
 on:
   workflow_dispatch:
     inputs:
+      mode:
+        description: full = compile and run every test; compile = only compile the app and the tests
+        type: choice
+        options: [full, compile]
       device:
         description: Simulator name
         default: iPhone SE (3rd generation)
@@ -52,6 +60,7 @@ jobs:
       DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
       OUT: build/ci
+      MODE: ${{ inputs.mode || 'full' }}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -81,37 +90,17 @@ jobs:
           echo "UDID=$udid" >> "$GITHUB_ENV"
           echo "DEST=platform=iOS Simulator,id=$udid" >> "$GITHUB_ENV"
 
-      - name: Build the app
+      - name: Compile the app and the tests
         id: build
-        run: make build 2>&1 | tee "$OUT/build.log"
+        run: make ci-build 2>&1 | tee "$OUT/build.log"
 
-      - name: Unit tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: make test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/unit.xcresult" 2>&1 | tee "$OUT/test.log"
-
-      - name: UI tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: make ui-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/ui.xcresult" 2>&1 | tee "$OUT/ui-test.log"
+      - name: Unit and UI tests
+        if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
+        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
 
       - name: Screenshots taken by the UI tests
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: xcrun xcresulttool export attachments --path "$OUT/ui.xcresult" --output-path "$OUT/screenshots"
-
-      # A clean install, so the recording shows the same first launch a new user sees.
-      - name: Record the launch
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: |
-          app=$(find ~/Library/Developer/Xcode/DerivedData -path '*/Build/Products/Debug-iphonesimulator/MiAlebrije.app' -maxdepth 6 | head -1)
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl uninstall "$UDID" com.example.mialebrije || true
-          xcrun simctl install "$UDID" "$app"
-          xcrun simctl io "$UDID" recordVideo --codec h264 --force "$OUT/launch.mp4" &
-          recorder=$!
-          sleep 4
-          xcrun simctl launch "$UDID" com.example.mialebrije
-          sleep 20   # the first launch after an install is slow on this machine
-          kill -INT "$recorder"
-          wait "$recorder" || true
+        if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
+        run: xcrun xcresulttool export attachments --path "$OUT/tests.xcresult" --output-path "$OUT/screenshots"
 
       - name: Core package tests on macOS
         if: ${{ !cancelled() && inputs.core_tests }}
