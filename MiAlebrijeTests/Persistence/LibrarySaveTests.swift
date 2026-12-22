@@ -51,11 +51,11 @@ struct LibrarySaveTests {
             validator: NameValidator(blockedWords: []))
         let owner = try library.createProfile(name: "Luna", avatarID: "avatar_xolo")
         await #expect(throws: StorageError.noSpace) {
-            try await library.saveAlebrije(
+            _ = try await library.saveAlebrije(
                 id: UUID(), config: Self.design, name: "Chispa", thumbnailPNG: Self.png, owner: owner)
         }
         await #expect(throws: StorageError.noSpace) {
-            try await library.savePhoto(
+            _ = try await library.savePhoto(
                 jpeg: Self.png, thumbnailJPEG: Self.png, alebrijeName: "Chispa", sceneID: "scene_ofrenda",
                 owner: owner)
         }
@@ -64,7 +64,7 @@ struct LibrarySaveTests {
         #expect(await library.files.imageFiles().isEmpty)
 
         let error = await #expect(throws: Library.ProfileError.self) {
-            try await library.createProfileAndSave(
+            _ = try await library.createProfileAndSave(
                 name: "Tizoc", avatarID: "avatar_xolo", alebrijeID: UUID(), config: Self.design,
                 alebrijeName: "Chispa", thumbnailPNG: Self.png)
         }
@@ -83,7 +83,7 @@ struct LibrarySaveTests {
         #expect(try fixture.count(Profile.self) == 1)
         #expect(try fixture.count(Alebrije.self) == 1)
         await #expect(throws: Library.ProfileError.name(.alreadyTaken)) {
-            try await fixture.library.createProfileAndSave(
+            _ = try await fixture.library.createProfileAndSave(
                 name: "tizoc", avatarID: "avatar_xolo", alebrijeID: UUID(), config: Self.design,
                 alebrijeName: "Otro", thumbnailPNG: Self.png)
         }

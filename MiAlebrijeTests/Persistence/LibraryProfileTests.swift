@@ -45,7 +45,7 @@ struct LibraryProfileTests {
         defer { fixture.folder.delete() }
         try fixture.library.createProfile(name: "Sofía", avatarID: "avatar_xolo")
         #expect(throws: Library.ProfileError.name(.alreadyTaken)) {
-            try fixture.library.createProfile(name: "sofia", avatarID: "avatar_xolo")
+            _ = try fixture.library.createProfile(name: "sofia", avatarID: "avatar_xolo")
         }
         #expect(try fixture.count(Profile.self) == 1)
     }
@@ -55,10 +55,10 @@ struct LibraryProfileTests {
         let fixture = try LibraryFixture()
         defer { fixture.folder.delete() }
         #expect(throws: Library.ProfileError.name(.empty)) {
-            try fixture.library.createProfile(name: " 🦄 ", avatarID: "avatar_xolo")
+            _ = try fixture.library.createProfile(name: " 🦄 ", avatarID: "avatar_xolo")
         }
         #expect(throws: Library.ProfileError.name(.blocked)) {
-            try fixture.library.createProfile(name: "Caca", avatarID: "avatar_xolo")
+            _ = try fixture.library.createProfile(name: "Caca", avatarID: "avatar_xolo")
         }
         #expect(Library.ProfileError.name(.blocked).messageKey == "name.error.blocked")
         #expect(try fixture.count(Profile.self) == 0)
@@ -69,10 +69,10 @@ struct LibraryProfileTests {
         let fixture = try LibraryFixture()
         defer { fixture.folder.delete() }
         for name in ["Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis"] {
-            try fixture.library.createProfile(name: name, avatarID: "avatar_xolo")
+            _ = try fixture.library.createProfile(name: name, avatarID: "avatar_xolo")
         }
         #expect(throws: Library.ProfileError.limitReached) {
-            try fixture.library.createProfile(name: "Siete", avatarID: "avatar_xolo")
+            _ = try fixture.library.createProfile(name: "Siete", avatarID: "avatar_xolo")
         }
         #expect(try fixture.count(Profile.self) == 6)
     }
