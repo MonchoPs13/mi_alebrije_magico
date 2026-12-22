@@ -102,8 +102,11 @@ final class LaunchTests: XCTestCase {
                 XCTFail("A tap on the pill's edge didn't start typing")
                 field.tap()
             }
+            // Typing while the keyboard is still sliding in drops keys on the slow cloud Mac ("L" for "Luna").
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 10))
             field.typeText("Luna")
-            XCTAssertEqual(field.value as? String, "Luna")
+            let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Luna"), object: field)
+            XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 5), .completed, "The field shows \(field.value ?? "")")
             field.typeText("\n")
 
             let forward = app.buttons.matching(identifier: "workshop.forward")
