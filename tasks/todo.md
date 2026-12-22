@@ -106,7 +106,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `R/CatalogLoader.swift`, `R/Geometry+CoreGraphics.swift`, `R/ArtLibrary.swift`, `R/MaskCache.swift`, `MiAlebrijeTests/Rendering/…`
   - Docs: module doc "Catalog in the app", "Geometry", "Masks and caching"
 
-- [ ] **R5 — `PartView` and `AlebrijeView`** · ⛳ checkpoint (renderer works)
+- [~] **R5 — `PartView` and `AlebrijeView`** · ⛳ checkpoint (renderer works) *(written 2026-12-22; waiting for its Mac run. As built: each part is one `Canvas`; paint colors go through `Color.content(_:)` in the design system; new core constant `Sticker.baseSize` = 0.16, since the PDF sets no sticker size; paint may spread 2 px at 256, not 1, to allow for rotated parts)*
   - Acceptance: `AlebrijeView(config:pose:)` with `animated`, `breathing`, `showsStickers`; resolves with the environment catalog; parts placed by `CreatureLayout` in draw order; per part: fill, pattern (tile 1/8 of the artboard, tinted), shading (multiply 20%), line art, stickers (body stickers through `StickerPoseMapper`); `.drawingGroup()`; one VoiceOver element with the part names.
   - Verify (cloud Mac): `AlebrijeProbeTests` for the default alebrije in 3 poses — paint inside its region, unpainted is white, draw order (wings under body), torso sticker on the body in all poses; one hand-measured point of the placeholder art; screenshots attached; Linux: `make lint && make design-check`
   - Files: `R/AlebrijeView.swift`, `R/PartView.swift`, `R/StickerLayer.swift`, `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (+ a small pixel-reading helper), `Localizable.xcstrings`

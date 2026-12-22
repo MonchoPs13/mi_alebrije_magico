@@ -118,4 +118,14 @@ struct StickerPoseMapperTests {
         #expect(abs(placement.rotation - 0.4) < 1e-9)
         #expect(abs(placement.scale - 1) < 1e-9)
     }
+
+    @Test("A placement's size is the base size times its scale, within 0.08…0.32 of the artboard")
+    func size() {
+        let body = PartDefinition(id: "b", slot: .body, regions: ["base"])
+        for (scale, expected) in [(0.5, 0.08), (1, 0.16), (2, 0.32)] {
+            let sticker = Sticker(stickerID: "s", part: .head, position: .center, scale: scale)
+            let placement = StickerPoseMapper.placement(of: sticker, pose: .standing, body: body)
+            #expect(abs(placement.size - expected) < 1e-12)
+        }
+    }
 }

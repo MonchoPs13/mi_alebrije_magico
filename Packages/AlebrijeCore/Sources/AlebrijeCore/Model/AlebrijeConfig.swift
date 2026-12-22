@@ -215,6 +215,9 @@ public struct RegionStyle: Codable, Hashable, Sendable {
 public struct Sticker: Codable, Hashable, Identifiable, Sendable {
     /// Smallest and largest allowed scale (PDF §5 Screen 5: pinch from 0.5× to 2×).
     public static let scaleRange: ClosedRange<Double> = 0.5...2.0
+    /// Width and height of a sticker at scale 1, as a fraction of its part's artboard. The PDF sets none; this
+    /// keeps a sticker between 0.08 and 0.32 of the artboard across ``scaleRange`` (SPEC-rendering §2.2).
+    public static let baseSize = 0.16
 
     /// Identity of this placed sticker, so two copies of the same flower can be told apart.
     public var id: UUID

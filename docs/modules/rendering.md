@@ -14,6 +14,8 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Question | Answer |
 |---|---|
 | How does final art replace a placeholder? | Put the image set with the same name in `MiAlebrije/Resources/Art.xcassets` (any folder) and update the part's numbers in `catalog.json`. `make placeholder-art` never touches a set it didn't write, and stops checking that part's geometry ([Placeholder art](#placeholder-art)) |
+| How do I draw an alebrije on a screen? | `AlebrijeView(config: config, pose: .standing)` in a square frame. It reads the catalog from the environment and needs nothing else ([Drawing an alebrije](#drawing-an-alebrije)) |
+| Why is a layer missing on screen? | Its image isn't in the bundle. The debug log says `Missing art: <name>` once, and `make catalog-check` lists it |
 | Why did a tap pick a given region? | `RegionHitTester` walks the parts from the one drawn on top downward, moves the touch into each part's own artboard, and takes the first region whose mask is above 0.5 there. A touch on a part's outline takes the nearest region within 3 mask pixels ([Hit-testing](#hit-testing)) |
 
 ## 2. Public surface
@@ -22,6 +24,10 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 |---|---|---|---|
 | Hit-testing | core `Rendering/` | `AlphaMask`, `MaskLayer`, `RegionHitTester` | ✅ R1 |
 | Placeholder art | `scripts/make-placeholder-art.py`, `MiAlebrije/Resources/Art.xcassets`, `catalog.json` | `make placeholder-art` | ✅ R2 |
+| Catalog in the app | `MiAlebrije/Rendering/CatalogLoader.swift` | `CatalogLoader`, `\.catalog` environment value | ✅ R4 |
+| Geometry bridge | `MiAlebrije/Rendering/Geometry+CoreGraphics.swift` | `Affine2D.cgAffineTransform(side:)`, `NormalizedPoint(_:side:)`, `cgPoint(side:)` | ✅ R4 |
+| Art lookup and masks | `MiAlebrije/Rendering/ArtLibrary.swift`, `MaskCache.swift` | `ArtLibrary`, `MaskCache` | ✅ R4 |
+| Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | 🟡 R5, waiting for its Mac run |
 
 ## 3. How it works
 
@@ -50,6 +56,52 @@ The script holds the geometry the art was drawn with (attach points, anchors, po
 
 **Final art replaces placeholders by name.** Every set the script writes says `"author": "make-placeholder-art"` in its `Contents.json`. A set with any other author is final art: the script never overwrites or deletes it, and it stops checking that part's geometry, since the illustrator's anchors replace the script's. Placeholder sets the catalog no longer needs are deleted. A catalog part the script doesn't know gets a generic shape cut into bands, so new content always has an image.
 
+### Catalog in the app
+
+`CatalogLoader.app` reads `catalog.json` from the app bundle the first time it's needed. Views get it from the environment (`@Environment(\.catalog)`); previews and tests can set another. A bundled catalog with errors is a build mistake, not something a child can cause, so the app stops with a message naming `make catalog-check`; `CatalogLoaderTests` makes sure that never ships.
+
+### Geometry
+
+The core's numbers are fractions of the artboard, y down ([ADR 0006](../adr/0006-own-geometry-types.md)). `Geometry+CoreGraphics.swift` is the **only** place that turns them into points: a view drawing the artboard `side` points wide uses `transform.cgAffineTransform(side:)` (CoreGraphics uses the same formula, so only the translation scales) and `NormalizedPoint(_:side:)` / `cgPoint(side:)` for touches and positions. Never multiply by the side anywhere else.
+
+### Art lookup and masks
+
+`ArtLibrary` finds images by the names `AssetNames` builds. A missing name returns `nil`, so that layer is skipped, and the debug log says `Missing art: <name>` once per name.
+
+`MaskCache` turns a mask image (or line art) into a 256 × 256 `AlphaMask` by drawing it into a bitmap and keeping the alpha, row 0 at the top. Masks are kept in an `NSCache`, so memory pressure can drop them and they're rebuilt on demand. Building one draws an image, so a screen calls `await MaskCache.shared.prepare(for: alebrije, pose:)` when it appears, which builds every mask of that creature in that pose ahead of the first tap.
+
+### Drawing an alebrije
+
+```swift
+AlebrijeView(config: draft.config, pose: .sitting, breathing: true)
+    .frame(width: 300, height: 300)
+```
+
+`AlebrijeView` resolves the config with the catalog (unknown IDs fall back to defaults, PDF §7), builds the `CreatureLayout`, and stacks one `PartView` per part in the draw order, each moved by its transform. The stack is flattened with `.drawingGroup()` (PDF §8). The view is square, transparent around the creature, and reads to VoiceOver as one image, "Alebrije: cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón" (or "…sin alas…"); a screen can replace that label with the alebrije's name.
+
+Options: `animated` (shine moves; R6), `breathing` (the idle pulse of PDF §5 Screens 1 and 4, still under Reduce Motion) and `showsStickers`.
+
+### Parts, layers and draw order
+
+Each `PartView` is a `Canvas` on the part's own artboard that draws, bottom to top (PDF §6):
+
+| # | Layer | How |
+|---|---|---|
+| 1 | Fill | A rectangle of the region's catalog color (white if none), cut out by the region's mask (`destinationIn`) |
+| 2 | Pattern | The pattern tile as a template image tinted with the pattern color (white if none), repeated every 1/8 of the artboard, cut out by the same mask in the same layer |
+| 3 | Shine | R6 |
+| 4 | Shading | `<asset>_shading`, multiplied at 20% opacity |
+| 5 | Line art | `<asset>_line` |
+| 6 | Stickers | `StickerLayer` |
+
+Parts are stacked in `CreatureLayout.drawOrder`: `wings, body, head, tail`, unless the body's `zOrder` says otherwise (`body_ave` draws the tail first, behind the body).
+
+Paint colors are **content**, not design: they come from the catalog's `hex`, through `Color.content(_:)` in the design system, the only place allowed to build a color from numbers outside the color tokens.
+
+### Poses and stickers
+
+A sticker is stored De pie, on its part's artboard: center, scale (0.5–2) and rotation. At scale 1 it is `Sticker.baseSize` = 0.16 of the artboard wide (the PDF sets no size; this keeps stickers between 0.08 and 0.32). Head, wing and tail art is the same in every pose and the whole part moves, so their stickers come along. The body's art changes per pose, so `StickerPoseMapper` (core) moves body stickers by the pose's `decalTransform`, the same transform the placeholder torso was moved by, and they stay on the torso.
+
 ### Hit-testing
 
 A tap must paint the region the child sees under their finger (PDF §6 "On tap…"). Each paintable region of each part has a **mask**: an image that is opaque where the region is. The app reads each mask once into a 256 × 256 `AlphaMask` (PDF §8) and keeps it in a cache.
@@ -73,11 +125,15 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 |---|---|---|
 | Replace a placeholder with final art | Add the image set with the same name to `Art.xcassets` (Xcode writes `"author": "xcode"`), update the part's anchors, attach and pivot in `catalog.json` | `make placeholder-art`, `make catalog-check`, Mac run |
 | Change a placeholder part's shape or geometry | `scripts/make-placeholder-art.py` (shapes, `GEOMETRY`, `*_ANCHORS`, `*_POSES`); copy the numbers it prints into `catalog.json` | `make placeholder-art` |
+| Add a layer to every part | `PartView` (keep the PDF §6 order) and the table above | Mac run (`AlebrijeProbeTests`) |
+| Change the pattern tile size or shading opacity | `PartView.patternTileFraction`, `PartView.shadingOpacity` (ask first: the art team draws for them) | Mac run |
 | Change how far an outline tap looks for a region | `RegionHitTester.outlineSearchRadius` (ask first: it changes what children's taps do) | `make core-test` |
 
 ## 6. Invariants and gotchas
 
 - Masks are **per asset**: a body's three poses have three sets of masks with the same region names, so the same `RegionKey` paints the same area in every pose.
+- Only `Geometry+CoreGraphics.swift` converts between artboard fractions and points.
+- `AlebrijeView` never reads `CatalogLoader.app` directly; it uses the environment, so previews and tests can swap the catalog.
 - The threshold is strictly **above** 0.5: a mask value of 128/255 counts, 127/255 doesn't.
 
 ## 7. Tests
@@ -87,3 +143,6 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 | Placeholder art | `make placeholder-art` (Linux) | Regions tile each part in every pose; nothing outside the silhouette; geometry matches `catalog.json`; second run changes nothing |
 | Masks | `AlebrijeCoreTests/Rendering/AlphaMaskTests.swift` | Size checks, corners and edges (y down), the pixel a point falls in, outside and non-finite points read 0 |
 | Hit-testing | `AlebrijeCoreTests/Rendering/RegionHitTesterTests.swift` | Regions in all 3 poses, empty space, the top part wins, `zOrder` changes the winner, touches go through rotations and offsets (sitting tail, flying head), wings never read when there are none, parts without masks skipped, the 0.5 threshold, outline taps pick the nearest region, a bare outline hides what's below |
+| Catalog, art and geometry in the app | `MiAlebrijeTests/Rendering/CatalogLoaderTests.swift` (Mac) | The bundled catalog decodes with no errors and every image it needs exists; a bundle without `catalog.json` reports it; artboard and point transforms agree, including rotations |
+| Mask cache | `MiAlebrijeTests/Rendering/MaskCacheTests.swift` (Mac) | Masks are 256 × 256 and match their region's shape, row 0 at the top; line art traces the outline; the cache serves repeats; `prepare` builds every mask; hit-testing on the real masks finds the belly in every pose |
+| Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label. Each render is attached to the results |

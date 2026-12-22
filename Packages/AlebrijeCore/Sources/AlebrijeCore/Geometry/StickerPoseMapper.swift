@@ -7,6 +7,11 @@ public struct StickerPlacement: Hashable, Sendable {
     /// Rotation in radians.
     public let rotation: Double
 
+    /// Width and height on the part's artboard: ``Sticker/baseSize`` times ``scale``.
+    public var size: Double {
+        Sticker.baseSize * scale
+    }
+
     /// Creates a placement.
     /// - Parameters:
     ///   - position: Center on the part's artboard.

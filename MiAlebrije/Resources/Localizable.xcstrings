@@ -1,6 +1,30 @@
 {
   "sourceLanguage" : "es-MX",
   "strings" : {
+    "a11y.alebrije" : {
+      "comment" : "VoiceOver label of a drawn alebrije (PDF §11). %1$@ head, %2$@ body, %3$@ wings, %4$@ tail: the catalog names.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alebrije: cabeza %1$@, cuerpo %2$@, alas %3$@, cola %4$@"
+          }
+        }
+      }
+    },
+    "a11y.alebrijeNoWings" : {
+      "comment" : "VoiceOver label of a drawn alebrije without wings (\"Sin alas\"). %1$@ head, %2$@ body, %3$@ tail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alebrije: cabeza %1$@, cuerpo %2$@, sin alas, cola %3$@"
+          }
+        }
+      }
+    },
     "action.clearAll" : {
       "comment" : "Screen 5: round button that clears all decoration, after a confirmation.",
       "extractionState" : "manual",
