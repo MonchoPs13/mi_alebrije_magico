@@ -47,7 +47,9 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Config / design** | `AlebrijeConfig`: an alebrije as a recipe of catalog IDs, stored as JSON |
 | **Resolve** | Checking a saved design against the catalog and repairing missing IDs (`Catalog.resolve`) |
 | **Draft** | The alebrije being edited in the workshop, in memory until saved (`DraftState`, `AlebrijeDraft`) |
-| **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`) |
+| **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`, `Library.cleanUpOrphans`) |
+| **Library** | The one object that changes saved data (profiles, alebrijes, photos and their files); screens only read with `@Query` ([ADR 0013](adr/0013-one-library-for-writes.md)) |
+| **Save order** | Files first, then the row; for deletes, the row first, then the files (`SavePlan`). A failure undoes the steps already done |
 | **Module** | One capability in the [capability map](../SPEC.md#2-capability-map-needs-approval-before-any-module-spec-is-written), e.g. `core-domain`, `builder` |
 | **ADR** | Architecture Decision Record, in [`adr/`](adr/) |
 | **Design token** | A named design value: a color (`ColorToken`), a text style (`AppFont`) or a size (`Metrics`). Screens use tokens, never raw values; `make design-check` enforces it |

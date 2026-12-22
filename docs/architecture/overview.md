@@ -2,7 +2,7 @@
 
 Mi Alebrije Mágico is a native SwiftUI app for iOS/iPadOS 17+, fully offline, with no third-party code at run time. This page is the map: the layers, the modules, the rules between them, and how a tap travels through the system. Each module has its own page in [`modules/`](../modules/).
 
-> **Status (2026-12-04):** `core-domain` is built. The app modules are specified in [SPEC.md §2](../../SPEC.md) and are built next, starting with `design-system`, `rendering` and `persistence`.
+> **Status (2026-12-22):** `core-domain` is built. `design-system`, `rendering` and `persistence` are written and being checked on the cloud Mac ([tasks/todo.md](../../tasks/todo.md)); `profiles-gallery` is next.
 
 ## Layers
 
@@ -31,7 +31,7 @@ flowchart TB
 | Layer | Holds | Rule |
 |---|---|---|
 | **AlebrijeCore** | Every rule that needs only Foundation: saved-design format, catalog and fallbacks, editing and undo, part layout math, navigation rules, names, parental gate logic, file naming and cleanup rules | No Apple UI or storage frameworks; no I/O; tested on Linux ([ADR 0002](../adr/0002-hybrid-core-package.md)) |
-| **Persistence** | SwiftData models and the files on disk | Images first, then the row (PDF §12; [acceptance matrix](../qa/acceptance-matrix.md) row D.1); uses `ConfigCodec`, `FileLayout`, `OrphanFinder` |
+| **Persistence** | SwiftData models and the files on disk; `Library` is the one way to change them ([ADR 0013](../adr/0013-one-library-for-writes.md)) | Images first, then the row (PDF §12; [acceptance matrix](../qa/acceptance-matrix.md) row D.1); uses `ConfigCodec`, `FileLayout`, `OrphanFinder`, `SavePlan` |
 | **Rendering** | Drawing an alebrije from a `ResolvedAlebrije` in any pose; hit-testing; exporting thumbnails and photos | One `AlebrijeView(config:pose:)` everywhere (PDF §6); uses `CreatureLayout`, `StickerPoseMapper`, `AssetNames` |
 | **Design system** | Visual tokens, shared components (buttons, bars, banners, ghost tips, toasts, fact cards), the iPad content column, motion that honors Reduce Motion, sound and haptics ([module doc](../modules/design-system.md)) | Feature code uses tokens only, never raw colors or sizes (`make design-check`) |
 | **App shell & state** | `@Observable` wrappers around core values: `Router` wraps `NavigationModel`, `AlebrijeDraft` wraps `DraftState` | Thin: forward to the core, publish changes to SwiftUI |

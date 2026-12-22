@@ -661,6 +661,18 @@
         }
       }
     },
+    "store.cantOpen" : {
+      "comment" : "StoreUnavailableScreen: the saved data can't be opened at launch (SPEC-persistence §2.4, approved wording). Calm, no blame, one way forward.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos abrir tus alebrijes. Cierra la app y vuelve a abrirla."
+          }
+        }
+      }
+    },
     "toast.photoSaved" : {
       "comment" : "Toast after the camera takes a photo, which saves automatically (Screen 7).",
       "extractionState" : "manual",

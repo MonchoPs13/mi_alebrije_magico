@@ -1,7 +1,7 @@
 # Module: `persistence`
 
 > **Spec:** [SPEC-persistence.md](../../SPEC-persistence.md) · **Code:** [`MiAlebrije/Persistence/`](../../MiAlebrije/Persistence/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/) (core) · **Milestone:** M1 · **Depends on:** `core-domain`
-> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Written (P1–P5); the app-side parts are waiting for their Mac run ([tasks/todo.md](../../tasks/todo.md)).
 
 ## 1. Purpose
 
@@ -11,6 +11,8 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 
 | Question | Answer |
 |---|---|
+| How does a screen save an alebrije? | `try await library.saveAlebrije(id:config:name:thumbnailPNG:owner:)` with `@Environment(Library.self) var library`, after encoding the thumbnail with `ImageExporter.thumbnail` and `ImageEncoding.png`. The workshop keeps the same `id` between saves, so a second ¡Guardar! updates instead of copying ([Library](#library)) |
+| How do I add a field to `Profile`? | Add the property with a default value in `Models/Profile.swift`, following [the data-model guide](../guides/change-the-data-model.md#changing-the-swiftdata-models); ask first (it changes saved data) |
 | What happens if the disk is full? | The file or database error becomes `StorageError.noSpace` (`StorageError.from`), which the screen shows as "No hay espacio para guardar". Nothing is left half saved: `SavePlan` deletes whatever files it already wrote ([Save and delete order](#save-and-delete-order)) |
 
 ## 2. Public surface
@@ -20,7 +22,8 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 | Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
 | Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | 🟡 P3, waiting for its Mac run |
-| Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | 🟡 P4 (profiles), waiting for its Mac run |
+| Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | 🟡 P4–P5, waiting for their Mac run |
+| Launch | `MiAlebrije/App/MiAlebrijeApp.swift`, `StoreUnavailableScreen.swift` | `MiAlebrijeApp`, `StoreUnavailableScreen` | 🟡 P5, waiting for its Mac run |
 | Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | 🟡 P2, waiting for its Mac run |
 
 ## 3. How it works
@@ -77,6 +80,44 @@ The plan runs on the caller's actor (its `isolation` parameter defaults to `#iso
 | `markUsed(_:)` | Sets `lastUsedAt`, so "¿Quién juega?" lists the profile first |
 | `delete(_ profile:)` | Deletes the profile with its alebrijes and photos (cascade), then all their image files (`SavePlan.delete`) |
 
+**Alebrijes and photos:**
+
+| Call | What it does |
+|---|---|
+| `saveAlebrije(id:config:name:thumbnailPNG:owner:)` | Writes the thumbnail, then inserts the alebrije, or updates the one with this `id` (name, design, `updatedAt`) so ¡Guardar! twice never makes a copy (PDF §5 Screen 6) |
+| `createProfileAndSave(name:avatarID:alebrijeID:…)` | A guest's first save (PDF §7): checks the name like `createProfile`, then saves the profile and the alebrije together. If the save fails, the profile isn't kept either |
+| `delete(_ alebrije:)` | Deletes the row, then its thumbnail. Its photos stay: they're the profile's and keep the alebrije's name (PDF §5 Screen 8) |
+| `savePhoto(jpeg:thumbnailJPEG:alebrijeName:sceneID:owner:)` | Writes both images, then inserts the photo |
+| `delete(_ photo:)` | Deletes the row, then both images |
+| `deleteEverything()` | "Borrar todo" (Screen 9): every row, then the `Thumbnails/` and `Photos/` folders. The store file stays |
+| `cleanUpOrphans()` | Runs once at launch: deletes image files no row owns (`OrphanFinder`), left by a save or delete that didn't finish. If the rows can't be read, it deletes nothing |
+
+A screen saving an alebrije:
+
+```swift
+@Environment(Library.self) private var library
+@Environment(ToastCenter.self) private var toasts
+
+func save() {
+    Task {
+        do {
+            let thumbnail = try ImageExporter.thumbnail(for: draft.config, catalog: catalog)
+            let png = try await Task.detached { try ImageEncoding.png(thumbnail) }.value   // off the main actor
+            try await library.saveAlebrije(
+                id: draft.id, config: draft.config, name: draft.name, thumbnailPNG: png, owner: profile)
+        } catch let error as StorageError {
+            toasts.show(error.messageKey)
+        } catch {
+            toasts.show(StorageError.writeFailed.messageKey)
+        }
+    }
+}
+```
+
+Every method throws a `StorageError` (or a `Library.ProfileError` for profile names) whose `messageKey` is the message to show; after a failure nothing is half saved. Why one object does all of this: [ADR 0013](../adr/0013-one-library-for-writes.md).
+
+**At launch** (`MiAlebrijeApp`): the app opens the store in Application Support (`PersistenceController.makeContainer()`), makes the `Library` with a `FileStore` on the same folder, puts both in the environment (`.modelContainer`, `.environment(library)`) and runs `cleanUpOrphans()`. If the store can't be opened, it shows `StoreUnavailableScreen`: "No pudimos abrir tus alebrijes. Cierra la app y vuelve a abrirla." The error is logged (never names or typed text), and the store is never deleted (SPEC-persistence §2.4).
+
 The blocked-words list is `MiAlebrije/Resources/blocked-words.txt`, read by `Library.bundledValidator()`. Tests pass their own validator.
 
 `ContextRows` adapts the SwiftData context to the core's `RowSteps`: `save()` is `context.save()`, `discardChanges()` is `context.rollback()`.
@@ -123,6 +164,8 @@ Application Support/
 
 - Never write a file or a row outside `SavePlan`: it's what makes saves all or nothing.
 - Never delete the store to "recover" (SPEC-persistence §2.4); cleanup only touches `Thumbnails/` and `Photos/`.
+- Never change a row from a view: go through `Library` ([ADR 0013](../adr/0013-one-library-for-writes.md)). Reading with `@Query` is fine.
+- An updated alebrije whose row save failed may show the new thumbnail until the next save; that's the one accepted exception to "all or nothing".
 
 ## 7. Tests
 
@@ -132,5 +175,6 @@ Application Support/
 | Errors | `AlebrijeCoreTests/Storage/SavePlanTests.swift` › StorageError | `ENOSPC`, Cocoa 640, wrapped errors, `POSIXError`, `CocoaError` all give `.noSpace`; others give `.writeFailed`; message keys |
 | File names and orphans | `AlebrijeCoreTests/Storage/StorageTests.swift` | `FileLayout` paths and `OrphanFinder` (built in `core-domain`) |
 | Profiles | `MiAlebrijeTests/Persistence/LibraryProfileTests.swift` (Mac) | A cleaned name and its key; "sofia" refused when "Sofía" exists; empty and blocked names; the 7th profile refused; `markUsed` reorders; deleting a profile removes its rows and files; the bundled blocked-words list loads |
+| Saving and deleting | `MiAlebrijeTests/Persistence/LibrarySaveTests.swift` (Mac) | Saving twice with one `id` updates a single alebrije and its thumbnail; a full disk gives `.noSpace` with no rows or files left, and a guest keeps no profile; a guest's first save; photos survive their alebrije, and deleting removes both images; "Borrar todo" keeps the store; cleanup deletes only files no row owns |
 | Files | `MiAlebrijeTests/Persistence/FileStoreTests.swift` (Mac) | Write, overwrite, remove (missing is fine); the listing covers both image folders and never the store; "Borrar todo" keeps the store; a full disk gives `.noSpace` and leaves no file; writing runs off the main thread |
 | Models | `MiAlebrijeTests/Persistence/ModelTests.swift` (Mac) | Cascade deletes; photos keep the alebrije's name; unreadable design gives the default; paths and `nameKey`; the shared queries filter and sort; a store on disk opened twice keeps a profile (relaunch) |

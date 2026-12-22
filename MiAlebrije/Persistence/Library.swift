@@ -112,6 +112,195 @@ final class Library {
         }
     }
 
+    /// For a guest who decides to save (PDF §7): creates the profile and saves the alebrije in one step. If the save
+    /// fails, the new profile isn't kept either.
+    /// - Parameters:
+    ///   - name: The child's name, checked like ``createProfile(name:avatarID:now:)``.
+    ///   - avatarID: Catalog ID of the avatar.
+    ///   - alebrijeID: The alebrije's identity.
+    ///   - config: Its design.
+    ///   - alebrijeName: Its name.
+    ///   - thumbnailPNG: Its 512 × 512 thumbnail.
+    ///   - now: The time.
+    /// - Returns: The new profile and alebrije.
+    /// - Throws: ``ProfileError``; a failed save is `.storage`.
+    func createProfileAndSave(
+        name: String,
+        avatarID: String,
+        alebrijeID: UUID,
+        config: AlebrijeConfig,
+        alebrijeName: String,
+        thumbnailPNG: Data,
+        now: Date = .now
+    ) async throws(ProfileError) -> (profile: Profile, alebrije: Alebrije) {
+        let profile = try newProfile(name: name, avatarID: avatarID, now: now)
+        do {
+            let configData = try Self.encode(config)
+            let alebrije = Alebrije(
+                id: alebrijeID, name: alebrijeName, configData: configData, owner: profile, now: now)
+            try await SavePlan.saveAlebrije(
+                thumbnail: thumbnailPNG, at: alebrije.thumbnailPath, files: files, rows: ContextRows(context)
+            ) {
+                context.insert(profile)
+                context.insert(alebrije)
+            }
+            return (profile, alebrije)
+        } catch {
+            throw .storage(StorageError.from(error))
+        }
+    }
+
+    // MARK: - Alebrijes
+
+    /// Saves an alebrije: creates it, or updates the one with this `id`, so tapping ¡Guardar! twice never makes a
+    /// copy (PDF §5 Screen 6). The thumbnail is written first, then the row.
+    /// - Parameters:
+    ///   - id: The alebrije's identity: the workshop draft keeps it between saves.
+    ///   - config: The design.
+    ///   - name: The name (checked by the screen).
+    ///   - thumbnailPNG: The 512 × 512 thumbnail, encoded off the main actor (`ImageEncoding.png`).
+    ///   - owner: The profile, used when it's new.
+    ///   - now: The time.
+    /// - Returns: The saved alebrije.
+    /// - Throws: A ``StorageError``; then nothing changed, except the accepted thumbnail exception of an update.
+    @discardableResult
+    func saveAlebrije(
+        id: UUID,
+        config: AlebrijeConfig,
+        name: String,
+        thumbnailPNG: Data,
+        owner: Profile,
+        now: Date = .now
+    ) async throws(StorageError) -> Alebrije {
+        let configData = try Self.encode(config)
+        let existing = try fetchAlebrije(id)
+        let alebrije = existing ?? Alebrije(id: id, name: name, configData: configData, owner: owner, now: now)
+        try await SavePlan.saveAlebrije(
+            thumbnail: thumbnailPNG, at: alebrije.thumbnailPath, files: files, rows: ContextRows(context)
+        ) {
+            if existing == nil {
+                context.insert(alebrije)
+            } else {
+                alebrije.name = name
+                alebrije.configData = configData
+                alebrije.updatedAt = now
+            }
+        }
+        return alebrije
+    }
+
+    /// Deletes an alebrije, then its thumbnail. Its photos stay (PDF §5 Screen 8).
+    /// - Parameter alebrije: The alebrije.
+    /// - Throws: A ``StorageError`` if the row couldn't be deleted; then nothing changed.
+    func delete(_ alebrije: Alebrije) async throws(StorageError) {
+        try await SavePlan.delete(files: [alebrije.thumbnailPath], from: files, rows: ContextRows(context)) {
+            context.delete(alebrije)
+        }
+    }
+
+    // MARK: - Photos
+
+    /// Saves a photo: both images first, then the row (PDF §5 Screen 7).
+    /// - Parameters:
+    ///   - jpeg: The 1080 × 1440 photo (`ImageEncoding.jpeg`).
+    ///   - thumbnailJPEG: The 480 × 640 thumbnail.
+    ///   - alebrijeName: The alebrije's name, kept with the photo.
+    ///   - sceneID: Catalog ID of the background.
+    ///   - owner: The profile.
+    ///   - now: When it was taken.
+    /// - Returns: The saved photo.
+    /// - Throws: A ``StorageError``; then no file and no row are left.
+    @discardableResult
+    func savePhoto(
+        jpeg: Data,
+        thumbnailJPEG: Data,
+        alebrijeName: String,
+        sceneID: String,
+        owner: Profile,
+        now: Date = .now
+    ) async throws(StorageError) -> Photo {
+        let photo = Photo(alebrijeName: alebrijeName, sceneID: sceneID, owner: owner, now: now)
+        try await SavePlan.savePhoto(
+            image: jpeg, at: photo.imagePath, thumbnail: thumbnailJPEG, at: photo.thumbnailPath, files: files,
+            rows: ContextRows(context)
+        ) {
+            context.insert(photo)
+        }
+        return photo
+    }
+
+    /// Deletes a photo, then its two images.
+    /// - Parameter photo: The photo.
+    /// - Throws: A ``StorageError`` if the row couldn't be deleted; then nothing changed.
+    func delete(_ photo: Photo) async throws(StorageError) {
+        try await SavePlan.delete(
+            files: [photo.imagePath, photo.thumbnailPath], from: files, rows: ContextRows(context)
+        ) {
+            context.delete(photo)
+        }
+    }
+
+    // MARK: - Everything
+
+    /// Screen 9 "Borrar todo": every row, then the two image folders. The store file itself stays.
+    /// - Throws: A ``StorageError`` if the rows couldn't be deleted; then nothing changed.
+    func deleteEverything() async throws(StorageError) {
+        let photos: [Photo]
+        let alebrijes: [Alebrije]
+        let profiles: [Profile]
+        do {
+            photos = try context.fetch(FetchDescriptor<Photo>())
+            alebrijes = try context.fetch(FetchDescriptor<Alebrije>())
+            profiles = try context.fetch(FetchDescriptor<Profile>())
+        } catch {
+            throw StorageError.from(error)
+        }
+        try await SavePlan.delete(files: [], from: files, rows: ContextRows(context)) {
+            for photo in photos { context.delete(photo) }
+            for alebrije in alebrijes { context.delete(alebrije) }
+            for profile in profiles { context.delete(profile) }
+        }
+        try? await files.removeImageFolders()
+    }
+
+    /// At launch: deletes image files that no row owns, left by a save or delete the app didn't finish (PDF §12).
+    /// Only `Thumbnails/` and `Photos/` are looked at, never the store; if the rows can't be read, nothing is deleted.
+    /// - Returns: How many files were deleted.
+    @discardableResult
+    func cleanUpOrphans() async -> Int {
+        let onDisk = await files.imageFiles()
+        guard
+            let alebrijes = try? context.fetch(FetchDescriptor<Alebrije>()),
+            let photos = try? context.fetch(FetchDescriptor<Photo>())
+        else { return 0 }
+        let orphans = OrphanFinder.orphans(
+            onDisk: onDisk, alebrijeIDs: Set(alebrijes.map(\.id)), photoIDs: Set(photos.map(\.id)))
+        for path in orphans {
+            try? await files.remove(path)
+        }
+        return orphans.count
+    }
+
+    // MARK: - Helpers
+
+    private func fetchAlebrije(_ id: UUID) throws(StorageError) -> Alebrije? {
+        var fetch = FetchDescriptor<Alebrije>(predicate: #Predicate { $0.id == id })
+        fetch.fetchLimit = 1
+        do {
+            return try context.fetch(fetch).first
+        } catch {
+            throw StorageError.from(error)
+        }
+    }
+
+    private static func encode(_ config: AlebrijeConfig) throws(StorageError) -> Data {
+        do {
+            return try ConfigCodec.encode(config)
+        } catch {
+            throw .writeFailed
+        }
+    }
+
     /// Checks the name and the limit, and makes a profile without inserting it.
     func newProfile(name: String, avatarID: String, now: Date) throws(ProfileError) -> Profile {
         let existing: [Profile]
