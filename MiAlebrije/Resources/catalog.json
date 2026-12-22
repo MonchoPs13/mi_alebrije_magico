@@ -1,0 +1,332 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "head": "head_jaguar",
+    "body": "body_felino",
+    "wings": "wings_monarca",
+    "tail": "tail_dragon"
+  },
+  "parts": [
+    {
+      "id": "head_jaguar",
+      "category": "head",
+      "regions": [
+        "base",
+        "muzzle",
+        "ears"
+      ],
+      "attach": [
+        0.5,
+        0.84
+      ]
+    },
+    {
+      "id": "head_xolo",
+      "category": "head",
+      "regions": [
+        "base",
+        "ears"
+      ],
+      "attach": [
+        0.5,
+        0.84
+      ]
+    },
+    {
+      "id": "body_felino",
+      "category": "body",
+      "regions": [
+        "base",
+        "belly",
+        "legs",
+        "spots"
+      ],
+      "variants": {
+        "standing": {
+          "asset": "body_felino_standing",
+          "anchors": {
+            "head": [
+              0.7,
+              0.43
+            ],
+            "wings": [
+              0.42,
+              0.47
+            ],
+            "tail": [
+              0.22,
+              0.58
+            ]
+          },
+          "decalTransform": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sitting": {
+          "asset": "body_felino_sitting",
+          "anchors": {
+            "head": [
+              0.676,
+              0.415
+            ],
+            "wings": [
+              0.41,
+              0.51
+            ],
+            "tail": [
+              0.236,
+              0.657
+            ]
+          },
+          "decalTransform": [
+            0.9801,
+            -0.1987,
+            0.1987,
+            0.9801,
+            -0.0951,
+            0.1328
+          ],
+          "attachments": {
+            "tail": {
+              "rotation": -0.4
+            }
+          }
+        },
+        "flying": {
+          "asset": "body_felino_flying",
+          "anchors": {
+            "head": [
+              0.687,
+              0.411
+            ],
+            "wings": [
+              0.411,
+              0.473
+            ],
+            "tail": [
+              0.221,
+              0.598
+            ]
+          },
+          "decalTransform": [
+            0.9968,
+            -0.0799,
+            0.0799,
+            0.9968,
+            -0.0449,
+            0.0378
+          ]
+        }
+      }
+    },
+    {
+      "id": "body_ave",
+      "category": "body",
+      "regions": [
+        "base",
+        "belly",
+        "legs"
+      ],
+      "zOrder": [
+        "tail",
+        "wings",
+        "body",
+        "head"
+      ],
+      "variants": {
+        "standing": {
+          "asset": "body_ave_standing",
+          "anchors": {
+            "head": [
+              0.6,
+              0.42
+            ],
+            "wings": [
+              0.44,
+              0.47
+            ],
+            "tail": [
+              0.3,
+              0.55
+            ]
+          },
+          "decalTransform": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "sitting": {
+          "asset": "body_ave_sitting",
+          "anchors": {
+            "head": [
+              0.6,
+              0.47
+            ],
+            "wings": [
+              0.44,
+              0.52
+            ],
+            "tail": [
+              0.3,
+              0.6
+            ]
+          },
+          "decalTransform": [
+            1.0,
+            0.0,
+            0.0,
+            1.0,
+            0.0,
+            0.05
+          ]
+        },
+        "flying": {
+          "asset": "body_ave_flying",
+          "anchors": {
+            "head": [
+              0.582,
+              0.404
+            ],
+            "wings": [
+              0.429,
+              0.473
+            ],
+            "tail": [
+              0.3,
+              0.569
+            ]
+          },
+          "decalTransform": [
+            0.9928,
+            -0.1197,
+            0.1197,
+            0.9928,
+            -0.0637,
+            0.0591
+          ]
+        }
+      }
+    },
+    {
+      "id": "wings_monarca",
+      "category": "wings",
+      "regions": [
+        "base",
+        "spots"
+      ],
+      "attach": [
+        0.5,
+        0.72
+      ],
+      "pivot": [
+        0.5,
+        0.72
+      ]
+    },
+    {
+      "id": "tail_dragon",
+      "category": "tail",
+      "regions": [
+        "base",
+        "tip"
+      ],
+      "attach": [
+        0.88,
+        0.5
+      ],
+      "pivot": [
+        0.88,
+        0.5
+      ]
+    }
+  ],
+  "colors": [
+    {
+      "id": "color_rosa_mexicano",
+      "hex": "#E6338A"
+    },
+    {
+      "id": "color_naranja_cempasuchil",
+      "hex": "#FF8C1A"
+    },
+    {
+      "id": "color_turquesa",
+      "hex": "#1FB5B5"
+    },
+    {
+      "id": "color_amarillo",
+      "hex": "#FFD23F"
+    },
+    {
+      "id": "color_morado",
+      "hex": "#8A3FD9"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pattern_puntos"
+    },
+    {
+      "id": "pattern_rayas"
+    }
+  ],
+  "shines": [
+    {
+      "id": "gold"
+    },
+    {
+      "id": "rainbow"
+    },
+    {
+      "id": "stars"
+    }
+  ],
+  "stickers": [
+    {
+      "id": "sticker_cempasuchil"
+    },
+    {
+      "id": "sticker_calaverita"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_ofrenda"
+    },
+    {
+      "id": "scene_panteon"
+    }
+  ],
+  "avatars": [
+    {
+      "id": "avatar_calaverita"
+    },
+    {
+      "id": "avatar_cempasuchil"
+    },
+    {
+      "id": "avatar_xolo"
+    }
+  ],
+  "facts": [
+    "fact.01",
+    "fact.02",
+    "fact.03"
+  ],
+  "randomNames": [
+    "Chimali",
+    "Sol",
+    "Luna",
+    "Koko",
+    "Xóchitl"
+  ]
+}

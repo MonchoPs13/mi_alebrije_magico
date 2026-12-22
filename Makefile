@@ -1,6 +1,7 @@
 # Mi Alebrije Mágico — developer commands. See SPEC.md §4 and docs/guides/.
 #
-# Linux: core package and asset targets (core-*, catalog-check, color-assets, placeholder-icon, design-check, format, lint).
+# Linux: core package and asset targets (core-*, catalog-check, color-assets, placeholder-icon, placeholder-art,
+# design-check, format, lint).
 # macOS: everything.
 
 SHELL := /bin/bash
@@ -21,14 +22,15 @@ XCODEBUILD_FLAGS ?=
 DERIVED ?= build/DerivedData
 
 CATALOG     := MiAlebrije/Resources/catalog.json
-ASSETS      := MiAlebrije/Resources/Assets.xcassets
+# Art the catalog needs (parts, stickers, scenes…); colors and the icon are in Assets.xcassets
+ASSETS      := MiAlebrije/Resources/Art.xcassets
 STRINGS     := MiAlebrije/Resources/Localizable.xcstrings
 
 COVERAGE_MIN := 90
 
 ASSET_CATALOG := MiAlebrije/Resources/Assets.xcassets
 
-.PHONY: help core-build core-test core-coverage catalog-check color-assets placeholder-icon design-check format lint generate build test ui-test ci-build ci-test docs all-checks require-macos
+.PHONY: help core-build core-test core-coverage catalog-check color-assets placeholder-icon placeholder-art design-check format lint generate build test ui-test ci-build ci-test docs all-checks require-macos
 
 help: ## List the available commands
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -57,6 +59,9 @@ color-assets: ## Regenerate the app's color sets from ColorToken (ADR 0009)
 
 placeholder-icon: ## Write the placeholder app icon (until release-polish delivers the real one)
 	python3 scripts/make-placeholder-icon.py $(ASSET_CATALOG)/AppIcon.appiconset
+
+placeholder-art: ## Redraw the placeholder art for catalog.json (never touches final art; ADR 0011)
+	python3 scripts/make-placeholder-art.py $(CATALOG) $(ASSETS) --check
 
 design-check: ## Fail if screens set colors, fonts or paddings by hand instead of using the design system
 	scripts/design-check.sh MiAlebrije

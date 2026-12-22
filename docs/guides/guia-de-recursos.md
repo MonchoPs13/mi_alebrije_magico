@@ -2,7 +2,7 @@
 
 Esta guía es para quienes van a dibujar, grabar o escribir el contenido de **Mi Alebrije Mágico**. Dice qué hace falta, cómo se llama cada archivo y en qué formato entregarlo. No necesitas saber programar.
 
-- **Nada de esto detiene el desarrollo.** La app usa dibujos provisionales hasta que llegue el arte final.
+- **Nada de esto detiene el desarrollo.** La app usa dibujos provisionales hasta que llegue el arte final. Los dibuja un programa (`make placeholder-art`) con figuras simples, siguiendo las mismas reglas de esta guía: capas separadas, zonas sin huecos ni encimadas y el mismo lienzo. Cada archivo final reemplaza al provisional con el mismo nombre; el programa nunca sobrescribe arte final.
 - **Los nombres importan.** La app encuentra cada archivo por su nombre. Usa solo minúsculas sin acentos ni ñ, números y `_`.
 - Los nombres marcados con **\*** son propuestas: puedes cambiarlos **antes** de empezar a dibujar. Después ya no, porque los alebrijes guardados dependen de ellos.
 - Fuentes: PDF del producto (§3, §5, §6 y §9) y el [formato del catálogo](../architecture/catalog.md) (en inglés). Si algo cambia en el PDF o en el catálogo, hay que actualizar esta guía.

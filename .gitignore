@@ -15,3 +15,6 @@ xcuserdata/
 *.swp
 .vscode/
 .idea/
+
+# Python bytecode from running scripts
+__pycache__/

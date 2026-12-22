@@ -88,7 +88,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `Core/Rendering/AlphaMask.swift`, `Core/Rendering/RegionHitTester.swift`, `CoreTests/Rendering/AlphaMaskTests.swift`, `RegionHitTesterTests.swift`
   - Docs: start `docs/modules/rendering.md` (template, "Hit-testing" section); glossary: region mask
 
-- [ ] **R2 — Placeholder art generator (Linux)**
+- [x] **R2 — Placeholder art generator (Linux)** *(done 2026-12-22: 75 images, coverage checked with `pdftoppm`; as built: the app's `catalog.json` is created here, with its own geometry that the script checks, so the core fixture is unchanged; `make catalog-check --assets` replaces the planned `--list-assets` flag; `ASSETS` now points to `Art.xcassets`; `project.yml` already bundles everything under `MiAlebrije/`)*
   - Acceptance: `make placeholder-art` writes a vector PDF image set into `MiAlebrije/Resources/Art.xcassets/` for every name `Catalog.requiredAssetNames()` gives for the sample catalog (listed by `catalog-lint --list-assets`), marked as placeholders; regions of each part tile its silhouette (checked by the script with `pdftoppm` when installed: every silhouette pixel in exactly one region, allowing anti-aliased edges); the 3 poses bend the same torso and the catalog's `decalTransform`s match; sets without the placeholder mark are never touched; a second run changes nothing.
   - Verify: `make placeholder-art && make placeholder-art && git status --short` (no changes the second time); look at the parts drawn to PNG; `make lint`
   - Files: `scripts/make-placeholder-art.py`, `Makefile`, `MiAlebrije/Resources/Art.xcassets/…`, `Packages/AlebrijeCore/Sources/catalog-lint/` (`--list-assets`), `CoreTests/…` for the new flag
