@@ -30,6 +30,8 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | 🟡 R5, waiting for its Mac run |
 | Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | 🟡 R6, waiting for its Mac run |
 | Exporting images | `MiAlebrije/Rendering/ImageExporter.swift`, `ImageEncoding.swift` | `ImageExporter`, `RenderedImage`, `ImageEncoding` | 🟡 R7, waiting for its Mac run |
+| Taps in view coordinates | `MiAlebrije/Rendering/RegionHitTesting.swift` | `RegionHitTester.region(at:side:in:pose:masks:)` | 🟡 R8, waiting for its Mac run |
+| Rendering lab | `MiAlebrije/DeveloperHome/` | `DeveloperHomeScreen`, `RenderingLabScreen` | 🟡 R8, waiting for its Mac run |
 
 ## 3. How it works
 
@@ -142,9 +144,30 @@ A tap must paint the region the child sees under their finger (PDF §6 "On tap�
 5. **The outline rule.** If no region is there but the part's **line art** is (the thick dark outline drawn over every border), the child is aiming at that part: the tester looks outward in rings of mask pixels, up to 3 pixels (about 1.2% of the artboard, the width of the outline), and returns the nearest region it finds. Ties go top to bottom, then left to right, so the answer is always the same. If there's no region that close (a whisker or a detail sticking out), the tap paints nothing: the outline hides whatever is below it. This rule is our addition to the PDF (SPEC-rendering §10).
 6. A part whose masks aren't available is skipped. Nothing at all → `nil`.
 
+On screen, `RegionHitTester.region(at:side:in:pose:)` (app) takes the touch in the `AlebrijeView`'s own points and its side, converts it with the geometry bridge, and answers from `MaskCache.shared`.
+
 The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, where `asset` is `part.asset(for: pose)` (body art differs per pose; other parts use their ID) and `layer` is `.region(name)` or `.lineArt`. The app answers from its mask cache; tests answer with rectangles drawn into masks.
 
 `AlphaMask` itself is a grid of bytes, row 0 at the top. `alpha(at:)` reads the pixel the point falls in (exactly 1.0 reads the last pixel) and gives 0 outside the artboard or for a non-finite point. `init` refuses a byte count that doesn't match the size, so a badly read image can't make a misleading mask.
+
+### The rendering lab
+
+The app opens on a temporary **developer home** (`DeveloperHomeScreen`) with two buttons: "Design showcase" and "Rendering lab". When `profiles-gallery` builds Screen 1, both stay reachable from debug builds only.
+
+The **rendering lab** (`RenderingLabScreen`) shows a large `AlebrijeView` and, below it, rows of choices: the pose; a color, pattern and shine; "Animate", "Stickers" (a flower on the torso and a calaverita on the head) and "Clear paint"; then a row per part, with "Sin alas" for the wings. **Tapping the creature** paints the region under the finger with the chosen color, pattern and shine, and the caption under it shows the region's key (`body.belly`), or `none` for empty space or a bare outline.
+
+It's the quickest way to check new art by hand: add the image sets, run the app, open the lab, switch to the part and tap every region in every pose.
+
+| Identifier | What |
+|---|---|
+| `home.showcase`, `home.lab` | The developer home's buttons |
+| `lab.creature` | The `AlebrijeView`; its VoiceOver label names the parts |
+| `lab.lastRegion` | The caption with the last tapped region's key |
+| `lab.pose.<pose>`, `lab.color.<id>`, `lab.pattern.<id>`, `lab.shine.<id>` (`.none` clears) | Choices |
+| `lab.animate`, `lab.stickers`, `lab.clear` | Switches |
+| `lab.<slot>.<partID>`, `lab.wings.none` | Parts |
+
+`RenderingLabTests` (UI, Mac) taps the felino's belly in each pose and reads `body.belly`, taps empty space, paints a few regions with shine, pattern and stickers, attaches a screenshot of each pose, switches the head and removes the wings.
 
 ## 5. Extension points
 
@@ -175,4 +198,5 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 | Catalog, art and geometry in the app | `MiAlebrijeTests/Rendering/CatalogLoaderTests.swift` (Mac) | The bundled catalog decodes with no errors and every image it needs exists; a bundle without `catalog.json` reports it; artboard and point transforms agree, including rotations |
 | Mask cache | `MiAlebrijeTests/Rendering/MaskCacheTests.swift` (Mac) | Masks are 256 × 256 and match their region's shape, row 0 at the top; line art traces the outline; the cache serves repeats; `prepare` builds every mask; hit-testing on the real masks finds the belly in every pose |
 | Exporting | `MiAlebrijeTests/Rendering/ImageExporterTests.swift` (Mac) | Thumbnail is 512 × 512 with transparent corners and a solid middle; a view renders at exactly 1080 × 1440; PNG and JPEG decode back to the same size (PNG keeps transparency); render plus encode under 250 ms |
+| Lab | `MiAlebrijeUITests/RenderingLabTests.swift` (UI, Mac) | A belly tap reads `body.belly` in all 3 poses; empty space reads `none`; head switch and "Sin alas"; screenshots of the 3 poses painted, with shine, pattern and stickers |
 | Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label; each shine changes its region and stays inside it. Each render is attached to the results |

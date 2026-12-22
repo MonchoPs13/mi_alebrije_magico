@@ -1,6 +1,6 @@
 import XCTest
 
-/// The app launches into the design-system showcase, stays in portrait, and its components meet the PDF's
+/// The app launches into the developer home and opens the design-system showcase, stays in portrait, and its components meet the PDF's
 /// touch-target, selection, message and navigation rules (PDF §3, §5, §11).
 ///
 /// Launching the app is the slowest part of a UI test on the cloud Mac, so the checks share launches: one
@@ -150,14 +150,17 @@ final class LaunchTests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Launches the app. Toasts last 4× longer (`MiAlebrijeApp.toastSleep`): on the cloud Mac a single UI query
-    /// can take longer than a 3 s toast.
+    /// Launches the app and opens the showcase from the developer home. Toasts last 4× longer
+    /// (`MiAlebrijeApp.toastSleep`): on the cloud Mac a single UI query can take longer than a 3 s toast.
     @MainActor
     private func launch(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-UITestToastScale", "4"] + arguments
         app.launch()
-        XCTAssertTrue(app.staticTexts["showcase.title"].waitForExistence(timeout: 30))
+        let showcase = app.buttons["home.showcase"]
+        XCTAssertTrue(showcase.waitForExistence(timeout: 30), "The app opens on the developer home")
+        showcase.tap()
+        XCTAssertTrue(app.staticTexts["showcase.title"].waitForExistence(timeout: 10))
         return app
     }
 

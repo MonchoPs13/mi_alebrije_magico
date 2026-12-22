@@ -53,5 +53,7 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Button meaning** | What a button does, which decides its color: `ButtonMeaning.advance` green, `.back` red, `.play` purple, `.save` coral, `.photos` blue |
 | **Content column** | The centered, at most 600 pt wide area every screen lives in, so iPad layouts don't stretch (`.contentColumn()`) |
 | **Toast** | A short message at the top that disappears after 3 s ("¡Guardado!"), shown through `ToastCenter` |
-| **Showcase** | `DesignShowcaseScreen`: every design-system component on one screen, the app's root until Screen 1 exists |
+| **Showcase** | `DesignShowcaseScreen`: every design-system component on one screen, opened from the developer home |
+| **Developer home** | `DeveloperHomeScreen`: the app's temporary root until Screen 1 exists, with buttons to the showcase and the rendering lab |
+| **Rendering lab** | `RenderingLabScreen`: a developer screen to try the renderer by hand: switch parts and poses, tap to paint, read the tapped region's key |
 | **Checkpoint / cloud Mac run** | A run of the `Mac` GitHub workflow that compiles and tests the app on a Mac hosted by GitHub ([ADR 0010](adr/0010-cloud-mac.md)); app code is "written, not compiled" until one passes |

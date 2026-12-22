@@ -6,7 +6,8 @@ import SwiftUI
 /// draws toasts above everything, caps text size at Accessibility Medium (PDF §11) and tells the audio service
 /// when the app goes to the background.
 ///
-/// Until `profiles-gallery` builds Screen 1 and the real navigation, the root is the design-system showcase.
+/// Until `profiles-gallery` builds Screen 1 and the real navigation, the root is the developer home, which opens
+/// the design-system showcase and the rendering lab.
 @main
 struct MiAlebrijeApp: App {
     @Environment(\.scenePhase) private var scenePhase
@@ -16,7 +17,7 @@ struct MiAlebrijeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            DesignShowcaseScreen()
+            DeveloperHomeScreen()
                 .toastOverlay()
                 .environment(toasts)
                 .dynamicTypeSize(...AppFont.largestTextSize)

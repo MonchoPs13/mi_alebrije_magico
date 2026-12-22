@@ -13,7 +13,7 @@ Create the iOS app for the first time and give every later screen the same look 
 - **Components:** the buttons, bars, banners, mascot tips and toasts that PDF §3 and §5 repeat on several screens.
 - **Feedback services:** sound and haptics with the PDF §3 mapping. They are wired now and stay silent until `release-polish` delivers the sound files.
 - **Accessibility built in:** Reduce Motion, Dynamic Type limits, VoiceOver labels, touch-target sizes and color contrast are handled inside the components, so screens get them for free (PDF §11).
-- **A showcase screen** that displays every component. It is the app's root until `profiles-gallery` replaces it, then stays as a debug-only screen.
+- **A showcase screen** that displays every component. It is the app's root until `profiles-gallery` replaces it, then stays as a debug-only screen. *(Changed 2026-12-22 by SPEC-rendering §2.8: the root is now a developer home that opens the showcase and the rendering lab.)*
 
 Who it is for: developers of the feature modules (`profiles-gallery` onward), and anyone checking the visual rules on a device.
 

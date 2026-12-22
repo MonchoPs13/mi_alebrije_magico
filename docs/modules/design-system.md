@@ -360,7 +360,7 @@ Files are found in the app bundle by name (`pop.caf`); XcodeGen copies `Resource
 
 | Area | Where | What |
 |---|---|---|
-| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys, so iOS can't show a permission prompt; portrait only; the app launches into the showcase and stays in portrait when the device rotates |
+| App skeleton (Mac) | `MiAlebrijeTests/SmokeTests.swift`, `MiAlebrijeUITests/LaunchTests.swift` | The package is linked; the launch color exists; strings are Spanish; no permission keys, so iOS can't show a permission prompt; portrait only; the app opens the showcase from the developer home and stays in portrait when the device rotates |
 | Color assets in the app (Mac) | `MiAlebrijeTests/DesignSystem/ColorAssetTests.swift` | Every token is a named color in the app with its hex value (within 1/255); `AccentColor` is marigold |
 | Fonts (Mac) | `MiAlebrijeTests/DesignSystem/AppFontTests.swift` | The font file is bundled and in `UIAppFonts`; `Baloo2-Bold` and `Baloo2-ExtraBold` load; Baloo styles use Baloo; the fallback weights; every Spanish character has a glyph; fixed and growing sizes, never below 17 pt; only display text tightens its line height |
 | Decorations (Mac) | `MiAlebrijeTests/DesignSystem/DecorationTests.swift` | Papel picado flags have real holes, stay inside their rectangle and use six different colors |

@@ -1,13 +1,12 @@
 import AlebrijeCore
 import SwiftUI
 
-/// Every design-system component on one screen (SPEC-design-system §2.7). It's the app's root until
-/// `profiles-gallery` builds Screen 1, and it's what the UI tests screenshot for review.
+/// Every design-system component on one screen (SPEC-design-system §2.7), opened from the developer home. It's
+/// what the UI tests screenshot for review.
 ///
 /// Sections: buttons, layout and motion, messages, bars and identity, then colors (with each label's contrast)
-/// and fonts. "¡Guardar!" and the camera show their real toasts. Section headings and captions are developer
-/// notes, so they aren't localized. When you add a component, add it here and a step to `LaunchTests`. Section headings and demo captions are developer notes, so they aren't
-/// localized.
+/// and fonts. "¡Guardar!" and the camera show their real toasts. Section headings and demo captions are developer
+/// notes, so they aren't localized. When you add a component, add it here and a step to `LaunchTests`.
 struct DesignShowcaseScreen: View {
     @State private var selectedCategory = PartSlot.head
     @State private var shakes = 0

@@ -124,7 +124,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `R/ImageExporter.swift`, `R/ImageEncoding.swift`, tests
   - Docs: module doc "Exporting images"
 
-- [ ] **R8 — Developer home and rendering lab**
+- [~] **R8 — Developer home and rendering lab** *(written 2026-12-22; waiting for its Mac run. As built: lab labels are developer notes (not localized), like the showcase; choices are chips in a wrapping layout so the UI test only scrolls vertically)*
   - Acceptance: the app root becomes `DeveloperHomeScreen` (buttons "Design showcase" and "Rendering lab"); `RenderingLabScreen` with part pickers (plus "Sin alas"), pose, color, pattern, shine, animation and sticker switches; tapping the creature paints the tapped region (view-space wrapper around `RegionHitTester`, masks from `MaskCache`) and shows its key in `lab.lastRegion`; all design-system components and tokens.
   - Verify (cloud Mac): `RenderingLabTests` (tap a belly point in each pose → `body.belly`; tap empty space → nothing; switch head; "Sin alas"); existing `LaunchTests` updated to open the showcase from the home; screenshots of 3 poses painted with stickers on iPhone and iPad; Linux `make lint && make design-check`
   - Files: `MiAlebrije/DeveloperHome/DeveloperHomeScreen.swift`, `RenderingLabScreen.swift`, `R/RegionHitTesting.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/RenderingLabTests.swift`, `LaunchTests.swift`, `Localizable.xcstrings`
