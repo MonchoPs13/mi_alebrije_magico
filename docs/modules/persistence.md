@@ -20,6 +20,7 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 | Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
 | Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | 🟡 P3, waiting for its Mac run |
+| Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | 🟡 P4 (profiles), waiting for its Mac run |
 | Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | 🟡 P2, waiting for its Mac run |
 
 ## 3. How it works
@@ -63,6 +64,22 @@ try await SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrij
 ```
 
 The plan runs on the caller's actor (its `isolation` parameter defaults to `#isolation`): called from `Library` on the main actor, `stage` and the row steps run there with the model context, and each `await` on a file step hops to the background, where `FileStore` writes (PDF §8).
+
+### Library
+
+`Library` is the **one way to change saved data**. Screens read with `@Query` (and `Queries`), but every insert, update and delete goes through it, so the PDF's rules and the save order are applied in one place. It's `@MainActor`, created once at launch with the container and the `FileStore`, and reaches screens through the environment (`@Environment(Library.self)`).
+
+**Profiles (PDF §5 Screen 2):**
+
+| Call | What it does |
+|---|---|
+| `createProfile(name:avatarID:)` | Cleans the name and checks it with `NameValidator` (1–12 letters, unique among existing names ignoring case and accents, no blocked word) and refuses a 7th profile (`ProfileRules`). Returns the saved profile, or a `Library.ProfileError` whose `messageKey` the screen shows ("¡Escribe tu nombre!", "¡Ese nombre ya existe! Prueba otro", "Prueba otro nombre") |
+| `markUsed(_:)` | Sets `lastUsedAt`, so "¿Quién juega?" lists the profile first |
+| `delete(_ profile:)` | Deletes the profile with its alebrijes and photos (cascade), then all their image files (`SavePlan.delete`) |
+
+The blocked-words list is `MiAlebrije/Resources/blocked-words.txt`, read by `Library.bundledValidator()`. Tests pass their own validator.
+
+`ContextRows` adapts the SwiftData context to the core's `RowSteps`: `save()` is `context.save()`, `discardChanges()` is `context.rollback()`.
 
 ### Files on disk
 
@@ -114,5 +131,6 @@ Application Support/
 | Save order | `AlebrijeCoreTests/Storage/SavePlanTests.swift` | Every operation with a failure at each step: no file without a row, no row without its file; the update exception; guest save keeps neither; a file that can't be removed is left for cleanup |
 | Errors | `AlebrijeCoreTests/Storage/SavePlanTests.swift` › StorageError | `ENOSPC`, Cocoa 640, wrapped errors, `POSIXError`, `CocoaError` all give `.noSpace`; others give `.writeFailed`; message keys |
 | File names and orphans | `AlebrijeCoreTests/Storage/StorageTests.swift` | `FileLayout` paths and `OrphanFinder` (built in `core-domain`) |
+| Profiles | `MiAlebrijeTests/Persistence/LibraryProfileTests.swift` (Mac) | A cleaned name and its key; "sofia" refused when "Sofía" exists; empty and blocked names; the 7th profile refused; `markUsed` reorders; deleting a profile removes its rows and files; the bundled blocked-words list loads |
 | Files | `MiAlebrijeTests/Persistence/FileStoreTests.swift` (Mac) | Write, overwrite, remove (missing is fine); the listing covers both image folders and never the store; "Borrar todo" keeps the store; a full disk gives `.noSpace` and leaves no file; writing runs off the main thread |
 | Models | `MiAlebrijeTests/Persistence/ModelTests.swift` (Mac) | Cascade deletes; photos keep the alebrije's name; unreadable design gives the default; paths and `nameKey`; the shared queries filter and sort; a store on disk opened twice keeps a profile (relaunch) |

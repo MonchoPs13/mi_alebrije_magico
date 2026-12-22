@@ -160,7 +160,7 @@ Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#pla
   - Files: `P/FileStore.swift`, tests
   - Docs: module doc "Files on disk"
 
-- [ ] **P4 — Library: profiles**
+- [~] **P4 — Library: profiles** *(written 2026-12-22; waiting for its Mac run. As built: the `name.error.*` messages from PDF §5 Screen 2 are added here; `profile.error.limit` is new wording, since the screen hides "+ Nuevo perfil" at 6)*
   - Acceptance: `Library` (`@MainActor`, environment); `createProfile` (NameValidator rules, unique ignoring case and accents, 6-profile limit), `markUsed`, `delete(profile)` with files.
   - Verify (cloud Mac): `LibraryProfileTests` ("Sofía" vs "sofia" refused, blocked word refused, 7th profile refused, delete removes rows and files)
   - Files: `P/Library.swift`, tests, `Localizable.xcstrings` (error messages)

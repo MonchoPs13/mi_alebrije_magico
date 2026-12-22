@@ -481,6 +481,42 @@
         }
       }
     },
+    "name.error.blocked" : {
+      "comment" : "NameValidator.Failure.blocked: the name has a word from the blocked list (PDF §5 Screen 2). Never says why.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba otro nombre"
+          }
+        }
+      }
+    },
+    "name.error.empty" : {
+      "comment" : "NameValidator.Failure.empty on Screen 2: \"¡A crear!\" with an empty name; the ghost says it while the field shakes (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Escribe tu nombre!"
+          }
+        }
+      }
+    },
+    "name.error.taken" : {
+      "comment" : "NameValidator.Failure.alreadyTaken: another profile has this name, ignoring case and accents (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Ese nombre ya existe! Prueba otro"
+          }
+        }
+      }
+    },
     "nav.back" : {
       "comment" : "Screens 2 and 7: return to the screen the child came from. The left arrow is drawn next to it.",
       "extractionState" : "manual",
@@ -549,6 +585,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anterior"
+          }
+        }
+      }
+    },
+    "profile.error.limit" : {
+      "comment" : "Library.ProfileError.limitReached. Screen 2 hides \"+ Nuevo perfil\" at 6 profiles, so this only shows if that check is bypassed. Not in the PDF.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ya hay 6 perfiles. Pídele a un adulto que borre uno."
           }
         }
       }
