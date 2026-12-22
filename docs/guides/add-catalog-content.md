@@ -4,7 +4,7 @@ Adding content to Mi Alebrije Mágico needs **no Swift code**. You add art files
 
 > **Reference:** every field and rule is in [architecture/catalog.md](../architecture/catalog.md).
 > What to draw, sizes and delivery rules for the art team: [guia-de-recursos.md](guia-de-recursos.md) (in Spanish).
-> The art steps for Xcode (layer export settings, vector vs PNG) are completed with the `rendering` module.
+> Until final art exists, `make placeholder-art` draws every image the catalog needs ([rendering module](../modules/rendering.md#placeholder-art)). Run it after adding an entry and the new item works right away with a generic placeholder shape.
 
 ## 1. Choose the ID
 
@@ -29,14 +29,18 @@ Coordinates are fractions of the 1024 × 1024 artboard: `[0, 0]` is the top-left
 
 Files are named from the ID. For a part, each **region** has its own mask, plus shading and line art:
 
-| Adding a… | Image sets in `Assets.xcassets` |
+| Adding a… | Image sets in `MiAlebrije/Resources/Art.xcassets` |
 |---|---|
 | Head, wings, tail `X` with regions `r1, r2` | `X_line`, `X_shading`, `X_r1`, `X_r2`, `thumb_X` |
 | Body `X` | For each pose asset (`X_standing`, `X_sitting`, `X_flying`): `…_line`, `…_shading`, one mask per region; plus `thumb_X` |
 | Color, pattern, sticker, avatar `X` | `X` |
 | Scene `X` | `X` (background) and `thumb_X` (panel thumbnail) |
 
-Folders (groups) inside `Assets.xcassets` are fine.
+Folders (groups) inside `Art.xcassets` are fine; the placeholders use `heads/`, `bodies/`, `wings/`, `tails/`, `thumbnails/`, `colors/`, `patterns/`, `stickers/`, `scenes/` and `avatars/`.
+
+- **Format:** vector PDF with "Preserve Vector Data" checked (PDF §8 recommends it for line art and masks), or PNG at @2x and @3x. Backgrounds as JPEG or HEIC at @3x.
+- **A final file replaces its placeholder** when you add it under the same name: delete the placeholder's `.imageset` folder first (or drop the new image into it in Xcode, which writes `"author" : "xcode"`). `make placeholder-art` never overwrites a set whose `Contents.json` author isn't `make-placeholder-art`.
+- **Placeholder geometry:** for the M0 parts, the anchors and attach points in `catalog.json` are the ones the placeholder script drew. When a part's final art arrives, its numbers come from the illustrator's `_guia` image instead (asset guide, "Puntos de unión").
 
 ## 4. Add the display name
 
@@ -64,7 +68,7 @@ You can also run the tool directly on any file:
 
 ```bash
 swift run --package-path Packages/AlebrijeCore catalog-lint path/to/catalog.json \
-    --assets path/to/Assets.xcassets --strings path/to/Localizable.xcstrings
+    --assets path/to/Art.xcassets --strings path/to/Localizable.xcstrings
 ```
 
 Exit status: `0` no errors, `1` errors, `2` bad usage or unreadable file.

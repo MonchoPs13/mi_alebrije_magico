@@ -2,10 +2,13 @@
 
 Everything a child can choose comes from one bundled file, `MiAlebrije/Resources/catalog.json`: parts, paint colors, patterns, shine effects, stickers, backgrounds, avatars, facts and random names (PDF §6 "Content catalog"). **Adding content means adding art and a JSON entry, with no code changes.**
 
-The file is read by `Catalog.decode(_:)` in AlebrijeCore. A catalog with any **error** is refused as a whole; **warnings** are allowed. Check a catalog without running the app with `make catalog-check` (added in task T14).
+The file is read by `Catalog.decode(_:)` in AlebrijeCore. A catalog with any **error** is refused as a whole; **warnings** are allowed. Check a catalog without running the app with `make catalog-check`: it checks the rules below, that every image the catalog needs exists in `MiAlebrije/Resources/Art.xcassets`, and that every name and fact has a string in `Localizable.xcstrings`.
+
+**Today the app's file holds the M0 set** (PDF §13: 2 heads, 2 bodies, 1 wing set, 1 tail, plus 5 colors, 2 patterns, 2 stickers, 2 scenes, 3 avatars, 3 facts, 5 random names), drawn by the placeholder art script ([rendering module](../modules/rendering.md#placeholder-art)). Its anchors, attach points and pose transforms are the ones that script drew; the script refuses to run if they differ. Until the content reaches the PDF §9 counts, `make catalog-check` prints count warnings; that's expected.
 
 - Code: [`Packages/AlebrijeCore/Sources/AlebrijeCore/Catalog/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Catalog/)
-- Example: [`Tests/AlebrijeCoreTests/Fixtures/catalog.sample.json`](../../Packages/AlebrijeCore/Tests/AlebrijeCoreTests/Fixtures/catalog.sample.json) (the M0 placeholder set)
+- The app's file: [`MiAlebrije/Resources/catalog.json`](../../MiAlebrije/Resources/catalog.json)
+- Test fixture: [`Tests/AlebrijeCoreTests/Fixtures/catalog.sample.json`](../../Packages/AlebrijeCore/Tests/AlebrijeCoreTests/Fixtures/catalog.sample.json) (the same items, with the PDF §6 example geometry the core tests use)
 - Decisions: [ADR 0008](../adr/0008-catalog-schema-changes.md)
 
 ## Top level

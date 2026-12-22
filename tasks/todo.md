@@ -94,7 +94,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `scripts/make-placeholder-art.py`, `Makefile`, `MiAlebrije/Resources/Art.xcassets/…`, `Packages/AlebrijeCore/Sources/catalog-lint/` (`--list-assets`), `CoreTests/…` for the new flag
   - Docs: ADR 0011 (placeholder art as generated vector PDF); module doc "Placeholder art and how final art replaces it"; `docs/guides/guia-de-recursos.md` (Spanish note: placeholders exist and are replaced by name)
 
-- [ ] **R3 — The app's catalog and its strings (Linux)**
+- [x] **R3 — The app's catalog and its strings (Linux)** *(done 2026-12-22: 23 `catalog.<id>` names and facts 2–3 added; `make catalog-check` has 0 errors and only the expected count warnings. As built: `catalog.json` arrived in R2; no `project.yml` or `catalog-lint` change was needed (one `--assets` folder, `Art.xcassets`); the core fixture keeps the PDF example geometry, so there's no sync test)*
   - Acceptance: `MiAlebrije/Resources/catalog.json` holds the M0 set (same content as the core fixture, with the sample poses' anchors and `decalTransform`s now matching the placeholder art); `catalog.<id>` names and facts `fact.02`, `fact.03` in `Localizable.xcstrings` (es-MX); `project.yml` adds `Art.xcassets` and `catalog.json` to the app; `make catalog-check` runs with `--assets` (both asset catalogs) and `--strings` and passes with only the expected "fewer than PDF §9" warnings.
   - Verify: `make catalog-check && make lint`; cloud Mac build
   - Files: `MiAlebrije/Resources/catalog.json`, `Localizable.xcstrings`, `project.yml`, `Makefile`, `catalog-lint` (several `--assets` folders), core fixture kept in sync by a test

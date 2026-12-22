@@ -73,6 +73,282 @@
         }
       }
     },
+    "catalog.avatar_calaverita" : {
+      "comment" : "Catalog name of `avatar_calaverita`, a profile avatar (PDF §5 Screen 2). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calaverita"
+          }
+        }
+      }
+    },
+    "catalog.avatar_cempasuchil" : {
+      "comment" : "Catalog name of `avatar_cempasuchil`, a profile avatar (PDF §5 Screen 2). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cempasúchil"
+          }
+        }
+      }
+    },
+    "catalog.avatar_xolo" : {
+      "comment" : "Catalog name of `avatar_xolo`, a profile avatar (PDF §5 Screen 2). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xolo"
+          }
+        }
+      }
+    },
+    "catalog.body_ave" : {
+      "comment" : "Catalog name of `body_ave`, a body. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ave"
+          }
+        }
+      }
+    },
+    "catalog.body_felino" : {
+      "comment" : "Catalog name of `body_felino`, a body. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Felino"
+          }
+        }
+      }
+    },
+    "catalog.color_amarillo" : {
+      "comment" : "Catalog name of `color_amarillo`, a paint color. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amarillo"
+          }
+        }
+      }
+    },
+    "catalog.color_morado" : {
+      "comment" : "Catalog name of `color_morado`, a paint color. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Morado"
+          }
+        }
+      }
+    },
+    "catalog.color_naranja_cempasuchil" : {
+      "comment" : "Catalog name of `color_naranja_cempasuchil`, a paint color. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Naranja cempasúchil"
+          }
+        }
+      }
+    },
+    "catalog.color_rosa_mexicano" : {
+      "comment" : "Catalog name of `color_rosa_mexicano`, a paint color. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosa mexicano"
+          }
+        }
+      }
+    },
+    "catalog.color_turquesa" : {
+      "comment" : "Catalog name of `color_turquesa`, a paint color. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turquesa"
+          }
+        }
+      }
+    },
+    "catalog.gold" : {
+      "comment" : "Catalog name of `gold`, a shine effect (PDF §5 Screen 5). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dorado"
+          }
+        }
+      }
+    },
+    "catalog.head_jaguar" : {
+      "comment" : "Catalog name of `head_jaguar`, a head. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jaguar"
+          }
+        }
+      }
+    },
+    "catalog.head_xolo" : {
+      "comment" : "Catalog name of `head_xolo`, a head. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xolo"
+          }
+        }
+      }
+    },
+    "catalog.pattern_puntos" : {
+      "comment" : "Catalog name of `pattern_puntos`, a pattern. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puntos"
+          }
+        }
+      }
+    },
+    "catalog.pattern_rayas" : {
+      "comment" : "Catalog name of `pattern_rayas`, a pattern. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rayas"
+          }
+        }
+      }
+    },
+    "catalog.rainbow" : {
+      "comment" : "Catalog name of `rainbow`, a shine effect (PDF §5 Screen 5). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arcoíris"
+          }
+        }
+      }
+    },
+    "catalog.scene_ofrenda" : {
+      "comment" : "Catalog name of `scene_ofrenda`, a ¡A Jugar! background. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ofrenda"
+          }
+        }
+      }
+    },
+    "catalog.scene_panteon" : {
+      "comment" : "Catalog name of `scene_panteon`, a ¡A Jugar! background. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panteón"
+          }
+        }
+      }
+    },
+    "catalog.stars" : {
+      "comment" : "Catalog name of `stars`, a shine effect (PDF §5 Screen 5). VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estrellitas"
+          }
+        }
+      }
+    },
+    "catalog.sticker_calaverita" : {
+      "comment" : "Catalog name of `sticker_calaverita`, a sticker. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calaverita"
+          }
+        }
+      }
+    },
+    "catalog.sticker_cempasuchil" : {
+      "comment" : "Catalog name of `sticker_cempasuchil`, a flower sticker. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cempasúchil"
+          }
+        }
+      }
+    },
+    "catalog.tail_dragon" : {
+      "comment" : "Catalog name of `tail_dragon`, a tail. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dragón"
+          }
+        }
+      }
+    },
+    "catalog.wings_monarca" : {
+      "comment" : "Catalog name of `wings_monarca`, a wings. VoiceOver reads it, and trays and pickers show it.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monarca"
+          }
+        }
+      }
+    },
     "category.body" : {
       "comment" : "Screen 4: category button for bodies (pink).",
       "extractionState" : "manual",
@@ -141,6 +417,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Los alebrijes nacieron en la Ciudad de México en 1936."
+          }
+        }
+      }
+    },
+    "fact.02" : {
+      "comment" : "\"¿Sabías que…?\" fact 2 from the PDF starter set (§9). At most 20 words. A cultural adviser must review all facts before release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pedro Linares, artesano cartonero, soñó con criaturas fantásticas y las creó en papel maché."
+          }
+        }
+      }
+    },
+    "fact.03" : {
+      "comment" : "\"¿Sabías que…?\" fact 3 from the PDF starter set (§9). At most 20 words. A cultural adviser must review all facts before release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Oaxaca, los alebrijes se tallan en madera de copal y se pintan a mano."
           }
         }
       }
