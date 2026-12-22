@@ -205,7 +205,9 @@ final class LaunchTests: XCTestCase {
             }
             let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
             let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
-            start.press(forDuration: 0.05, thenDragTo: end)
+            // Hold still before lifting, so the page doesn't coast: a tap on a coasting scroll view only stops it
+            // and never reaches the button (the iPad camera toast failures of 2026-12-22).
+            start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .default, thenHoldForDuration: 0.3)
         }
         XCTFail("Couldn't scroll to \(element)")
         return false

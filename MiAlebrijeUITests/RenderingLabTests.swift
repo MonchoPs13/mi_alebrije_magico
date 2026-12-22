@@ -101,7 +101,8 @@ final class RenderingLabTests: XCTestCase {
             let up = frame.maxY > bottom  // the chip is below: move the content up
             let from = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.92 : 0.72))
             let to = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: up ? 0.72 : 0.92))
-            from.press(forDuration: 0.05, thenDragTo: to)
+            // Hold still before lifting so the controls don't coast; a tap on a coasting scroll view is lost.
+            from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .default, thenHoldForDuration: 0.3)
         }
         XCTFail("Couldn't scroll to \(identifier)")
     }
