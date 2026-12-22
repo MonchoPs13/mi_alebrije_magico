@@ -136,13 +136,13 @@ final class Library {
         let profile = try newProfile(name: name, avatarID: avatarID, now: now)
         do {
             let configData = try Self.encode(config)
-            let alebrije = Alebrije(
-                id: alebrijeID, name: alebrijeName, configData: configData, owner: profile, now: now)
+            let alebrije = Alebrije(id: alebrijeID, name: alebrijeName, configData: configData, owner: nil, now: now)
             try await SavePlan.saveAlebrije(
                 thumbnail: thumbnailPNG, at: alebrije.thumbnailPath, files: files, rows: ContextRows(context)
             ) {
                 context.insert(profile)
                 context.insert(alebrije)
+                alebrije.owner = profile
             }
             return (profile, alebrije)
         } catch {
@@ -174,12 +174,15 @@ final class Library {
     ) async throws(StorageError) -> Alebrije {
         let configData = try Self.encode(config)
         let existing = try fetchAlebrije(id)
-        let alebrije = existing ?? Alebrije(id: id, name: name, configData: configData, owner: owner, now: now)
+        // The owner is set only when staging: linking a new object to a saved profile inserts it into the context
+        // at once, and a failed file write would leave it there for the next save.
+        let alebrije = existing ?? Alebrije(id: id, name: name, configData: configData, owner: nil, now: now)
         try await SavePlan.saveAlebrije(
             thumbnail: thumbnailPNG, at: alebrije.thumbnailPath, files: files, rows: ContextRows(context)
         ) {
             if existing == nil {
                 context.insert(alebrije)
+                alebrije.owner = owner
             } else {
                 alebrije.name = name
                 alebrije.configData = configData
@@ -219,12 +222,14 @@ final class Library {
         owner: Profile,
         now: Date = .now
     ) async throws(StorageError) -> Photo {
-        let photo = Photo(alebrijeName: alebrijeName, sceneID: sceneID, owner: owner, now: now)
+        // The owner is set only when staging (see saveAlebrije).
+        let photo = Photo(alebrijeName: alebrijeName, sceneID: sceneID, owner: nil, now: now)
         try await SavePlan.savePhoto(
             image: jpeg, at: photo.imagePath, thumbnail: thumbnailJPEG, at: photo.thumbnailPath, files: files,
             rows: ContextRows(context)
         ) {
             context.insert(photo)
+            photo.owner = owner
         }
         return photo
     }

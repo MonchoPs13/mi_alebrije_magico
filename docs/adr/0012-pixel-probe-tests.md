@@ -21,7 +21,7 @@ Here that would be weak and fragile:
 
 - **Paint stays inside the lines:** each region of a part gets its own catalog color; every pixel showing that color (times a shading factor of 0.7 to 1) must be within 2 pixels of that region's mask, moved by the part's transform. In all 3 poses, for every part.
 - **Unpainted means white**, a hand-measured point (the felino's belly) shows its paint, and the corners are transparent.
-- **Draw order:** where two parts overlap and nothing drawn later covers them, the later part's color shows (wings under the body; the felino's tail over its body; `body_ave`'s `zOrder` puts the body over the tail).
+- **Draw order:** where two parts overlap and nothing drawn later covers them, the later part's color shows (`body_ave`'s wings under its body; the felino's tail over its body; `body_ave`'s `zOrder` puts the body over the tail).
 - **Stickers stay on the body:** a sticker placed on the torso De pie is centered on the body, drawn, in every pose; `showsStickers: false` hides it.
 
 Every render is attached to the test results as a PNG, so a person can still look at the pictures ("does it look right?"), which rules can't decide.

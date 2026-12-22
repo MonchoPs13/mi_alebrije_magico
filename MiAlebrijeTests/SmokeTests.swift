@@ -11,7 +11,7 @@ import UIKit
 struct SmokeTests {
     @Test("The core package is linked")
     func coreIsLinked() {
-        #expect(ColorToken.allCases.count == 12)
+        #expect(ColorToken.allCases.count == 15, "12 design colors and 3 shine colors")
     }
 
     @Test("The launch-screen color exists in the asset catalog")

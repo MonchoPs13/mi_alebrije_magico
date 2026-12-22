@@ -165,6 +165,7 @@ Application Support/
 - Never write a file or a row outside `SavePlan`: it's what makes saves all or nothing.
 - Never delete the store to "recover" (SPEC-persistence §2.4); cleanup only touches `Thumbnails/` and `Photos/`.
 - Never change a row from a view: go through `Library` ([ADR 0013](../adr/0013-one-library-for-writes.md)). Reading with `@Query` is fine.
+- Link a new alebrije or photo to its profile only inside `SavePlan`'s `stage` step, after inserting it. SwiftData inserts a new object into the context the moment it's linked to a saved one, so linking it earlier leaves it in the context after a failed file write, and the next save stores it without its file (`LibrarySaveTests` › fullDisk).
 - An updated alebrije whose row save failed may show the new thumbnail until the next save; that's the one accepted exception to "all or nothing".
 
 ## 7. Tests

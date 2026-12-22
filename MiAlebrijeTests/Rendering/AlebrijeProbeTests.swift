@@ -88,13 +88,17 @@ struct AlebrijeProbeTests {
                 let above = layout.drawOrder[(index + 1)...]
                 for region in part.regions {
                     let mask = try #require(masks.mask(asset: part.asset(for: pose), layer: .region(region)))
-                    // The first point well inside the region, off the outline, that no part drawn above covers.
-                    let visible = mask.solidPoints(radius: Self.edgeTolerance).lazy
-                        .map { toCreature.applying(to: $0) }
-                        .first { point in
-                            parts[slot]?.coverage(at: point) == .inside
-                                && above.allSatisfy { parts[$0]?.coverage(at: point) == .outside }
-                        }
+                    // The first point well inside the region, off the outline, that no part drawn above covers. Thin
+                    // diagonal shapes (body_ave's legs in flight) have no pixel 2 px clear of the outline, so 1 px is
+                    // the fallback.
+                    let visible = [Self.edgeTolerance, 1].lazy.compactMap { radius in
+                        mask.solidPoints(radius: radius).lazy
+                            .map { toCreature.applying(to: $0) }
+                            .first { point in
+                                parts[slot]?.coverage(at: point, radius: radius) == .inside
+                                    && above.allSatisfy { parts[$0]?.coverage(at: point) == .outside }
+                            }
+                    }.first
                     let label = "\(Self.name(config)) \(pose) \(part.id).\(region)"
                     guard let point = visible else {
                         Issue.record("\(label): no visible point to tap")
@@ -132,9 +136,10 @@ struct AlebrijeProbeTests {
 
     @Test(
         "Draw order: the part drawn later covers the one under it",
+        // Not the felino's body over its wings: in the placeholder art only the tip of the wing root reaches under
+        // the torso, so there's nothing to probe. The order is the same default one the tail case checks.
         arguments: [
-            (Self.felino, PartSlot.body, PartSlot.wings),
-            (Self.ave, .body, .wings),
+            (Self.ave, PartSlot.body, PartSlot.wings),
             (Self.felino, .tail, .body),  // default order: the tail is last
             (Self.ave, .body, .tail),  // body_ave's zOrder puts the tail first
         ])
@@ -322,9 +327,12 @@ private struct PartMasks {
     }
 
     /// Where a creature point is relative to this part.
-    func coverage(at point: NormalizedPoint) -> Coverage {
+    /// - Parameters:
+    ///   - point: The point, in creature space.
+    ///   - radius: How far from the outline and the region's edge, in mask pixels, still counts as `.edge`.
+    /// - Returns: Inside, on the edge, or outside.
+    func coverage(at point: NormalizedPoint, radius: Int = AlebrijeProbeTests.edgeTolerance) -> Coverage {
         let inPart = toPart.applying(to: point)
-        let radius = AlebrijeProbeTests.edgeTolerance
         let onLine = line?.covers(inPart, within: radius) ?? false
         if !onLine && !regions.contains(where: { $0.covers(inPart, within: radius) }) {
             return .outside
