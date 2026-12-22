@@ -78,6 +78,102 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
 
 ---
 
+## `rendering` — tasks drafted 2026-12-22, waiting for approval
+
+Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-rendering-m0--drawing-alebrijes). `Core/` and `CoreTests/` as above; `R/` means `MiAlebrije/Rendering/`.
+
+- [ ] **R1 — Alpha masks and the region hit tester (core, Linux)**
+  - Acceptance: `AlphaMask` (width, height, bytes; `alpha(at:)` by nearest pixel, 0 outside; fails to build on a wrong byte count); `RegionHitTester.region(at:in:pose:masks:)` walks parts top first through `CreatureLayout.pointInPart`, returns the first region above 0.5, picks the strongest region (≥ 0.1) under an opaque outline, skips parts without masks, returns `nil` for empty space; covers rotated and offset attachments, no wings, and a body `zOrder`.
+  - Verify: `make core-test && make core-coverage && make lint`
+  - Files: `Core/Rendering/AlphaMask.swift`, `Core/Rendering/RegionHitTester.swift`, `CoreTests/Rendering/AlphaMaskTests.swift`, `RegionHitTesterTests.swift`
+  - Docs: start `docs/modules/rendering.md` (template, "Hit-testing" section); glossary: region mask
+
+- [ ] **R2 — Placeholder art generator (Linux)**
+  - Acceptance: `make placeholder-art` writes a vector PDF image set into `MiAlebrije/Resources/Art.xcassets/` for every name `Catalog.requiredAssetNames()` gives for the sample catalog (listed by `catalog-lint --list-assets`), marked as placeholders; regions of each part tile its silhouette (checked by the script with `pdftoppm` when installed: every silhouette pixel in exactly one region, allowing anti-aliased edges); the 3 poses bend the same torso and the catalog's `decalTransform`s match; sets without the placeholder mark are never touched; a second run changes nothing.
+  - Verify: `make placeholder-art && make placeholder-art && git status --short` (no changes the second time); look at the parts drawn to PNG; `make lint`
+  - Files: `scripts/make-placeholder-art.py`, `Makefile`, `MiAlebrije/Resources/Art.xcassets/…`, `Packages/AlebrijeCore/Sources/catalog-lint/` (`--list-assets`), `CoreTests/…` for the new flag
+  - Docs: ADR 0011 (placeholder art as generated vector PDF); module doc "Placeholder art and how final art replaces it"; `docs/guides/guia-de-recursos.md` (Spanish note: placeholders exist and are replaced by name)
+
+- [ ] **R3 — The app's catalog and its strings (Linux)**
+  - Acceptance: `MiAlebrije/Resources/catalog.json` holds the M0 set (same content as the core fixture, with the sample poses' anchors and `decalTransform`s now matching the placeholder art); `catalog.<id>` names and facts `fact.02`, `fact.03` in `Localizable.xcstrings` (es-MX); `project.yml` adds `Art.xcassets` and `catalog.json` to the app; `make catalog-check` runs with `--assets` (both asset catalogs) and `--strings` and passes with only the expected "fewer than PDF §9" warnings.
+  - Verify: `make catalog-check && make lint`; cloud Mac build
+  - Files: `MiAlebrije/Resources/catalog.json`, `Localizable.xcstrings`, `project.yml`, `Makefile`, `catalog-lint` (several `--assets` folders), core fixture kept in sync by a test
+  - Docs: `docs/architecture/catalog.md` (the app's file, checks running); `docs/guides/add-catalog-content.md` (where art goes)
+
+- [ ] **R4 — Catalog loader, geometry bridge, art lookup and mask cache**
+  - Acceptance: `CatalogLoader.bundled()` and `\.catalog` environment value; `Affine2D`/`NormalizedPoint` ↔ CoreGraphics in one file; `ArtLibrary` loads art by `AssetNames`, reports missing art once in debug; `MaskCache` builds 256 × 256 alpha masks off the main actor and caches them in `NSCache`, `prepare(for:pose:)` warms them.
+  - Verify (cloud Mac): `CatalogLoaderTests` (bundled catalog decodes with no errors; every required asset loads), `GeometryBridgeTests` (conversions match core math, including rotations), `MaskCacheTests` (256 × 256; a known inside point of the placeholder `body_felino_standing_belly` is above 0.5 and a corner is 0; second request hits the cache); Linux: `make lint && make design-check`
+  - Files: `R/CatalogLoader.swift`, `R/Geometry+CoreGraphics.swift`, `R/ArtLibrary.swift`, `R/MaskCache.swift`, `MiAlebrijeTests/Rendering/…`
+  - Docs: module doc "Catalog in the app", "Geometry", "Masks and caching"
+
+- [ ] **R5 — `PartView` and `AlebrijeView`** · ⛳ checkpoint (renderer works)
+  - Acceptance: `AlebrijeView(config:pose:)` with `animated`, `breathing`, `showsStickers`; resolves with the environment catalog; parts placed by `CreatureLayout` in draw order; per part: fill, pattern (tile 1/8 of the artboard, tinted), shading (multiply 20%), line art, stickers (body stickers through `StickerPoseMapper`); `.drawingGroup()`; one VoiceOver element with the part names.
+  - Verify (cloud Mac): `AlebrijeProbeTests` for the default alebrije in 3 poses — paint inside its region, unpainted is white, draw order (wings under body), torso sticker on the body in all poses; one hand-measured point of the placeholder art; screenshots attached; Linux: `make lint && make design-check`
+  - Files: `R/AlebrijeView.swift`, `R/PartView.swift`, `R/StickerLayer.swift`, `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (+ a small pixel-reading helper), `Localizable.xcstrings`
+  - Docs: module doc "Parts, layers and draw order", "Poses and stickers"; ADR 0012 (pixel probes instead of reference snapshots)
+
+- [ ] **R6 — Shine effects**
+  - Acceptance: `gold`, `rainbow`, `stars` drawn with `TimelineView` + `Canvas`, clipped to the region, paused when `animated` is false, Reduce Motion is on, or off screen; still frames as in SPEC-rendering §2.4; colors come from new tokens (`shineGoldLight` `#F2C14E`, `shineGoldDark` `#B8860B`, `shineStar` white; rainbow uses existing category colors) added to `ColorToken` and generated with `make color-assets`.
+  - Verify: Linux `make core-test` (new tokens have values), `make color-assets` (no diff after commit); cloud Mac: probe test that a shined region differs from its plain fill and stays inside the region; `ColorAssetTests` covers the new tokens
+  - Files: `R/ShineView.swift`, `Core/Design/ColorToken.swift`, `Assets.xcassets/…colorset`, tests
+  - Docs: module doc "Shine"; design-system module doc color table (new tokens)
+
+- [ ] **R7 — Image export and encoding**
+  - Acceptance: `ImageExporter.thumbnail(for:catalog:)` → 512 × 512 `CGImage`, De pie, not animated, transparent background; `render(_:pixelSize:)` at exact pixel size; `ImageEncoding.png(_:)`, `.jpeg(_:quality:)` are `nonisolated` and run off the main actor.
+  - Verify (cloud Mac): `ImageExporterTests` (size, transparent corners, the creature's center isn't transparent, 1080 × 1440 render of a test view, PNG and JPEG decode back to the same size, thumbnail render plus PNG encode under 250 ms)
+  - Files: `R/ImageExporter.swift`, `R/ImageEncoding.swift`, tests
+  - Docs: module doc "Exporting images"
+
+- [ ] **R8 — Developer home and rendering lab**
+  - Acceptance: the app root becomes `DeveloperHomeScreen` (buttons "Design showcase" and "Rendering lab"); `RenderingLabScreen` with part pickers (plus "Sin alas"), pose, color, pattern, shine, animation and sticker switches; tapping the creature paints the tapped region (view-space wrapper around `RegionHitTester`, masks from `MaskCache`) and shows its key in `lab.lastRegion`; all design-system components and tokens.
+  - Verify (cloud Mac): `RenderingLabTests` (tap a belly point in each pose → `body.belly`; tap empty space → nothing; switch head; "Sin alas"); existing `LaunchTests` updated to open the showcase from the home; screenshots of 3 poses painted with stickers on iPhone and iPad; Linux `make lint && make design-check`
+  - Files: `MiAlebrije/DeveloperHome/DeveloperHomeScreen.swift`, `RenderingLabScreen.swift`, `R/RegionHitTesting.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/RenderingLabTests.swift`, `LaunchTests.swift`, `Localizable.xcstrings`
+  - Docs: module doc "The rendering lab"
+
+- [ ] **R9 — The full M0 set and finish** · ⛳ checkpoint (module done, M0 exit)
+  - Acceptance: probe tests run for every head × body of the M0 set, with and without wings, in all 3 poses; hit-testing returns every region of every part in every pose at a point inside it; every SPEC-rendering §8 criterion met.
+  - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the lab screenshots
+  - Files: `MiAlebrijeTests/Rendering/…`, docs below
+  - Docs: finish `docs/modules/rendering.md` (answers the three §8 questions); acceptance-matrix "Rendering" section; overview, glossary (artboard, pixel probe), `docs/README.md`, root `README.md` (Spanish)
+
+---
+
+## `persistence` — tasks drafted 2026-12-22, waiting for approval
+
+Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#plan-persistence-m1--saved-data-and-image-files). `P/` means `MiAlebrije/Persistence/`. Starts after R3.
+
+- [ ] **P1 — Storage errors and the save plan (core, Linux)**
+  - Acceptance: `StorageError` (`noSpace`, `writeFailed`, `notFound`) with String Catalog keys; `StorageError.from(_:)` maps `ENOSPC` (POSIX) and Cocoa `NSFileWriteOutOfSpaceError` (640) to `.noSpace`; `SavePlan` runs the steps of save alebrije, save photo, delete alebrije, delete photo, delete profile and create-profile-and-save against `FileSteps`/`RowSteps` protocols and undoes completed steps when one fails.
+  - Verify: `make core-test && make core-coverage && make lint`; tests fail each step of each operation and check nothing is left half done
+  - Files: `Core/Storage/StorageError.swift`, `Core/Storage/SavePlan.swift`, `CoreTests/Storage/…`
+  - Docs: start `docs/modules/persistence.md` (template, "Save and delete order")
+
+- [ ] **P2 — SwiftData models and the container**
+  - Acceptance: `Profile` (+ `nameKey`), `Alebrije` (`config` through `ConfigCodec` with fallback), `Photo` as `SchemaV1` in a `VersionedSchema`; empty `MigrationPlan`; `PersistenceController.makeContainer(at:)` and `.preview`; shared `FetchDescriptor`s.
+  - Verify (cloud Mac): `ModelTests` (cascade deletes rows; photos keep `alebrijeName`; unreadable `configData` gives the default design; an on-disk container opened twice keeps a profile); Linux `make lint`
+  - Files: `P/Models/…`, `P/Schema/…`, `P/PersistenceController.swift`, `P/Queries.swift`, `MiAlebrijeTests/Persistence/ModelTests.swift`
+  - Docs: module doc "Schema"; `docs/guides/change-the-data-model.md` "Changing the SwiftData models"
+
+- [ ] **P3 — FileStore**
+  - Acceptance: atomic write of `Data` to a relative path under a given root (folders created), delete (missing is fine), list of `Thumbnails/` and `Photos/`; errors through `StorageError.from`; writing runs off the main actor; a writer protocol lets tests inject failures.
+  - Verify (cloud Mac): `FileStoreTests` on a temporary folder (write, overwrite, delete, list; injected `ENOSPC` gives `.noSpace` and leaves no file)
+  - Files: `P/FileStore.swift`, tests
+  - Docs: module doc "Files on disk"
+
+- [ ] **P4 — Library: profiles**
+  - Acceptance: `Library` (`@MainActor`, environment); `createProfile` (NameValidator rules, unique ignoring case and accents, 6-profile limit), `markUsed`, `delete(profile)` with files.
+  - Verify (cloud Mac): `LibraryProfileTests` ("Sofía" vs "sofia" refused, blocked word refused, 7th profile refused, delete removes rows and files)
+  - Files: `P/Library.swift`, tests, `Localizable.xcstrings` (error messages)
+  - Docs: module doc "Library"
+
+- [ ] **P5 — Library: alebrijes, photos, cleanup and wiring** · ⛳ checkpoint (module done)
+  - Acceptance: `saveAlebrije` (insert and update), `savePhoto`, `createProfileAndSave`, `delete(alebrije)`, `delete(photo)`, `deleteEverything`, `cleanUpOrphans` (never the store); the app creates the container and `Library` at launch, runs cleanup, and shows the "can't open" message if the store fails.
+  - Verify (cloud Mac): `LibrarySaveTests` (each call's rows and files; failures leave nothing behind; photos survive their alebrije; orphan cleanup); Linux checks
+  - Files: `P/Library.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, tests, `Localizable.xcstrings`
+  - Docs: finish `docs/modules/persistence.md` (answers §8 criterion 5); ADR 0013; acceptance-matrix data-safety rows; overview, glossary, `docs/README.md`, root `README.md` (Spanish)
+
+---
+
 ## `core-domain` — done 2026-12-04
 
 Each task is one commit. **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). Paths are relative to `Packages/AlebrijeCore/` unless they start with `docs/` or are root files.

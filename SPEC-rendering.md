@@ -1,6 +1,6 @@
 # Spec: `rendering` — drawing alebrijes, tapping regions, exporting images
 
-> **Status:** Draft 2026-12-22, waiting for approval · **Milestone:** M0 · **Depends on:** `core-domain` (catalog, layout, sticker mapping), `design-system` (the Xcode project, tokens for the lab screen)
+> **Status:** Approved 2026-12-22 (defaults for every open question: placeholder art as generated vector PDF, pixel probes, temporary developer home, blinking later, pattern tile 1/8, shine colors as proposed) · **Milestone:** M0 · **Depends on:** `core-domain` (catalog, layout, sticker mapping), `design-system` (the Xcode project, tokens for the lab screen)
 > **Parent:** [SPEC.md](SPEC.md) §2 (capability map). Product rules come from the PDF, cited as "PDF §n".
 > Everything in `SPEC.md` (style, testing, docs, boundaries) applies here. This file only adds what is specific to this module.
 
@@ -201,7 +201,7 @@ The UI tests attach screenshots of every pose for a person to review, which cove
 
 ## 9. Open Questions
 
-Defaults apply if you approve without comments.
+All resolved 2026-12-22 with the defaults below.
 
 1. **Placeholder art as vector PDF made by a Python script** (no new tools; same format PDF §8 recommends). *Default: yes.*
 2. **Pixel probes plus reviewed screenshots instead of reference snapshots** (SPEC.md Open Question 1, §5 above). *Default: yes; no new dependency.*

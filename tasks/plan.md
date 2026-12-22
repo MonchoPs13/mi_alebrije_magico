@@ -2,8 +2,99 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
+- [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — drafted 2026-12-22, waiting for approval
+- [`rendering`](#plan-rendering-m0--drawing-alebrijes) — drafted 2026-12-22, waiting for approval
 - [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
 - [`core-domain`](#plan-core-domain-m0--alebrijecore-package) — done 2026-12-04
+
+---
+
+# Plan: `rendering` (M0) — drawing alebrijes
+
+> **Status:** Draft 2026-12-22, waiting for approval · **Spec:** [SPEC-rendering.md](../SPEC-rendering.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
+
+## Approach
+
+The riskiest question of the whole app is whether layered parts paint and pose correctly (PDF §13 M0). The plan answers it in three steps, each checked before the next:
+
+1. **What can be proven on Linux first:** the hit-testing math (`AlphaMask`, `RegionHitTester`) in the core, and the placeholder art, which Linux can also draw to PNG (`pdftoppm`) so I can check that regions tile each silhouette with no gaps before any Mac sees it.
+2. **The renderer itself** (R4–R5), checked on the cloud Mac with pixel-probe tests and screenshots.
+3. **Everything around it** (shine, export, lab, the full M0 matrix), then the module checkpoint.
+
+Tasks are named `R1`–`R9`. Commit subjects are in Spanish. Every push that touches the app runs the cloud Mac on iPhone and iPad (ADR 0010), so each app task gets compiled and tested as it lands.
+
+### Dependency graph
+```mermaid
+graph LR
+  R1[R1 AlphaMask + RegionHitTester<br/>core, Linux] --> R4
+  R2[R2 Placeholder art generator<br/>Linux] --> R3[R3 App catalog.json + strings<br/>Linux]
+  R3 --> R4[R4 Catalog loader, geometry,<br/>art lookup, mask cache]
+  R4 --> R5[R5 PartView + AlebrijeView ⛳]
+  R5 --> R6[R6 Shine effects + tokens]
+  R5 --> R7[R7 ImageExporter + encoding]
+  R5 --> R8[R8 Developer home + lab]
+  R6 --> R9[R9 M0 matrix + finish ⛳]
+  R7 --> R9
+  R8 --> R9
+```
+
+### Checkpoints
+| After | What must pass | What gets reviewed |
+|---|---|---|
+| **R5** | Cloud Mac: build with no warnings, pixel probes for the default alebrije in 3 poses | I check the first screenshots myself and continue if they look right; you see them at R9 |
+| **R9** | Cloud Mac: every test, both devices; Linux checks | **You** review the lab screenshots (SPEC-rendering §8 criterion 7) before the module is called done |
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Masking many SwiftUI layers is slow on old devices | Under 60 fps, slow saves | `.drawingGroup()`; masks cached; the timing test in R7; the real check on the oldest device is in `release-polish`. If too slow, flatten each part into one `CGImage` per style change instead (the API stays the same) |
+| Vector PDFs in the asset catalog render differently from what Linux shows | Probe tests fail on the Mac | Simple shapes only; R5 compares the Mac's masks with the generator's shapes at a few known points |
+| Anti-aliased region edges leave hairline gaps | Unpainted slivers | Line art strokes every region border, 1 px probe tolerance; the generator checks coverage with `pdftoppm` |
+| `ImageRenderer` output differs by scale or color space | Wrong thumbnail size or colors | Exporter sets the scale from the pixel size; tests check size, transparency and one known color |
+| Probe tests repeat the renderer's own math (a test that can't fail) | False confidence | Probes compare the rendered pixels with mask positions computed through `CreatureLayout` and the art, not through view code; at least one test checks a hand-measured point of the placeholder art |
+| Hit-test math in the view and the core disagree | Taps paint the wrong region | One conversion file (SPEC-rendering §2.3); UI test taps known points in every pose |
+
+## Out of this plan
+Screens 4–8, gestures, play animations, the photo frame, blinking, final art (SPEC-rendering §1 "Out of scope").
+
+---
+
+# Plan: `persistence` (M1) — saved data and image files
+
+> **Status:** Draft 2026-12-22, waiting for approval · **Spec:** [SPEC-persistence.md](../SPEC-persistence.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
+
+## Approach
+
+Most of what can go wrong here is order and failure handling, which doesn't need SwiftData to test. So the save and delete order (`SavePlan`) and the disk-full mapping go in the core first (P1), tested on Linux with fakes that fail at every step. Then the app side is a thin layer: models (P2), files (P3), then `Library` in two slices (P4 profiles, P5 alebrijes, photos and launch cleanup), each tested on the cloud Mac with an in-memory container and a temporary folder.
+
+It starts after `rendering`'s R3, so the two don't edit the same files at the same time; it doesn't need anything from `rendering` (thumbnails arrive as `Data`).
+
+### Dependency graph
+```mermaid
+graph LR
+  P1[P1 StorageError + SavePlan<br/>core, Linux] --> P4
+  P2[P2 SwiftData models + container] --> P4[P4 Library: profiles]
+  P3[P3 FileStore] --> P4
+  P4 --> P5[P5 Library: alebrijes, photos,<br/>cleanup, wiring ⛳]
+```
+
+### Checkpoints
+| After | What must pass | What gets reviewed |
+|---|---|---|
+| **P5** | Cloud Mac: every persistence test on both devices, including the relaunch test; Linux checks | Nothing visual: the module is done when the tests pass and the docs answer SPEC-persistence §8 criterion 5 |
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| SwiftData on iOS 17 vs 26 behaves differently (relationships, cascade) | Cascades or queries break on old iOS | Only plain features (cascade, `@Attribute(.unique)`, simple predicates); cascade tests; iOS 17 on a real device before release (`release-polish`) |
+| Swift 6 strict concurrency with `ModelContext` | Compile errors | `Library` is `@MainActor` and uses the main context; files are written in a detached task that only receives `Data` and paths |
+| A "disk full" can't be produced on the simulator | Untested error path | `FileStore` takes a small writer protocol; tests inject one that throws `ENOSPC` |
+| The store can't be opened after a bad migration | Children's work looks lost | Never delete the store; message screen; migrations get fixture tests when V2 arrives |
+
+## Out of this plan
+Screens and their messages, rendering images, sharing, iCloud (SPEC-persistence §1 "Out of scope").
 
 ---
 

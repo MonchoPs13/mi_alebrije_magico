@@ -1,6 +1,6 @@
 # Spec: `persistence` — saved profiles, alebrijes, photos and their image files
 
-> **Status:** Draft 2026-12-22, waiting for approval · **Milestone:** M1 · **Depends on:** `core-domain` (`ConfigCodec`, `FileLayout`, `OrphanFinder`, `NameValidator`, `ProfileRules`)
+> **Status:** Approved 2026-12-22 (defaults for every open question: thumbnail-update exception accepted, message when the store can't be opened, `nameKey` added) · **Milestone:** M1 · **Depends on:** `core-domain` (`ConfigCodec`, `FileLayout`, `OrphanFinder`, `NameValidator`, `ProfileRules`)
 > **Parent:** [SPEC.md](SPEC.md) §2 (capability map). Product rules come from the PDF, cited as "PDF §n".
 > Everything in `SPEC.md` (style, testing, docs, boundaries) applies here. This file only adds what is specific to this module.
 
@@ -145,7 +145,7 @@ No new commands. `make core-test`, `core-coverage`, `lint` on Linux; the cloud M
 
 ## 9. Open Questions
 
-Defaults apply if you approve without comments.
+All resolved 2026-12-22 with the defaults below.
 
 1. **The thumbnail-update exception** in §2.3 (same file name, replaced atomically). *Default: accept it.*
 2. **If the store can't be opened**, show a message and keep the store (§2.4), rather than starting empty. *Default: show the message.*
