@@ -9,12 +9,16 @@ import SwiftUI
 /// 1. each region's **fill color**, cut out by the region's mask (no color → white);
 /// 2. the region's **pattern**: the tile tinted with the pattern color (no color → white), repeated every 1/8
 ///    of the artboard, cut out by the same mask;
-/// 3. *(shine, task R6)*;
+/// 3. the region's **shine** (``Shine``), drawn in code and cut out by the same mask;
 /// 4. **shading**, multiplied at 20% opacity;
 /// 5. **line art**;
 /// 6. the part's **stickers** (``StickerLayer``).
 ///
 /// A missing image skips its layer (`ArtLibrary` reports it once).
+///
+/// Shine moves only while it can be seen and should: `animated` is on, Reduce Motion is off, the part has a
+/// shined region and the view is on screen (between `onAppear` and `onDisappear`). Otherwise the
+/// `TimelineView` is paused and shine shows its still frame.
 struct PartView: View {
     /// The pattern tile's size as a fraction of the artboard (SPEC-rendering §9: 1/8).
     static let patternTileFraction: CGFloat = 1 / 8
@@ -33,16 +37,34 @@ struct PartView: View {
     let bodyPart: PartDefinition
     /// Where colors come from.
     let catalog: Catalog
+    /// Whether shine may move.
+    var animated = true
     /// Where images come from.
     var art: ArtLibrary = .app
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isOnScreen = false
+
+    private var shineMoves: Bool {
+        animated && !reduceMotion && isOnScreen && styles.values.contains { $0.shineID != nil }
+    }
+
     var body: some View {
+        TimelineView(.animation(minimumInterval: nil, paused: !shineMoves)) { timeline in
+            let time = shineMoves ? timeline.date.timeIntervalSinceReferenceDate : nil
+            canvas(time: time)
+        }
+        .onAppear { isOnScreen = true }
+        .onDisappear { isOnScreen = false }
+    }
+
+    private func canvas(time: Double?) -> some View {
         Canvas { context, size in
             let side = min(size.width, size.height)
             let artboard = CGRect(x: 0, y: 0, width: side, height: side)
             let asset = part.asset(for: pose)
             for region in part.regions {
-                drawRegion(region, asset: asset, in: context, artboard: artboard)
+                drawRegion(region, asset: asset, in: context, artboard: artboard, time: time)
             }
             if let shading = art.image(AssetNames.shading(asset)) {
                 var shadingContext = context
@@ -57,8 +79,10 @@ struct PartView: View {
         }
     }
 
-    /// Fill and pattern of one region, cut out by its mask in a layer of their own.
-    private func drawRegion(_ region: String, asset: String, in context: GraphicsContext, artboard: CGRect) {
+    /// Fill, pattern and shine of one region, cut out by its mask in a layer of their own.
+    private func drawRegion(
+        _ region: String, asset: String, in context: GraphicsContext, artboard: CGRect, time: Double?
+    ) {
         guard let mask = art.image(AssetNames.mask(asset, region: region)) else { return }
         let style = styles[region] ?? RegionStyle()
         let fill = color(style.colorID)
@@ -76,6 +100,9 @@ struct PartView: View {
                         layer.draw(tile, in: CGRect(origin: origin, size: CGSize(width: tileSide, height: tileSide)))
                     }
                 }
+            }
+            if let shine = style.shineID {
+                Shine.draw(shine, in: layer, artboard: artboard, time: time)
             }
             // Keep only what lies under the mask's opaque pixels.
             layer.blendMode = .destinationIn

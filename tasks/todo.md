@@ -112,7 +112,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `R/AlebrijeView.swift`, `R/PartView.swift`, `R/StickerLayer.swift`, `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (+ a small pixel-reading helper), `Localizable.xcstrings`
   - Docs: module doc "Parts, layers and draw order", "Poses and stickers"; ADR 0012 (pixel probes instead of reference snapshots)
 
-- [ ] **R6 — Shine effects**
+- [~] **R6 — Shine effects** *(written 2026-12-22; waiting for its Mac run. As built: the file is `R/Shine.swift`, a drawing helper used inside `PartView`'s canvas rather than a separate view; stars repeat per quarter of the artboard so small regions get some)*
   - Acceptance: `gold`, `rainbow`, `stars` drawn with `TimelineView` + `Canvas`, clipped to the region, paused when `animated` is false, Reduce Motion is on, or off screen; still frames as in SPEC-rendering §2.4; colors come from new tokens (`shineGoldLight` `#F2C14E`, `shineGoldDark` `#B8860B`, `shineStar` white; rainbow uses existing category colors) added to `ColorToken` and generated with `make color-assets`.
   - Verify: Linux `make core-test` (new tokens have values), `make color-assets` (no diff after commit); cloud Mac: probe test that a shined region differs from its plain fill and stays inside the region; `ColorAssetTests` covers the new tokens
   - Files: `R/ShineView.swift`, `Core/Design/ColorToken.swift`, `Assets.xcassets/…colorset`, tests

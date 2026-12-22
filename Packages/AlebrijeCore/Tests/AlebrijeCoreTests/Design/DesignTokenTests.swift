@@ -37,13 +37,15 @@ struct ContrastTests {
 
 @Suite("Color tokens")
 struct ColorTokenTests {
-    @Test("Token values are the PDF §3 values, with red and pink adjusted for contrast")
+    @Test("Token values are the PDF §3 values (red and pink adjusted for contrast) plus the shine colors")
     func approvedValues() {
         let expected: [ColorToken: String] = [
             .bgNight: "#1A1F5C", .bgNightDeep: "#12153F", .marigold: "#FF8C1A",
             .verdeAvanzar: "#3CC43C", .rojoRegresar: "#D64126", .moradoJugar: "#8A3FD9",
             .coralGuardar: "#FF6B6B", .azulFotos: "#1E8FE6", .rosaMexicano: "#E11C7B",
             .turquesa: "#1FB5B5", .crema: "#FFF6E5", .white: "#FFFFFF",
+            // Shine colors, approved with SPEC-rendering (2026-12-22).
+            .shineGoldLight: "#F2C14E", .shineGoldDark: "#B8860B", .shineStar: "#FFFFFF",
         ]
         #expect(Set(expected.keys) == Set(ColorToken.allCases))
         for token in ColorToken.allCases {

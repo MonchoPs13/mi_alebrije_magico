@@ -20,7 +20,7 @@ struct AlebrijeView: View {
     let config: AlebrijeConfig
     /// The pose to draw it in.
     let pose: Pose
-    /// Whether shine effects move (task R6). Off for thumbnails and photos; Reduce Motion turns it off too.
+    /// Whether shine effects move. Off for thumbnails and photos; Reduce Motion turns it off too.
     var animated = true
     /// Whether the creature "breathes" while idle (PDF §5 Screens 1 and 4). Off by default.
     var breathing = false
@@ -61,7 +61,8 @@ struct AlebrijeView: View {
         }
         let stickers = showsStickers ? alebrije.config.stickers.filter { $0.part == slot } : []
         return PartView(
-            part: part, pose: pose, styles: styles, stickers: stickers, bodyPart: alebrije.body, catalog: catalog)
+            part: part, pose: pose, styles: styles, stickers: stickers, bodyPart: alebrije.body, catalog: catalog,
+            animated: animated)
     }
 
     /// "Alebrije: cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón", or "…sin alas…".
@@ -102,7 +103,9 @@ private struct BreathingIf: ViewModifier {
             RegionKey(part: .body, region: "base"): RegionStyle(colorID: "color_turquesa"),
             RegionKey(part: .body, region: "belly"): RegionStyle(
                 colorID: "color_amarillo", patternID: "pattern_puntos", patternColorID: "color_rosa_mexicano"),
-            RegionKey(part: .head, region: "base"): RegionStyle(colorID: "color_naranja_cempasuchil"),
+            RegionKey(part: .head, region: "base"): RegionStyle(colorID: "color_naranja_cempasuchil", shineID: "gold"),
+            RegionKey(part: .wings, region: "base"): RegionStyle(colorID: "color_morado", shineID: "stars"),
+            RegionKey(part: .tail, region: "base"): RegionStyle(shineID: "rainbow"),
         ],
         stickers: [Sticker(stickerID: "sticker_cempasuchil", part: .body, position: NormalizedPoint(x: 0.47, y: 0.6))]
     )

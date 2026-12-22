@@ -34,6 +34,12 @@ public enum ColorToken: String, CaseIterable, Sendable {
     case crema
     /// Label text on the darker button colors. Not in the PDF table; added for the contrast fix.
     case white
+    /// The light end of the Dorado shine and its sweeping band (PDF §5 Screen 5 names the effect, not the colors).
+    case shineGoldLight
+    /// The dark end of the Dorado shine.
+    case shineGoldDark
+    /// The twinkling stars of the Estrellitas shine.
+    case shineStar
 
     /// The color as `0xRRGGBB`.
     public var rgb: UInt32 {
@@ -50,6 +56,9 @@ public enum ColorToken: String, CaseIterable, Sendable {
         case .turquesa: 0x1FB5B5
         case .crema: 0xFFF6E5
         case .white: 0xFFFFFF
+        case .shineGoldLight: 0xF2C14E
+        case .shineGoldDark: 0xB8860B
+        case .shineStar: 0xFFFFFF
         }
     }
 
@@ -70,6 +79,7 @@ public enum ColorToken: String, CaseIterable, Sendable {
         switch self {
         case .bgNight, .bgNightDeep: .crema
         case .verdeAvanzar, .coralGuardar, .turquesa, .marigold, .azulFotos, .crema, .white: .bgNightDeep
+        case .shineGoldLight, .shineGoldDark, .shineStar: .bgNightDeep
         case .moradoJugar, .rojoRegresar, .rosaMexicano: .white
         }
     }

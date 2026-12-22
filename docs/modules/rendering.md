@@ -28,6 +28,7 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Geometry bridge | `MiAlebrije/Rendering/Geometry+CoreGraphics.swift` | `Affine2D.cgAffineTransform(side:)`, `NormalizedPoint(_:side:)`, `cgPoint(side:)` | ✅ R4 |
 | Art lookup and masks | `MiAlebrije/Rendering/ArtLibrary.swift`, `MaskCache.swift` | `ArtLibrary`, `MaskCache` | ✅ R4 |
 | Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | 🟡 R5, waiting for its Mac run |
+| Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | 🟡 R6, waiting for its Mac run |
 
 ## 3. How it works
 
@@ -79,7 +80,7 @@ AlebrijeView(config: draft.config, pose: .sitting, breathing: true)
 
 `AlebrijeView` resolves the config with the catalog (unknown IDs fall back to defaults, PDF §7), builds the `CreatureLayout`, and stacks one `PartView` per part in the draw order, each moved by its transform. The stack is flattened with `.drawingGroup()` (PDF §8). The view is square, transparent around the creature, and reads to VoiceOver as one image, "Alebrije: cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón" (or "…sin alas…"); a screen can replace that label with the alebrije's name.
 
-Options: `animated` (shine moves; R6), `breathing` (the idle pulse of PDF §5 Screens 1 and 4, still under Reduce Motion) and `showsStickers`.
+Options: `animated` (shine moves), `breathing` (the idle pulse of PDF §5 Screens 1 and 4, still under Reduce Motion) and `showsStickers`.
 
 ### Parts, layers and draw order
 
@@ -89,7 +90,7 @@ Each `PartView` is a `Canvas` on the part's own artboard that draws, bottom to t
 |---|---|---|
 | 1 | Fill | A rectangle of the region's catalog color (white if none), cut out by the region's mask (`destinationIn`) |
 | 2 | Pattern | The pattern tile as a template image tinted with the pattern color (white if none), repeated every 1/8 of the artboard, cut out by the same mask in the same layer |
-| 3 | Shine | R6 |
+| 3 | Shine | `Shine.draw` fills the artboard with the effect; the same mask cuts it out ([Shine](#shine)) |
 | 4 | Shading | `<asset>_shading`, multiplied at 20% opacity |
 | 5 | Line art | `<asset>_line` |
 | 6 | Stickers | `StickerLayer` |
@@ -97,6 +98,18 @@ Each `PartView` is a `Canvas` on the part's own artboard that draws, bottom to t
 Parts are stacked in `CreatureLayout.drawOrder`: `wings, body, head, tail`, unless the body's `zOrder` says otherwise (`body_ave` draws the tail first, behind the body).
 
 Paint colors are **content**, not design: they come from the catalog's `hex`, through `Color.content(_:)` in the design system, the only place allowed to build a color from numbers outside the color tokens.
+
+### Shine
+
+The three Brillo effects (PDF §5 Screen 5) are drawn in code by `Shine` into the region's layer, over the fill and pattern, so they always show, and cut out by the region's mask:
+
+| ID | Moving | Still frame | Colors |
+|---|---|---|---|
+| `gold` | Light and dark gold bands, with a light band sweeping across every 2.5 s | The band in the middle | `shineGoldLight`, `shineGoldDark`, `shineStar` |
+| `rainbow` | A rainbow gradient at 80% opacity, turning once every 12 s | The gradient left to right | rosaMexicano, marigold, verdeAvanzar, turquesa, azulFotos, moradoJugar |
+| `stars` | 12 four-point stars per quarter of the artboard (so small regions get some), each twinkling on its own phase every 1.8 s | All stars at full size | `shineStar` |
+
+Each `PartView` sits in a `TimelineView(.animation)` that is **paused** unless `animated` is on, Reduce Motion is off (PDF §11), the part has a shined region, and the view is on screen (`onAppear`/`onDisappear`; PDF §8). Paused, shine draws its still frame, which is also what thumbnails and photos use (`animated: false`). The periods, star spots and sizes are constants at the top of `Shine.swift`.
 
 ### Poses and stickers
 
@@ -126,6 +139,8 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 | Replace a placeholder with final art | Add the image set with the same name to `Art.xcassets` (Xcode writes `"author": "xcode"`), update the part's anchors, attach and pivot in `catalog.json` | `make placeholder-art`, `make catalog-check`, Mac run |
 | Change a placeholder part's shape or geometry | `scripts/make-placeholder-art.py` (shapes, `GEOMETRY`, `*_ANCHORS`, `*_POSES`); copy the numbers it prints into `catalog.json` | `make placeholder-art` |
 | Add a layer to every part | `PartView` (keep the PDF §6 order) and the table above | Mac run (`AlebrijeProbeTests`) |
+| Change how a shine looks or moves | The constants and drawing in `Shine.swift`; colors in `ColorToken` + `make color-assets` (ask first for color values) | Mac run (`shineStaysInside`) |
+| Add a shine effect | A case in `Shine.draw`, its ID in `ShineDefinition.builtInIDs` (core) and `catalog.json`, `thumb_<id>` art, a `catalog.<id>` name | `make core-test`, `make catalog-check`, Mac run |
 | Change the pattern tile size or shading opacity | `PartView.patternTileFraction`, `PartView.shadingOpacity` (ask first: the art team draws for them) | Mac run |
 | Change how far an outline tap looks for a region | `RegionHitTester.outlineSearchRadius` (ask first: it changes what children's taps do) | `make core-test` |
 
@@ -145,4 +160,4 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 | Hit-testing | `AlebrijeCoreTests/Rendering/RegionHitTesterTests.swift` | Regions in all 3 poses, empty space, the top part wins, `zOrder` changes the winner, touches go through rotations and offsets (sitting tail, flying head), wings never read when there are none, parts without masks skipped, the 0.5 threshold, outline taps pick the nearest region, a bare outline hides what's below |
 | Catalog, art and geometry in the app | `MiAlebrijeTests/Rendering/CatalogLoaderTests.swift` (Mac) | The bundled catalog decodes with no errors and every image it needs exists; a bundle without `catalog.json` reports it; artboard and point transforms agree, including rotations |
 | Mask cache | `MiAlebrijeTests/Rendering/MaskCacheTests.swift` (Mac) | Masks are 256 × 256 and match their region's shape, row 0 at the top; line art traces the outline; the cache serves repeats; `prepare` builds every mask; hit-testing on the real masks finds the belly in every pose |
-| Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label. Each render is attached to the results |
+| Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label; each shine changes its region and stays inside it. Each render is attached to the results |

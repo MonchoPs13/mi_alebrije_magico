@@ -155,6 +155,39 @@ struct AlebrijeProbeTests {
             "showsStickers: false still shows \(hidden.pixel(at: onScreen))")
     }
 
+    @Test("Shine changes its region and stays inside it", arguments: ["gold", "rainbow", "stars"])
+    func shineStaysInside(shine: String) throws {
+        let pose = Pose.sitting
+        let belly = RegionKey(part: .body, region: "belly")
+        var plain = Self.felino
+        plain.regions[belly] = RegionStyle(colorID: "color_turquesa")
+        var shined = plain
+        shined.regions[belly]?.shineID = shine
+        let before = try render(plain, pose: pose, name: "shine-none")
+        let after = try render(shined, pose: pose, name: "shine-\(shine)")
+
+        let alebrije = catalog.resolve(shined)
+        let layout = CreatureLayout(alebrije, pose: pose)
+        let mask = try #require(masks.mask(asset: alebrije.body.asset(for: pose), layer: .region("belly")))
+        var changed = 0
+        var outside: [String] = []
+        for row in 0..<after.height {
+            for column in 0..<after.width {
+                let old = before.pixel(column: column, row: row)
+                let new = after.pixel(column: column, row: row)
+                let difference = max(abs(old.red - new.red), abs(old.green - new.green), abs(old.blue - new.blue))
+                guard difference > 24 else { continue }
+                changed += 1
+                let point = try #require(layout.pointInPart(after.point(column: column, row: row), slot: .body))
+                if !mask.covers(point, within: Self.edgeTolerance) {
+                    outside.append("(\(column), \(row))")
+                }
+            }
+        }
+        #expect(changed >= 10, "\(shine) changed only \(changed) pixels")
+        #expect(outside.isEmpty, "\(shine) drew outside the belly at \(outside.prefix(8))")
+    }
+
     @Test("VoiceOver reads the part names")
     func accessibilityLabel() {
         #expect(

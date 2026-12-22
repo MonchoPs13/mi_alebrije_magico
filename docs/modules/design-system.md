@@ -68,7 +68,7 @@ There are no permission keys (`NS…UsageDescription`), and a unit test fails if
 
 ### Colors
 
-Twelve named colors: the eleven from PDF §3 plus `white` for labels. The values live in the core package ([ADR 0009](../adr/0009-color-tokens-in-core.md)), so the contrast rule is tested on Linux, and the Xcode color sets are generated from them.
+Fifteen named colors: the eleven from PDF §3, `white` for labels, and three shine colors the renderer draws the Brillo effects with (`shineGoldLight` `#F2C14E`, `shineGoldDark` `#B8860B`, `shineStar` white; the PDF names the effects but not their colors; approved with SPEC-rendering on 2026-12-22). The values live in the core package ([ADR 0009](../adr/0009-color-tokens-in-core.md)), so the contrast rule is tested on Linux, and the Xcode color sets are generated from them.
 
 ```mermaid
 flowchart LR
@@ -102,6 +102,7 @@ flowchart LR
 | rosaMexicano `#E11C7B` | white | 4.51 | PDF value `#E6338A` gave 4.03 |
 | bgNight, bgNightDeep | crema `#FFF6E5` | ≥ 14 | Body text and messages |
 | crema, white | navy | ≥ 16 | Text fields, toasts |
+| shineGoldLight `#F2C14E`, shineGoldDark `#B8860B`, shineStar | navy | 10.39, 5.36, ≥ 16 | Shine effects; they carry no labels today, but the rule covers every token |
 
 The illustrator confirms the final values (PDF §3). Any change goes through the test, which fails if a label drops below 4.5:1.
 
