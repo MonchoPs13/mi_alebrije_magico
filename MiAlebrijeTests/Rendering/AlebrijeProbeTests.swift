@@ -91,14 +91,14 @@ struct AlebrijeProbeTests {
                     // The first point well inside the region, off the outline, that no part drawn above covers. Thin
                     // diagonal shapes (body_ave's legs in flight) have no pixel 2 px clear of the outline, so 1 px is
                     // the fallback.
-                    let visible = [Self.edgeTolerance, 1].lazy.compactMap { radius in
-                        mask.solidPoints(radius: radius).lazy
-                            .map { toCreature.applying(to: $0) }
-                            .first { point in
-                                parts[slot]?.coverage(at: point, radius: radius) == .inside
-                                    && above.allSatisfy { parts[$0]?.coverage(at: point) == .outside }
-                            }
-                    }.first
+                    var visible: NormalizedPoint?
+                    for radius in [Self.edgeTolerance, 1] where visible == nil {
+                        visible = mask.firstSolidPoint(radius: radius) { inPart in
+                            let point = toCreature.applying(to: inPart)
+                            return parts[slot]?.coverage(at: point, radius: radius) == .inside
+                                && above.allSatisfy { parts[$0]?.coverage(at: point) == .outside }
+                        }.map { toCreature.applying(to: $0) }
+                    }
                     let label = "\(Self.name(config)) \(pose) \(part.id).\(region)"
                     guard let point = visible else {
                         Issue.record("\(label): no visible point to tap")
@@ -356,14 +356,28 @@ extension AlphaMask {
     /// Points well inside the mask (every pixel within `radius` fully opaque), every other pixel, top to bottom.
     func solidPoints(radius: Int) -> [NormalizedPoint] {
         var points: [NormalizedPoint] = []
+        _ = firstSolidPoint(radius: radius) { point in
+            points.append(point)
+            return false
+        }
+        return points
+    }
+
+    /// The first point well inside the mask, scanning like ``solidPoints(radius:)``, that passes `test`. It stops
+    /// there, so the tap probe doesn't scan every pixel of every region (it took 7 minutes on the cloud Mac).
+    /// - Parameters:
+    ///   - radius: How many pixels around the point must be fully opaque.
+    ///   - test: Whether the point is the one wanted.
+    /// - Returns: The point, or `nil` if none passes.
+    func firstSolidPoint(radius: Int, where test: (NormalizedPoint) -> Bool) -> NormalizedPoint? {
         for row in stride(from: 0, to: height, by: 2) {
             for column in stride(from: 0, to: width, by: 2) {
                 let point = NormalizedPoint(
                     x: (Double(column) + 0.5) / Double(width), y: (Double(row) + 0.5) / Double(height))
-                if isSolid(at: point, within: radius) { points.append(point) }
+                if isSolid(at: point, within: radius) && test(point) { return point }
             }
         }
-        return points
+        return nil
     }
 
     /// The middle of the mask's opaque pixels.

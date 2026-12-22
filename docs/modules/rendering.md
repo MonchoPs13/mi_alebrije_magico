@@ -145,7 +145,7 @@ A tap must paint the region the child sees under their finger (PDF §6 "On tap�
 5. **The outline rule.** If no region is there but the part's **line art** is (the thick dark outline drawn over every border), the child is aiming at that part: the tester looks outward in rings of mask pixels, up to 3 pixels (about 1.2% of the artboard, the width of the outline), and returns the nearest region it finds. Ties go top to bottom, then left to right, so the answer is always the same. If there's no region that close (a whisker or a detail sticking out), the tap paints nothing: the outline hides whatever is below it. This rule is our addition to the PDF (SPEC-rendering §10).
 6. A part whose masks aren't available is skipped. Nothing at all → `nil`.
 
-On screen, `RegionHitTester.region(at:side:in:pose:)` (app) takes the touch in the `AlebrijeView`'s own points and its side, converts it with the geometry bridge, and answers from `MaskCache.shared`.
+On screen, `RegionHitTester.region(at:side:in:pose:)` (app) takes the touch in the `AlebrijeView`'s own points and its side, converts it with the geometry bridge, and answers from `MaskCache.shared`. Take the touch on a plain overlay of the same size (`.overlay { Color.clear.contentShape(Rectangle()).onTapGesture(coordinateSpace: .local) { … } }`), as the rendering lab does, not with a gesture on `AlebrijeView` itself: its parts are full-size views moved with `transformEffect`, and on the cloud Mac a tap on them came back in a part's coordinates (the lab painted the tail when the belly was tapped).
 
 The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, where `asset` is `part.asset(for: pose)` (body art differs per pose; other parts use their ID) and `layer` is `.region(name)` or `.lineArt`. The app answers from its mask cache; tests answer with rectangles drawn into masks.
 
@@ -187,6 +187,7 @@ It's the quickest way to check new art by hand: add the image sets, run the app,
 - Masks are **per asset**: a body's three poses have three sets of masks with the same region names, so the same `RegionKey` paints the same area in every pose.
 - Only `Geometry+CoreGraphics.swift` converts between artboard fractions and points.
 - `AlebrijeView` never reads `CatalogLoader.app` directly; it uses the environment, so previews and tests can swap the catalog.
+- Taps for painting come from a plain overlay, never from a gesture on `AlebrijeView` ([Hit-testing](#hit-testing)).
 - The threshold is strictly **above** 0.5: a mask value of 128/255 counts, 127/255 doesn't.
 
 ## 7. Tests
