@@ -129,7 +129,7 @@ let png = try await Task.detached { try ImageEncoding.png(image) }.value  // off
 - `ImageExporter.thumbnail(for:catalog:)`: the gallery thumbnail, **512 × 512** px, De pie, shine still (`animated: false`), transparent around the creature (PDF §6 "Thumbnails").
 - `ImageExporter.render(_:pixelSize:)`: any view at an **exact pixel size**. The view is laid out at that size in points and rendered at scale 1, so the screen's scale never changes the file (the 1080 × 1440 photo of PDF §5 Screen 7).
 - Both run on the main actor, because `ImageRenderer` does, and return a `RenderedImage`: a `CGImage` wrapped as `Sendable` (it never changes after it's made) so it can go to a background task under strict concurrency.
-- `ImageEncoding.png(_:)` (thumbnails; keeps transparency) and `.jpeg(_:quality:)` (photos, quality 0.85) use ImageIO and are `nonisolated`, so encoding and writing happen off the main actor (PDF §8).
+- `ImageEncoding.png(_:)` (thumbnails; keeps transparency) and `.jpeg(_:quality:)` (photos, quality 0.9, PDF §7) use ImageIO and are `nonisolated`, so encoding and writing happen off the main actor (PDF §8).
 - **Speed:** PDF §12 allows 500 ms to save an alebrije with its thumbnail. `ImageExporterTests` fails if the render plus PNG encode takes 250 ms or more on the simulator, leaving the rest for writing; the oldest real device is checked in `release-polish`.
 
 ### Hit-testing

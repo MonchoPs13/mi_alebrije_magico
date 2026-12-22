@@ -148,7 +148,7 @@ Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#pla
   - Files: `Core/Storage/StorageError.swift`, `Core/Storage/SavePlan.swift`, `CoreTests/Storage/…`
   - Docs: start `docs/modules/persistence.md` (template, "Save and delete order")
 
-- [ ] **P2 — SwiftData models and the container**
+- [~] **P2 — SwiftData models and the container** *(written 2026-12-22; waiting for its Mac run. As built: `PersistenceController.makeContainer()` (Application Support) and `makeContainer(at:)`; `inMemory()` for tests; iCloud sync off)*
   - Acceptance: `Profile` (+ `nameKey`), `Alebrije` (`config` through `ConfigCodec` with fallback), `Photo` as `SchemaV1` in a `VersionedSchema`; empty `MigrationPlan`; `PersistenceController.makeContainer(at:)` and `.preview`; shared `FetchDescriptor`s.
   - Verify (cloud Mac): `ModelTests` (cascade deletes rows; photos keep `alebrijeName`; unreadable `configData` gives the default design; an on-disk container opened twice keeps a profile); Linux `make lint`
   - Files: `P/Models/…`, `P/Schema/…`, `P/PersistenceController.swift`, `P/Queries.swift`, `MiAlebrijeTests/Persistence/ModelTests.swift`

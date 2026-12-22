@@ -8,8 +8,8 @@ import UniformTypeIdentifiers
 ///
 /// Uses ImageIO directly rather than `UIImage`, so nothing here needs the main thread.
 nonisolated enum ImageEncoding {
-    /// The JPEG quality photos are saved with: small files without visible blocks.
-    static let photoQuality = 0.85
+    /// The JPEG quality photos are saved with (PDF §7: "quality 0.9").
+    static let photoQuality = 0.9
 
     /// Why an image couldn't be encoded.
     enum EncodingError: Error {

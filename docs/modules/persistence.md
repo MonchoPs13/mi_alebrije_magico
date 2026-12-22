@@ -19,8 +19,25 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 |---|---|---|---|
 | Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
+| Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | 🟡 P2, waiting for its Mac run |
 
 ## 3. How it works
+
+### Schema
+
+Three SwiftData models (PDF §7), nested in `SchemaV1` with an empty `MigrationPlan` ([guide](../guides/change-the-data-model.md#changing-the-swiftdata-models)):
+
+| Model | Fields | Notes |
+|---|---|---|
+| `Profile` | `id` (unique), `name` (1–12), `nameKey`, `avatarID`, `createdAt`, `lastUsedAt`, `alebrijes`, `photos` | `nameKey` is the name folded by `NameValidator.fold` (no case, no accents), so a duplicate ("Sofía" / "sofia") is found with a query; not in the PDF. Deleting a profile deletes its alebrijes and photos (cascade) |
+| `Alebrije` | `id` (unique), `name` (1–15), `configData`, `thumbnailPath`, `createdAt`, `updatedAt`, `owner` | `config` reads `configData` with `ConfigCodec`; unreadable data gives the catalog's default alebrije and an error in the log, never a crash (PDF §7) |
+| `Photo` | `id` (unique), `imagePath`, `thumbnailPath`, `alebrijeName`, `sceneID`, `createdAt`, `owner` | No link to the alebrije: it keeps a copy of the name and survives the alebrije's deletion (PDF §5 Screen 8) |
+
+Paths are relative to Application Support and always come from `FileLayout` (core): `Thumbnails/<id>.png`, `Photos/<id>.jpg`, `Photos/<id>_thumb.jpg`.
+
+**The container.** `PersistenceController.makeContainer()` opens `Application Support/MiAlebrije.store` with the schema and migration plan, never synced to iCloud. Tests use `PersistenceController.inMemory()`, or `makeContainer(at:)` on a temporary folder; previews use `PersistenceController.preview` (one profile, one alebrije).
+
+**Lists.** Screens read with `@Query` and the shared fetches in `Queries`, so every list sorts the same way: `Queries.profiles` (most recently used first), `Queries.alebrijes(of:)` (most recently saved first), `Queries.photos(of:)` (newest first), and `Queries.profile(nameKey:)` for the duplicate-name check.
 
 ### Save and delete order
 
@@ -60,6 +77,8 @@ try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id)
 
 | To… | Change | Then run |
 |---|---|---|
+| Add a field to `Profile`, `Alebrije` or `Photo` | The model file; a default value for old rows; [guide](../guides/change-the-data-model.md#changing-the-swiftdata-models) (ask first) | Mac run (`ModelTests`) |
+| Add a sorted list for a screen | A fetch in `Queries` | Mac run |
 | Add a saved operation that writes files | A function in `SavePlan` (files first, then rows; undo in reverse) and its failure tests in `SavePlanTests` | `make core-test` |
 
 ## 6. Invariants and gotchas
@@ -74,3 +93,4 @@ try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id)
 | Save order | `AlebrijeCoreTests/Storage/SavePlanTests.swift` | Every operation with a failure at each step: no file without a row, no row without its file; the update exception; guest save keeps neither; a file that can't be removed is left for cleanup |
 | Errors | `AlebrijeCoreTests/Storage/SavePlanTests.swift` › StorageError | `ENOSPC`, Cocoa 640, wrapped errors, `POSIXError`, `CocoaError` all give `.noSpace`; others give `.writeFailed`; message keys |
 | File names and orphans | `AlebrijeCoreTests/Storage/StorageTests.swift` | `FileLayout` paths and `OrphanFinder` (built in `core-domain`) |
+| Models | `MiAlebrijeTests/Persistence/ModelTests.swift` (Mac) | Cascade deletes; photos keep the alebrije's name; unreadable design gives the default; paths and `nameKey`; the shared queries filter and sort; a store on disk opened twice keeps a profile (relaunch) |
