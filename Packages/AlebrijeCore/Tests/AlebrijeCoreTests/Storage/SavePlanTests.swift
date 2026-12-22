@@ -3,8 +3,8 @@ import Testing
 
 @testable import AlebrijeCore
 
-/// A disk in memory whose writes and deletes can fail at chosen paths.
-private final class FakeDisk: FileSteps {
+/// A disk in memory whose writes and deletes can fail at chosen paths. Each test uses it from one task at a time.
+private final class FakeDisk: FileSteps, @unchecked Sendable {
     var files: [String: Data] = [:]
     var failingWrites: Set<String> = []
     var failingRemoves: Set<String> = []
@@ -47,73 +47,83 @@ struct SaveAlebrijeTests {
     static let old = Data([0])
 
     @Test("Success: the thumbnail and the row are both saved")
-    func success() throws {
+    func success() async throws {
         let disk = FakeDisk()
         let rows = FakeRows()
-        try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) { rows.insert("a") }
+        try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+            rows.insert("a")
+        }
         #expect(disk.files == [Self.path: Self.new])
         #expect(rows.saved == ["a"])
     }
 
     @Test("The thumbnail write fails: nothing is saved and no row is staged")
-    func writeFails() {
+    func writeFails() async {
         let disk = FakeDisk()
         disk.failingWrites = [Self.path]
         let rows = FakeRows()
-        #expect(throws: StorageError.noSpace) {
-            try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) { rows.insert("a") }
+        await #expect(throws: StorageError.noSpace) {
+            try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+                rows.insert("a")
+            }
         }
         #expect(disk.files.isEmpty)
         #expect(rows.saved.isEmpty && rows.staged == nil)
     }
 
     @Test("The row fails on a new alebrije: its thumbnail is deleted again")
-    func rowFailsOnNew() {
+    func rowFailsOnNew() async {
         let disk = FakeDisk()
         let rows = FakeRows()
         rows.failsToSave = true
-        #expect(throws: StorageError.writeFailed) {
-            try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) { rows.insert("a") }
+        await #expect(throws: StorageError.writeFailed) {
+            try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+                rows.insert("a")
+            }
         }
         #expect(disk.files.isEmpty)
         #expect(rows.saved.isEmpty && rows.staged == nil)
     }
 
     @Test("Updating: a failed write keeps the old thumbnail and row")
-    func updateWriteFails() {
+    func updateWriteFails() async {
         let disk = FakeDisk()
         disk.files = [Self.path: Self.old]
         disk.failingWrites = [Self.path]
         let rows = FakeRows()
         rows.saved = ["a"]
-        #expect(throws: StorageError.self) {
-            try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) { rows.insert("a") }
+        await #expect(throws: StorageError.self) {
+            try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+                rows.insert("a")
+            }
         }
         #expect(disk.files == [Self.path: Self.old])
         #expect(rows.saved == ["a"])
     }
 
     @Test("Updating: if the row fails, the file stays (the accepted exception: newer picture, older design)")
-    func updateRowFails() {
+    func updateRowFails() async {
         let disk = FakeDisk()
         disk.files = [Self.path: Self.old]
         let rows = FakeRows()
         rows.saved = ["a"]
         rows.failsToSave = true
-        #expect(throws: StorageError.self) {
-            try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) { rows.insert("a") }
+        await #expect(throws: StorageError.self) {
+            try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+                rows.insert("a")
+            }
         }
         #expect(disk.files == [Self.path: Self.new], "the row still owns a file, so none is orphaned or missing")
         #expect(rows.saved == ["a"] && rows.staged == nil)
     }
 
     @Test("Guest saves: creating the profile and the alebrije in one step keeps neither when the row fails")
-    func createProfileAndSave() {
+    func createProfileAndSave() async {
         let disk = FakeDisk()
         let rows = FakeRows()
         rows.failsToSave = true
-        #expect(throws: StorageError.self) {
-            try SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
+        await #expect(throws: StorageError.self) {
+            try await SavePlan.saveAlebrije(thumbnail: Self.new, at: Self.path, files: disk, rows: rows) {
                 rows.insert("profile", "a")
             }
         }
@@ -129,23 +139,23 @@ struct SavePhotoTests {
     static let image = FileLayout.photo(id)
     static let thumbnail = FileLayout.photoThumbnail(id)
 
-    private func save(disk: FakeDisk, rows: FakeRows) throws(StorageError) {
-        try SavePlan.savePhoto(
+    private func save(disk: FakeDisk, rows: FakeRows) async throws(StorageError) {
+        try await SavePlan.savePhoto(
             image: Data([1]), at: Self.image, thumbnail: Data([2]), at: Self.thumbnail, files: disk, rows: rows
         ) { rows.insert("photo") }
     }
 
     @Test("Success: both images and the row")
-    func success() throws {
+    func success() async throws {
         let disk = FakeDisk()
         let rows = FakeRows()
-        try save(disk: disk, rows: rows)
+        try await save(disk: disk, rows: rows)
         #expect(Set(disk.files.keys) == [Self.image, Self.thumbnail])
         #expect(rows.saved == ["photo"])
     }
 
     @Test("A failure at any step leaves no file and no row", arguments: Step.allCases)
-    func failure(at step: Step) {
+    func failure(at step: Step) async {
         let disk = FakeDisk()
         let rows = FakeRows()
         switch step {
@@ -153,7 +163,7 @@ struct SavePhotoTests {
         case .thumbnail: disk.failingWrites = [Self.thumbnail]
         case .row: rows.failsToSave = true
         }
-        #expect(throws: StorageError.self) { try save(disk: disk, rows: rows) }
+        await #expect(throws: StorageError.self) { try await save(disk: disk, rows: rows) }
         #expect(disk.files.isEmpty, "left behind: \(disk.files.keys.sorted())")
         #expect(rows.saved.isEmpty && rows.staged == nil)
     }
@@ -172,9 +182,9 @@ struct DeleteTests {
     }
 
     @Test("Success: the rows go first, then the files")
-    func success() throws {
+    func success() async throws {
         let (disk, rows) = setUp()
-        let left = try SavePlan.delete(files: Self.paths, from: disk, rows: rows) {
+        let left = try await SavePlan.delete(files: Self.paths, from: disk, rows: rows) {
             rows.delete("profile", "a", "photo")
         }
         #expect(rows.saved.isEmpty)
@@ -183,21 +193,21 @@ struct DeleteTests {
     }
 
     @Test("The rows can't be saved: nothing changes, files included")
-    func rowFails() {
+    func rowFails() async {
         let (disk, rows) = setUp()
         rows.failsToSave = true
-        #expect(throws: StorageError.self) {
-            try SavePlan.delete(files: Self.paths, from: disk, rows: rows) { rows.delete("a") }
+        await #expect(throws: StorageError.self) {
+            try await SavePlan.delete(files: Self.paths, from: disk, rows: rows) { rows.delete("a") }
         }
         #expect(rows.saved == ["profile", "a", "photo"] && rows.staged == nil)
         #expect(Set(disk.files.keys) == Set(Self.paths))
     }
 
     @Test("A file that can't be removed is left for cleanup; the delete still happened")
-    func fileFails() throws {
+    func fileFails() async throws {
         let (disk, rows) = setUp()
         disk.failingRemoves = [Self.paths[1]]
-        let left = try SavePlan.delete(files: Self.paths, from: disk, rows: rows) { rows.delete("a", "photo") }
+        let left = try await SavePlan.delete(files: Self.paths, from: disk, rows: rows) { rows.delete("a", "photo") }
         #expect(rows.saved == ["profile"])
         #expect(left == [Self.paths[1]])
         #expect(Set(disk.files.keys) == [Self.paths[1]])

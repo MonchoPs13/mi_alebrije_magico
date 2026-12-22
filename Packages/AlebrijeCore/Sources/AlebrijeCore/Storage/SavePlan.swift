@@ -2,22 +2,23 @@ import Foundation
 
 /// The file side of a save or delete: image files by path relative to the storage root (``FileLayout``).
 ///
-/// The app answers with its `FileStore`; core tests answer with a fake disk that can fail any step.
-public protocol FileSteps {
+/// The app answers with its `FileStore`, whose `async` methods run off the main actor (PDF §8: "writing in a
+/// background task"); core tests answer with a fake disk that can fail any step.
+public protocol FileSteps: Sendable {
     /// Whether a file is there.
     /// - Parameter path: Relative path.
     /// - Returns: `true` if it exists.
-    func fileExists(_ path: String) -> Bool
+    func fileExists(_ path: String) async -> Bool
     /// Writes a whole file atomically: a failed write leaves any old file as it was.
     /// - Parameters:
     ///   - data: The file's bytes.
     ///   - path: Relative path; folders are created.
     /// - Throws: A ``StorageError``.
-    func write(_ data: Data, to path: String) throws(StorageError)
+    func write(_ data: Data, to path: String) async throws(StorageError)
     /// Deletes a file. A file that isn't there is fine.
     /// - Parameter path: Relative path.
     /// - Throws: A ``StorageError``.
-    func remove(_ path: String) throws(StorageError)
+    func remove(_ path: String) async throws(StorageError)
 }
 
 /// The database side: rows are changed in memory first (staged), then saved in one go.
@@ -39,10 +40,11 @@ public protocol RowSteps {
 /// removes. Never a row pointing to a missing image.
 ///
 /// Row changes are passed as a `stage` closure that the plan calls only after the files are in place, so a failed
-/// file step never leaves staged rows behind.
+/// file step never leaves staged rows behind. The plan runs on the caller's actor (`isolation`), so `stage` and the
+/// row steps stay with the model context on the main actor, while file steps hop off it.
 ///
 /// ```swift
-/// try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id), files: store, rows: context) {
+/// try await SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id), files: store, rows: rows) {
 ///     context.insert(alebrije)
 /// }
 /// ```
@@ -58,6 +60,7 @@ public enum SavePlan {
     ///   - path: Where it goes, `FileLayout.thumbnail(alebrije:)`.
     ///   - files: The file system.
     ///   - rows: The database.
+    ///   - isolation: The caller's actor, where rows are staged and saved.
     ///   - stage: Inserts or updates the rows, without saving.
     /// - Throws: The ``StorageError`` of the step that failed, after undoing what was done.
     public static func saveAlebrije(
@@ -65,16 +68,17 @@ public enum SavePlan {
         at path: String,
         files: some FileSteps,
         rows: some RowSteps,
+        isolation: isolated (any Actor)? = #isolation,
         stage: () -> Void
-    ) throws(StorageError) {
-        let replacesFile = files.fileExists(path)
-        try files.write(thumbnail, to: path)
+    ) async throws(StorageError) {
+        let replacesFile = await files.fileExists(path)
+        try await files.write(thumbnail, to: path)
         stage()
         do {
             try rows.save()
         } catch {
             rows.discardChanges()
-            if !replacesFile { try? files.remove(path) }
+            if !replacesFile { try? await files.remove(path) }
             throw StorageError.from(error)
         }
     }
@@ -88,6 +92,7 @@ public enum SavePlan {
     ///   - thumbnailPath: `FileLayout.photoThumbnail(_:)`.
     ///   - files: The file system.
     ///   - rows: The database.
+    ///   - isolation: The caller's actor, where rows are staged and saved.
     ///   - stage: Inserts the row, without saving.
     /// - Throws: The ``StorageError`` of the step that failed, after undoing what was done.
     public static func savePhoto(
@@ -97,13 +102,14 @@ public enum SavePlan {
         at thumbnailPath: String,
         files: some FileSteps,
         rows: some RowSteps,
+        isolation: isolated (any Actor)? = #isolation,
         stage: () -> Void
-    ) throws(StorageError) {
-        try files.write(image, to: imagePath)
+    ) async throws(StorageError) {
+        try await files.write(image, to: imagePath)
         do {
-            try files.write(thumbnail, to: thumbnailPath)
+            try await files.write(thumbnail, to: thumbnailPath)
         } catch {
-            try? files.remove(imagePath)
+            try? await files.remove(imagePath)
             throw StorageError.from(error)
         }
         stage()
@@ -111,8 +117,8 @@ public enum SavePlan {
             try rows.save()
         } catch {
             rows.discardChanges()
-            try? files.remove(imagePath)
-            try? files.remove(thumbnailPath)
+            try? await files.remove(imagePath)
+            try? await files.remove(thumbnailPath)
             throw StorageError.from(error)
         }
     }
@@ -126,6 +132,7 @@ public enum SavePlan {
     ///   - paths: The files the deleted rows own.
     ///   - files: The file system.
     ///   - rows: The database.
+    ///   - isolation: The caller's actor, where rows are staged and saved.
     ///   - stage: Deletes the rows, without saving.
     /// - Returns: Paths that couldn't be removed (cleanup will).
     /// - Throws: The ``StorageError`` of the row step, with nothing changed.
@@ -134,8 +141,9 @@ public enum SavePlan {
         files paths: [String],
         from files: some FileSteps,
         rows: some RowSteps,
+        isolation: isolated (any Actor)? = #isolation,
         stage: () -> Void
-    ) throws(StorageError) -> [String] {
+    ) async throws(StorageError) -> [String] {
         stage()
         do {
             try rows.save()
@@ -143,13 +151,14 @@ public enum SavePlan {
             rows.discardChanges()
             throw StorageError.from(error)
         }
-        return paths.filter { path in
+        var leftOver: [String] = []
+        for path in paths {
             do {
-                try files.remove(path)
-                return false
+                try await files.remove(path)
             } catch {
-                return true
+                leftOver.append(path)
             }
         }
+        return leftOver
     }
 }

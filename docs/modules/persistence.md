@@ -19,6 +19,7 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 |---|---|---|---|
 | Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
+| Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | 🟡 P3, waiting for its Mac run |
 | Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | 🟡 P2, waiting for its Mac run |
 
 ## 3. How it works
@@ -56,10 +57,30 @@ Every save and delete runs through `SavePlan` (core, tested on Linux). It knows 
 **Row changes are staged in a closure** the plan calls only after the files are in place:
 
 ```swift
-try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id), files: store, rows: context) {
+try await SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id), files: store, rows: rows) {
     context.insert(alebrije)
 }
 ```
+
+The plan runs on the caller's actor (its `isolation` parameter defaults to `#isolation`): called from `Library` on the main actor, `stage` and the row steps run there with the model context, and each `await` on a file step hops to the background, where `FileStore` writes (PDF §8).
+
+### Files on disk
+
+`FileStore` keeps the image files under a root folder: Application Support in the app (`PersistenceController.applicationSupport()`), a temporary folder in tests.
+
+```
+Application Support/
+├── MiAlebrije.store (+ -wal, -shm)   SwiftData; FileStore never touches it
+├── Thumbnails/<alebrije id>.png      512 × 512, transparent
+└── Photos/<photo id>.jpg             1080 × 1440, quality 0.9
+          <photo id>_thumb.jpg        480 × 640
+```
+
+- `write(_:to:)` writes atomically (`Data.write(options: .atomic)`: a temporary file moved in place), creating the folder. A failed write leaves the old file as it was.
+- `remove(_:)` deletes a file; one that's already gone is fine.
+- `imageFiles()` lists `Thumbnails/` and `Photos/` for the orphan cleanup; `removeImageFolders()` deletes both ("Borrar todo"). Neither ever looks at the store.
+- Its methods are `async` and belong to no actor, so they run in the background even when `Library` calls them from the main actor (PDF §8). `FileStoreTests` checks the thread.
+- Every error goes through `StorageError.from`, so a full disk is `.noSpace`. The writing itself is behind the `FileWriting` protocol; tests inject a writer that reports `ENOSPC`.
 
 ### Errors
 
@@ -93,4 +114,5 @@ try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id)
 | Save order | `AlebrijeCoreTests/Storage/SavePlanTests.swift` | Every operation with a failure at each step: no file without a row, no row without its file; the update exception; guest save keeps neither; a file that can't be removed is left for cleanup |
 | Errors | `AlebrijeCoreTests/Storage/SavePlanTests.swift` › StorageError | `ENOSPC`, Cocoa 640, wrapped errors, `POSIXError`, `CocoaError` all give `.noSpace`; others give `.writeFailed`; message keys |
 | File names and orphans | `AlebrijeCoreTests/Storage/StorageTests.swift` | `FileLayout` paths and `OrphanFinder` (built in `core-domain`) |
+| Files | `MiAlebrijeTests/Persistence/FileStoreTests.swift` (Mac) | Write, overwrite, remove (missing is fine); the listing covers both image folders and never the store; "Borrar todo" keeps the store; a full disk gives `.noSpace` and leaves no file; writing runs off the main thread |
 | Models | `MiAlebrijeTests/Persistence/ModelTests.swift` (Mac) | Cascade deletes; photos keep the alebrije's name; unreadable design gives the default; paths and `nameKey`; the shared queries filter and sort; a store on disk opened twice keeps a profile (relaunch) |

@@ -154,7 +154,7 @@ Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#pla
   - Files: `P/Models/…`, `P/Schema/…`, `P/PersistenceController.swift`, `P/Queries.swift`, `MiAlebrijeTests/Persistence/ModelTests.swift`
   - Docs: module doc "Schema"; `docs/guides/change-the-data-model.md` "Changing the SwiftData models"
 
-- [ ] **P3 — FileStore**
+- [~] **P3 — FileStore** *(written 2026-12-22; waiting for its Mac run. As built: the core's `FileSteps` became `async` and `Sendable`, and `SavePlan` runs on the caller's actor (`#isolation`), so file steps leave the main actor while rows stay with the model context)*
   - Acceptance: atomic write of `Data` to a relative path under a given root (folders created), delete (missing is fine), list of `Thumbnails/` and `Photos/`; errors through `StorageError.from`; writing runs off the main actor; a writer protocol lets tests inject failures.
   - Verify (cloud Mac): `FileStoreTests` on a temporary folder (write, overwrite, delete, list; injected `ENOSPC` gives `.noSpace` and leaves no file)
   - Files: `P/FileStore.swift`, tests
