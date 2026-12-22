@@ -46,7 +46,7 @@ final class LaunchTests: XCTestCase {
             app.buttons["showcase.save"].tap()
             XCTAssertTrue(message.waitForExistence(timeout: 5))
             XCTAssertEqual(message.label, "¡Guardado!")
-            XCTAssertTrue(message.waitForNonExistence(timeout: 8), "PDF §5: the toast disappears after 3 s")
+            XCTAssertTrue(message.waitForNonExistence(timeout: 20), "PDF §5: the toast disappears by itself (×4 in tests)")
         }
 
         step("The selected category is marked by more than color") {
@@ -61,8 +61,7 @@ final class LaunchTests: XCTestCase {
             attachScreenshot(of: app, named: "showcase-wings-selected")
         }
 
-        // Tapping the toast's button is left to ToastCenterTests: on the cloud Mac the 3 s toast is often gone
-        // before a UI test can tap it.
+        // Tapping the toast's button is left to ToastCenterTests, which control time exactly.
         step("The camera's toast has a button") {
             let camera = app.buttons["showcase.camera"]
             guard reveal(camera, in: app) else { return }
@@ -71,7 +70,7 @@ final class LaunchTests: XCTestCase {
             XCTAssertTrue(action.waitForExistence(timeout: 5))
             XCTAssertEqual(action.label, "Ver Mis fotos")
             attachScreenshot(of: app, named: "toast-photo-saved")
-            XCTAssertTrue(app.staticTexts["toast.message"].waitForNonExistence(timeout: 8))
+            XCTAssertTrue(app.staticTexts["toast.message"].waitForNonExistence(timeout: 20))
         }
 
         step("Layout and motion") {
@@ -151,10 +150,12 @@ final class LaunchTests: XCTestCase {
 
     // MARK: - Helpers
 
+    /// Launches the app. Toasts last 4× longer (`MiAlebrijeApp.toastSleep`): on the cloud Mac a single UI query
+    /// can take longer than a 3 s toast.
     @MainActor
     private func launch(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += arguments
+        app.launchArguments += ["-UITestToastScale", "4"] + arguments
         app.launch()
         XCTAssertTrue(app.staticTexts["showcase.title"].waitForExistence(timeout: 30))
         return app

@@ -12,7 +12,7 @@ struct MiAlebrijeApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var audio = AudioService()
     @State private var haptics = HapticsService()
-    @State private var toasts = ToastCenter()
+    @State private var toasts = ToastCenter(sleep: MiAlebrijeApp.toastSleep)
 
     var body: some Scene {
         WindowGroup {
@@ -26,5 +26,12 @@ struct MiAlebrijeApp: App {
         .onChange(of: scenePhase) { _, phase in
             audio.scenePhaseChanged(phase)
         }
+    }
+
+    /// Waits for a toast's time. UI tests launch with `-UITestToastScale 4` so that toasts stay long enough for
+    /// the slow cloud Mac to find them; the app itself never sets it.
+    private static func toastSleep(_ duration: Duration) async throws {
+        let scale = max(1, UserDefaults.standard.integer(forKey: "UITestToastScale"))
+        try await Task.sleep(for: duration * scale)
     }
 }

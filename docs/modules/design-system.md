@@ -291,7 +291,7 @@ VStack(spacing: Metrics.itemSpacing * 2) {
 
 ### UI tests on the cloud Mac
 
-Launching the app is the slowest part of a UI test on GitHub's Intel Mac (20–40 s, and querying SpringBoard for alerts took almost 2 minutes), and every launch slows down feedback. So `LaunchTests` launches the app only twice: `testShowcase` walks down the showcase in named steps (`step("…") { … }`, which the report lists separately) and keeps going after a failure so one run reports every problem; `testMessagesAtLargestTextSize` launches at Accessibility Medium. When adding a component, add a step to `testShowcase` in the order the showcase scrolls (`reveal(_:in:)` only scrolls down) rather than a new test.
+Launching the app is the slowest part of a UI test on GitHub's Intel Mac (20–40 s, and querying SpringBoard for alerts took almost 2 minutes), and every launch slows down feedback. So `LaunchTests` launches the app only twice: `testShowcase` walks down the showcase in named steps (`step("…") { … }`, which the report lists separately) and keeps going after a failure so one run reports every problem; `testMessagesAtLargestTextSize` launches at Accessibility Medium. When adding a component, add a step to `testShowcase` in the order the showcase scrolls (`reveal(_:in:)` only scrolls down) rather than a new test. Two allowances for the slow machine: UI tests launch the app with `-UITestToastScale 4`, so toasts stay 12 s instead of 3 s (the app reads it in `MiAlebrijeApp.toastSleep`; exact toast timing is tested in `ToastCenterTests`), and the workflow runs a failed test once more (`-retry-tests-on-failure`), because the Intel simulators sometimes time out launching the app.
 
 ### Sound and haptics
 

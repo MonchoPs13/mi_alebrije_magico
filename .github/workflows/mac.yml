@@ -77,8 +77,9 @@ jobs:
       # The official binary. Homebrew compiles XcodeGen from source on Intel, which takes 8 minutes.
       XCODEGEN_VERSION: 2.49.0
       XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
-      # Collecting diagnostics after a failed test takes about 5 minutes.
-      TEST_FLAGS: -collect-test-diagnostics never
+      # Collecting diagnostics after a failed test takes about 5 minutes. A failed test runs once more, because
+      # the Intel simulators sometimes time out launching the app; the report still shows the first failure.
+      TEST_FLAGS: -collect-test-diagnostics never -retry-tests-on-failure -test-iterations 2
       DEVICE: ${{ matrix.target == 'ipad' && 'iPad mini (A17 Pro)' || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
       OUT: build/ci
