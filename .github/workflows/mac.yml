@@ -123,11 +123,24 @@ jobs:
 
       - name: Unit and UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
-        run: make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log"
+        run: |
+          make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -resultBundlePath $OUT/tests.xcresult" 2>&1 | tee "$OUT/test.log" \
+            && exit 0
+          # Sometimes the Intel simulator never tells the UI-test runner that accessibility has loaded, so no UI test
+          # runs at all and -retry-tests-on-failure can't help (3 runs on 2026-12-22). Then run only the UI tests
+          # once more; any other failure stays a failure.
+          grep -q "failed to initialize for UI testing" "$OUT/test.log" || exit 1
+          echo "::warning::The UI-test runner didn't start; running the UI tests again"
+          make ci-test XCODEBUILD_FLAGS="$TEST_FLAGS -only-testing:MiAlebrijeUITests -resultBundlePath $OUT/ui-retry.xcresult" \
+            2>&1 | tee "$OUT/ui-retry.log"
 
       - name: Screenshots taken by the UI tests
         if: ${{ !cancelled() && env.MODE == 'full' && steps.build.outcome == 'success' }}
-        run: xcrun xcresulttool export attachments --path "$OUT/tests.xcresult" --output-path "$OUT/screenshots"
+        run: |
+          xcrun xcresulttool export attachments --path "$OUT/tests.xcresult" --output-path "$OUT/screenshots"
+          if [ -d "$OUT/ui-retry.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$OUT/ui-retry.xcresult" --output-path "$OUT/screenshots-ui-retry"
+          fi
 
       - name: Core package tests on macOS
         if: ${{ !cancelled() && inputs.core_tests }}

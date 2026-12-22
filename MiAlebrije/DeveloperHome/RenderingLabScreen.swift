@@ -33,6 +33,8 @@ struct RenderingLabScreen: View {
         let alebrije = catalog.resolve(config)
         VStack(spacing: Metrics.itemSpacing) {
             AlebrijeView(config: config, pose: pose, animated: animated, showsStickers: showsStickers)
+                // Before the overlay: an identifier set after it would also rename the touch area.
+                .accessibilityIdentifier("lab.creature")
                 // Taps go to a plain overlay exactly the size of the artboard. UI tests tap through it
                 // (`lab.touchArea`), so their points are fractions of the artboard.
                 .overlay {
@@ -48,7 +50,6 @@ struct RenderingLabScreen: View {
                         .accessibilityLabel(Text(verbatim: "Touch area"))
                         .accessibilityIdentifier("lab.touchArea")
                 }
-                .accessibilityIdentifier("lab.creature")
                 .frame(maxHeight: 320)
             Text(verbatim: lastRegion)
                 .alebrijeFont(.body)

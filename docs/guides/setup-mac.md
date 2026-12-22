@@ -75,7 +75,7 @@ Read the result:
 ```bash
 gh run list -L 3                              # state of the latest runs (`gh run watch` doesn't accept fine-grained tokens)
 gh run view --log-failed                      # only the steps that failed
-gh run download -n mac-results-iphone -D build/ci/iphone   # build.log, test.log, tests.xcresult, screenshots/
+gh run download -n mac-results-iphone -D build/ci/iphone   # build.log, test.log, tests.xcresult, screenshots/ (+ ui-retry.* if the UI tests ran twice)
 gh run download -n mac-results-ipad -D build/ci/ipad
 ```
 
