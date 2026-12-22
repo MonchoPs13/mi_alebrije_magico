@@ -33,8 +33,8 @@ struct RenderingLabScreen: View {
         let alebrije = catalog.resolve(config)
         VStack(spacing: Metrics.itemSpacing) {
             AlebrijeView(config: config, pose: pose, animated: animated, showsStickers: showsStickers)
-                // Taps go to a plain overlay the size of the artboard, never to AlebrijeView itself: its parts are
-                // moved with transformEffect, and a tap on them can report its location in a part's coordinates.
+                // Taps go to a plain overlay exactly the size of the artboard. UI tests tap through it
+                // (`lab.touchArea`), so their points are fractions of the artboard.
                 .overlay {
                     Color.clear
                         .contentShape(Rectangle())
@@ -44,6 +44,9 @@ struct RenderingLabScreen: View {
                             side = $0
                         }
                         .onTapGesture(coordinateSpace: .local) { location in paint(at: location, alebrije: alebrije) }
+                        .accessibilityElement()
+                        .accessibilityLabel(Text(verbatim: "Touch area"))
+                        .accessibilityIdentifier("lab.touchArea")
                 }
                 .accessibilityIdentifier("lab.creature")
                 .frame(maxHeight: 320)

@@ -24,8 +24,20 @@ final class RenderingLabTests: XCTestCase {
         let lab = app.buttons["home.lab"]
         XCTAssertTrue(lab.waitForExistence(timeout: 30), "The app opens on the developer home")
         lab.tap()
-        let creature = app.descendants(matching: .any)["lab.creature"]
+        let image = app.descendants(matching: .any)["lab.creature"]
+        XCTAssertTrue(image.waitForExistence(timeout: 10))
+        // Taps go through the touch area, which is exactly the artboard.
+        let creature = app.descendants(matching: .any)["lab.touchArea"]
         XCTAssertTrue(creature.waitForExistence(timeout: 10))
+
+        step("VoiceOver reads the design and outlines the drawing, not the parts' moved frames") {
+            XCTAssertTrue(image.label.hasPrefix("Alebrije: "), "label: \(image.label)")
+            let (outline, drawing) = (image.frame, creature.frame)
+            XCTAssertTrue(
+                abs(outline.minX - drawing.minX) < 2 && abs(outline.minY - drawing.minY) < 2
+                    && abs(outline.width - drawing.width) < 2 && abs(outline.height - drawing.height) < 2,
+                "outline \(outline), drawing \(drawing)")
+        }
         let caption = app.staticTexts["lab.lastRegion"]
 
         step("A tap on the belly finds body.belly in every pose") {

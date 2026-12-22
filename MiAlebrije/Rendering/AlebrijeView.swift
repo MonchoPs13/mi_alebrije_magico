@@ -49,9 +49,14 @@ struct AlebrijeView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .modifier(BreathingIf(isOn: breathing))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
-        .accessibilityAddTraits(.isImage)
+        // A plain stand-in for VoiceOver and UI tests: built from the parts, the element's frame would be the union
+        // of every part's moved square (506 × 405 pt for a 320 pt creature on the cloud Mac), far bigger than the
+        // drawing.
+        .accessibilityRepresentation {
+            Color.clear
+                .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
+                .accessibilityAddTraits(.isImage)
+        }
     }
 
     private func partView(_ part: PartDefinition, slot: PartSlot, alebrije: ResolvedAlebrije) -> PartView {
