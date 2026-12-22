@@ -9,6 +9,9 @@ import SwiftUI
 ///     .shake(trigger: emptyNameAttempts)
 /// ```
 ///
+/// The whole pill is the touch target: a tap anywhere on it starts typing, because the text line itself is
+/// only about 26 pt tall (PDF §3 asks for at least 44 pt).
+///
 /// It turns off autocorrect, capitalizes each word and shows "Listo" on the return key (PDF §5 Screen 2).
 /// Length limits and the word filter belong to `NameValidator`, not the field. What the child types is never
 /// logged.
@@ -17,6 +20,7 @@ struct CreamTextField: View {
     @Binding private var text: String
     private let identifier: String
     private let onSubmit: () -> Void
+    @FocusState private var isFocused: Bool
 
     /// Creates a field.
     /// - Parameters:
@@ -52,6 +56,7 @@ struct CreamTextField: View {
             .textInputAutocapitalization(.words)
             .submitLabel(.done)
             .onSubmit(onSubmit)
+            .focused($isFocused)
             .accessibilityIdentifier(identifier)
         }
         .alebrijeFont(.body)
@@ -60,6 +65,8 @@ struct CreamTextField: View {
         .padding(.horizontal, Metrics.itemSpacing * 1.5)
         .frame(minHeight: Metrics.textFieldHeight)
         .background(Capsule().fill(Color.token(.crema)))
+        .contentShape(Capsule())
+        .onTapGesture { isFocused = true }
     }
 }
 

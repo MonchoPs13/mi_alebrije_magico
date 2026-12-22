@@ -93,9 +93,16 @@ final class LaunchTests: XCTestCase {
 
             let field = app.textFields["showcase.name"]
             guard reveal(field, in: app) else { return }
-            XCTAssertGreaterThanOrEqual(field.frame.height, 44)
             XCTAssertEqual(field.placeholderValue, "Pon tu nombre aquí")
-            field.tap()
+            // The text line is about 26 pt tall; the 64 pt pill around it is the touch target (PDF §3: ≥ 44 pt).
+            // Tap 6 pt inside the pill's top edge, well above the text line.
+            let pillEdge = field.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .withOffset(CGVector(dx: 0, dy: -(Self.pillHeight / 2 - 6)))
+            pillEdge.tap()
+            if !field.waitForKeyboardFocus() {
+                XCTFail("A tap on the pill's edge didn't start typing")
+                field.tap()
+            }
             field.typeText("Luna")
             XCTAssertEqual(field.value as? String, "Luna")
             field.typeText("\n")
@@ -167,19 +174,30 @@ final class LaunchTests: XCTestCase {
         add(screenshot)
     }
 
+    /// `Metrics.textFieldHeight`; the UI test target can't import the app's code.
+    private static let pillHeight: CGFloat = 64
+
     /// Scrolls the showcase down in short drags until the element's top and middle are on screen, clear of the
-    /// toast area. Tall elements (the fact card at large text) count once their top half shows. `isHittable` isn't
-    /// used: it stayed false for some on-screen SwiftUI buttons on iOS 26.
+    /// toast area. Tall elements (the fact card at large text) count once their top half shows. Items at the very
+    /// end of the page can't scroll that high: they count once a drag no longer moves them and they're inside the
+    /// window. `isHittable` isn't used: it stayed false for some on-screen SwiftUI buttons on iOS 26.
     /// - Returns: Whether the element was reached; a step stops early when it wasn't, instead of failing slowly.
     @MainActor
     @discardableResult
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
         let window = app.windows.firstMatch
         let visible = window.frame.insetBy(dx: 0, dy: 80)
+        var previous: CGRect?
         for _ in 0..<30 {
-            let frame = element.frame
-            if element.exists, frame.minY >= visible.minY, frame.midY <= visible.maxY {
-                return true
+            if element.exists {
+                let frame = element.frame
+                if frame.minY >= visible.minY, frame.midY <= visible.maxY {
+                    return true
+                }
+                if frame == previous, window.frame.contains(frame) {
+                    return true  // the end of the page
+                }
+                previous = frame
             }
             let start = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
             let end = window.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
@@ -196,6 +214,14 @@ extension XCUIElement {
     fileprivate func waitForSelection(timeout: TimeInterval = 5) -> Bool {
         let selected = NSPredicate(format: "isSelected == true")
         let expectation = XCTNSPredicateExpectation(predicate: selected, object: self)
+        return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
+    }
+
+    /// Waits until the element is the one receiving typed text.
+    @MainActor
+    fileprivate func waitForKeyboardFocus(timeout: TimeInterval = 5) -> Bool {
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        let expectation = XCTNSPredicateExpectation(predicate: focused, object: self)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
     }
 }
