@@ -25,7 +25,7 @@ By 2026-12-20 the month's included minutes were almost used up (about 29 left) a
 
 What changed in the workflow:
 
-- It runs **by itself after every push to `main`** that touches the app, its tests, the core package, `project.yml`, the `Makefile` or the workflow. Docs-only pushes don't start it. A newer push cancels the run in progress. Hand starts and `mac/…` tags still work.
+- It runs **by itself after every push to `main`** that touches the app, its tests, the core package, `project.yml`, the `Makefile` or the workflow. Docs-only pushes don't start it. A run in progress always finishes; pushes made meanwhile wait, and only the newest waiting one runs next (cancelling instead meant frequent pushes never got a result). Hand starts and `mac/…` tags still work.
 - It tests **the iPhone SE (3rd generation) and the iPad mini (A17 Pro) at the same time, on two machines** (a matrix; the Free plan allows 5 macOS jobs at once). Results are `mac-results-iphone` and `mac-results-ipad`.
 - The minute-saving measures stay, because they make feedback faster, not only cheaper.
 - Larger runners are still billed in public repositories; we don't use them.

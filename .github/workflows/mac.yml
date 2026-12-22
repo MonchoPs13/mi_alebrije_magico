@@ -3,8 +3,8 @@
 # The repository is public, so GitHub's standard runners are free with no minute limit. It runs by itself
 # after every push to main that changes the app, its tests, the core package or the build setup, on two
 # machines at once: the iPhone SE (3rd generation), our smallest screen, and the iPad mini (A17 Pro).
-# One simulator per machine, because the Intel machines can't boot two at once. A newer push cancels
-# the run in progress. It can also be started by hand:
+# One simulator per machine, because the Intel machines can't boot two at once. A newer push waits for
+# the run in progress, and only the newest waiting push runs next. It can also be started by hand:
 #   - gh workflow run mac.yml                              (both devices, full)
 #   - gh workflow run mac.yml -f mode=compile              (only check that everything compiles)
 #   - gh workflow run mac.yml -f devices=ipad              (one device)
@@ -53,9 +53,11 @@ on:
 permissions:
   contents: read
 
+# A run in progress always finishes; a newer push waits for it. GitHub keeps only the newest waiting run, so
+# pushes made meanwhile are tested together. (Cancelling instead meant frequent pushes never got a result.)
 concurrency:
   group: mac-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   app:
