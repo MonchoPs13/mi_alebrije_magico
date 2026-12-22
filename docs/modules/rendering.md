@@ -28,9 +28,9 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Catalog in the app | `MiAlebrije/Rendering/CatalogLoader.swift` | `CatalogLoader`, `\.catalog` environment value | ✅ R4 |
 | Geometry bridge | `MiAlebrije/Rendering/Geometry+CoreGraphics.swift` | `Affine2D.cgAffineTransform(side:)`, `NormalizedPoint(_:side:)`, `cgPoint(side:)` | ✅ R4 |
 | Art lookup and masks | `MiAlebrije/Rendering/ArtLibrary.swift`, `MaskCache.swift` | `ArtLibrary`, `MaskCache` | ✅ R4 |
-| Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | 🟡 R5, waiting for its Mac run |
-| Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | 🟡 R6, waiting for its Mac run |
-| Exporting images | `MiAlebrije/Rendering/ImageExporter.swift`, `ImageEncoding.swift` | `ImageExporter`, `RenderedImage`, `ImageEncoding` | 🟡 R7, waiting for its Mac run |
+| Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | ✅ R5 |
+| Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | ✅ R6 |
+| Exporting images | `MiAlebrije/Rendering/ImageExporter.swift`, `ImageEncoding.swift` | `ImageExporter`, `RenderedImage`, `ImageEncoding` | ✅ R7 |
 | Taps in view coordinates | `MiAlebrije/Rendering/RegionHitTesting.swift` | `RegionHitTester.region(at:side:in:pose:masks:)` | 🟡 R8, waiting for its Mac run |
 | Rendering lab | `MiAlebrije/DeveloperHome/` | `DeveloperHomeScreen`, `RenderingLabScreen` | 🟡 R8, waiting for its Mac run |
 

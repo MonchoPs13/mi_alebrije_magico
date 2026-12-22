@@ -106,19 +106,19 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `R/CatalogLoader.swift`, `R/Geometry+CoreGraphics.swift`, `R/ArtLibrary.swift`, `R/MaskCache.swift`, `MiAlebrijeTests/Rendering/…`
   - Docs: module doc "Catalog in the app", "Geometry", "Masks and caching"
 
-- [~] **R5 — `PartView` and `AlebrijeView`** · ⛳ checkpoint (renderer works) *(written 2026-12-22; waiting for its Mac run. As built: each part is one `Canvas`; paint colors go through `Color.content(_:)` in the design system; new core constant `Sticker.baseSize` = 0.16, since the PDF sets no sticker size; paint may spread 2 px at 256, not 1, to allow for rotated parts)*
+- [x] **R5 — `PartView` and `AlebrijeView`** · ⛳ checkpoint (renderer works) *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: each part is one `Canvas`; paint colors go through `Color.content(_:)` in the design system; new core constant `Sticker.baseSize` = 0.16, since the PDF sets no sticker size; paint may spread 2 px at 256, not 1, to allow for rotated parts)*
   - Acceptance: `AlebrijeView(config:pose:)` with `animated`, `breathing`, `showsStickers`; resolves with the environment catalog; parts placed by `CreatureLayout` in draw order; per part: fill, pattern (tile 1/8 of the artboard, tinted), shading (multiply 20%), line art, stickers (body stickers through `StickerPoseMapper`); `.drawingGroup()`; one VoiceOver element with the part names.
   - Verify (cloud Mac): `AlebrijeProbeTests` for the default alebrije in 3 poses — paint inside its region, unpainted is white, draw order (wings under body), torso sticker on the body in all poses; one hand-measured point of the placeholder art; screenshots attached; Linux: `make lint && make design-check`
   - Files: `R/AlebrijeView.swift`, `R/PartView.swift`, `R/StickerLayer.swift`, `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (+ a small pixel-reading helper), `Localizable.xcstrings`
   - Docs: module doc "Parts, layers and draw order", "Poses and stickers"; ADR 0012 (pixel probes instead of reference snapshots)
 
-- [~] **R6 — Shine effects** *(written 2026-12-22; waiting for its Mac run. As built: the file is `R/Shine.swift`, a drawing helper used inside `PartView`'s canvas rather than a separate view; stars repeat per quarter of the artboard so small regions get some)*
+- [x] **R6 — Shine effects** *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: the file is `R/Shine.swift`, a drawing helper used inside `PartView`'s canvas rather than a separate view; stars repeat per quarter of the artboard so small regions get some)*
   - Acceptance: `gold`, `rainbow`, `stars` drawn with `TimelineView` + `Canvas`, clipped to the region, paused when `animated` is false, Reduce Motion is on, or off screen; still frames as in SPEC-rendering §2.4; colors come from new tokens (`shineGoldLight` `#F2C14E`, `shineGoldDark` `#B8860B`, `shineStar` white; rainbow uses existing category colors) added to `ColorToken` and generated with `make color-assets`.
   - Verify: Linux `make core-test` (new tokens have values), `make color-assets` (no diff after commit); cloud Mac: probe test that a shined region differs from its plain fill and stays inside the region; `ColorAssetTests` covers the new tokens
   - Files: `R/ShineView.swift`, `Core/Design/ColorToken.swift`, `Assets.xcassets/…colorset`, tests
   - Docs: module doc "Shine"; design-system module doc color table (new tokens)
 
-- [~] **R7 — Image export and encoding** *(written 2026-12-22; waiting for its Mac run. As built: both render functions return `RenderedImage`, a `Sendable` wrapper around the `CGImage`, so it can be handed to a background task whatever the SDK says about `CGImage`)*
+- [x] **R7 — Image export and encoding** *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: both render functions return `RenderedImage`, a `Sendable` wrapper around the `CGImage`, so it can be handed to a background task whatever the SDK says about `CGImage`)*
   - Acceptance: `ImageExporter.thumbnail(for:catalog:)` → 512 × 512 `CGImage`, De pie, not animated, transparent background; `render(_:pixelSize:)` at exact pixel size; `ImageEncoding.png(_:)`, `.jpeg(_:quality:)` are `nonisolated` and run off the main actor.
   - Verify (cloud Mac): `ImageExporterTests` (size, transparent corners, the creature's center isn't transparent, 1080 × 1440 render of a test view, PNG and JPEG decode back to the same size, thumbnail render plus PNG encode under 250 ms)
   - Files: `R/ImageExporter.swift`, `R/ImageEncoding.swift`, tests
@@ -148,25 +148,25 @@ Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#pla
   - Files: `Core/Storage/StorageError.swift`, `Core/Storage/SavePlan.swift`, `CoreTests/Storage/…`
   - Docs: start `docs/modules/persistence.md` (template, "Save and delete order")
 
-- [~] **P2 — SwiftData models and the container** *(written 2026-12-22; waiting for its Mac run. As built: `PersistenceController.makeContainer()` (Application Support) and `makeContainer(at:)`; `inMemory()` for tests; iCloud sync off)*
+- [x] **P2 — SwiftData models and the container** *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: `PersistenceController.makeContainer()` (Application Support) and `makeContainer(at:)`; `inMemory()` for tests; iCloud sync off)*
   - Acceptance: `Profile` (+ `nameKey`), `Alebrije` (`config` through `ConfigCodec` with fallback), `Photo` as `SchemaV1` in a `VersionedSchema`; empty `MigrationPlan`; `PersistenceController.makeContainer(at:)` and `.preview`; shared `FetchDescriptor`s.
   - Verify (cloud Mac): `ModelTests` (cascade deletes rows; photos keep `alebrijeName`; unreadable `configData` gives the default design; an on-disk container opened twice keeps a profile); Linux `make lint`
   - Files: `P/Models/…`, `P/Schema/…`, `P/PersistenceController.swift`, `P/Queries.swift`, `MiAlebrijeTests/Persistence/ModelTests.swift`
   - Docs: module doc "Schema"; `docs/guides/change-the-data-model.md` "Changing the SwiftData models"
 
-- [~] **P3 — FileStore** *(written 2026-12-22; waiting for its Mac run. As built: the core's `FileSteps` became `async` and `Sendable`, and `SavePlan` runs on the caller's actor (`#isolation`), so file steps leave the main actor while rows stay with the model context)*
+- [x] **P3 — FileStore** *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: the core's `FileSteps` became `async` and `Sendable`, and `SavePlan` runs on the caller's actor (`#isolation`), so file steps leave the main actor while rows stay with the model context)*
   - Acceptance: atomic write of `Data` to a relative path under a given root (folders created), delete (missing is fine), list of `Thumbnails/` and `Photos/`; errors through `StorageError.from`; writing runs off the main actor; a writer protocol lets tests inject failures.
   - Verify (cloud Mac): `FileStoreTests` on a temporary folder (write, overwrite, delete, list; injected `ENOSPC` gives `.noSpace` and leaves no file)
   - Files: `P/FileStore.swift`, tests
   - Docs: module doc "Files on disk"
 
-- [~] **P4 — Library: profiles** *(written 2026-12-22; waiting for its Mac run. As built: the `name.error.*` messages from PDF §5 Screen 2 are added here; `profile.error.limit` is new wording, since the screen hides "+ Nuevo perfil" at 6)*
+- [x] **P4 — Library: profiles** *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: the `name.error.*` messages from PDF §5 Screen 2 are added here; `profile.error.limit` is new wording, since the screen hides "+ Nuevo perfil" at 6)*
   - Acceptance: `Library` (`@MainActor`, environment); `createProfile` (NameValidator rules, unique ignoring case and accents, 6-profile limit), `markUsed`, `delete(profile)` with files.
   - Verify (cloud Mac): `LibraryProfileTests` ("Sofía" vs "sofia" refused, blocked word refused, 7th profile refused, delete removes rows and files)
   - Files: `P/Library.swift`, tests, `Localizable.xcstrings` (error messages)
   - Docs: module doc "Library"
 
-- [~] **P5 — Library: alebrijes, photos, cleanup and wiring** · ⛳ checkpoint (module done) *(written 2026-12-22; waiting for its Mac run. As built: `StoreUnavailableScreen` shows the approved message with the ghost; a failed guest save keeps no profile)*
+- [x] **P5 — Library: alebrijes, photos, cleanup and wiring** · ⛳ checkpoint (module done) *(done 2026-12-22: its tests pass on iPhone and iPad, [run 51180435046](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51180435046). As built: `StoreUnavailableScreen` shows the approved message with the ghost; a failed guest save keeps no profile)*
   - Acceptance: `saveAlebrije` (insert and update), `savePhoto`, `createProfileAndSave`, `delete(alebrije)`, `delete(photo)`, `deleteEverything`, `cleanUpOrphans` (never the store); the app creates the container and `Library` at launch, runs cleanup, and shows the "can't open" message if the store fails.
   - Verify (cloud Mac): `LibrarySaveTests` (each call's rows and files; failures leave nothing behind; photos survive their alebrije; orphan cleanup); Linux checks
   - Files: `P/Library.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, tests, `Localizable.xcstrings`

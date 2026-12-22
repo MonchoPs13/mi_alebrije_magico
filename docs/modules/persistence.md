@@ -1,7 +1,7 @@
 # Module: `persistence`
 
 > **Spec:** [SPEC-persistence.md](../../SPEC-persistence.md) · **Code:** [`MiAlebrije/Persistence/`](../../MiAlebrije/Persistence/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/) (core) · **Milestone:** M1 · **Depends on:** `core-domain`
-> **Status:** Written (P1–P5); the app-side parts are waiting for their Mac run ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Done (P1–P5, 2026-12-22): every test passes on Linux and on the cloud Mac (iPhone and iPad).
 
 ## 1. Purpose
 
@@ -21,10 +21,10 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 |---|---|---|---|
 | Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
-| Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | 🟡 P3, waiting for its Mac run |
-| Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | 🟡 P4–P5, waiting for their Mac run |
-| Launch | `MiAlebrije/App/MiAlebrijeApp.swift`, `StoreUnavailableScreen.swift` | `MiAlebrijeApp`, `StoreUnavailableScreen` | 🟡 P5, waiting for its Mac run |
-| Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | 🟡 P2, waiting for its Mac run |
+| Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | ✅ P3 |
+| Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | ✅ P4–P5 |
+| Launch | `MiAlebrije/App/MiAlebrijeApp.swift`, `StoreUnavailableScreen.swift` | `MiAlebrijeApp`, `StoreUnavailableScreen` | ✅ P5 |
+| Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | ✅ P2 |
 
 ## 3. How it works
 

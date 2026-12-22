@@ -132,6 +132,6 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 | P.6 | 60 fps in the workshop and ¡A Jugar! | decorator, play-photos | — | ⏳ 🖐 |
 | P.7 | Memory in the decorator with all effects under 300 MB | decorator | Instruments | ⏳ 🖐 |
 | P.8 | Download size under 200 MB | release-polish | App Store Connect | ⏳ 🖐 |
-| D.1 | Atomic saves: image files first, then the SwiftData row | persistence | Order and undo at every step: `Storage/SavePlanTests.swift` (Linux); with SwiftData and real files: `MiAlebrijeTests/Persistence/LibrarySaveTests.swift` (Mac, waiting for its run) | 🧩 |
-| D.2 | On launch, delete image files that have no database row | persistence | Which files: `Storage/StorageTests.swift` › OrphanFinder suite; the launch cleanup, never the store: `LibrarySaveTests` › cleanUp (Mac, waiting for its run) | 🧩 |
-| D.3 | With low storage, show "No hay espacio para guardar" instead of crashing | persistence | `ENOSPC` becomes `.noSpace` and nothing is left: `SavePlanTests` › StorageError, `FileStoreTests`, `LibrarySaveTests` › fullDisk (Mac, waiting for its run); the toast on a real screen comes with `builder` | 🧩 |
+| D.1 | Atomic saves: image files first, then the SwiftData row | persistence | Order and undo at every step: `Storage/SavePlanTests.swift` (Linux); with SwiftData and real files: `MiAlebrijeTests/Persistence/LibrarySaveTests.swift` (Mac) | ✅ |
+| D.2 | On launch, delete image files that have no database row | persistence | Which files: `Storage/StorageTests.swift` › OrphanFinder suite; the launch cleanup, never the store: `LibrarySaveTests` › cleanUp (Mac) | ✅ |
+| D.3 | With low storage, show "No hay espacio para guardar" instead of crashing | persistence | `ENOSPC` becomes `.noSpace` and nothing is left: `SavePlanTests` › StorageError, `FileStoreTests`, `LibrarySaveTests` › fullDisk (Mac); the toast on a real screen comes with `builder` | 🧩 |
