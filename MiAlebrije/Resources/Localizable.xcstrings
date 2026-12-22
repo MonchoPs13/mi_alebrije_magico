@@ -577,6 +577,42 @@
         }
       }
     },
+    "storage.noSpace" : {
+      "comment" : "StorageError.noSpace: the device is full. Wording from PDF §12 \"Data safety\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hay espacio para guardar"
+          }
+        }
+      }
+    },
+    "storage.notFound" : {
+      "comment" : "StorageError.notFound: the alebrije or photo to change was already deleted. Not in the PDF; reviewed with the other messages before release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esto ya no está guardado."
+          }
+        }
+      }
+    },
+    "storage.writeFailed" : {
+      "comment" : "StorageError.writeFailed: saving failed for another reason. Not in the PDF; reviewed with the other messages before release.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No pudimos guardar. Inténtalo otra vez."
+          }
+        }
+      }
+    },
     "toast.photoSaved" : {
       "comment" : "Toast after the camera takes a photo, which saves automatically (Screen 7).",
       "extractionState" : "manual",

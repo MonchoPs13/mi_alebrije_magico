@@ -142,7 +142,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
 
 Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#plan-persistence-m1--saved-data-and-image-files). `P/` means `MiAlebrije/Persistence/`. Starts after R3.
 
-- [ ] **P1 — Storage errors and the save plan (core, Linux)**
+- [x] **P1 — Storage errors and the save plan (core, Linux)** *(done 2026-12-22: 208 core tests pass. As built: one `SavePlan.delete(files:from:rows:stage:)` covers deleting an alebrije, a photo, a profile and everything; "create profile and save" is `saveAlebrije` with a `stage` that inserts both)*
   - Acceptance: `StorageError` (`noSpace`, `writeFailed`, `notFound`) with String Catalog keys; `StorageError.from(_:)` maps `ENOSPC` (POSIX) and Cocoa `NSFileWriteOutOfSpaceError` (640) to `.noSpace`; `SavePlan` runs the steps of save alebrije, save photo, delete alebrije, delete photo, delete profile and create-profile-and-save against `FileSteps`/`RowSteps` protocols and undoes completed steps when one fails.
   - Verify: `make core-test && make core-coverage && make lint`; tests fail each step of each operation and check nothing is left half done
   - Files: `Core/Storage/StorageError.swift`, `Core/Storage/SavePlan.swift`, `CoreTests/Storage/…`

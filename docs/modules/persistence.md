@@ -1,0 +1,76 @@
+# Module: `persistence`
+
+> **Spec:** [SPEC-persistence.md](../../SPEC-persistence.md) · **Code:** [`MiAlebrije/Persistence/`](../../MiAlebrije/Persistence/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Storage/) (core) · **Milestone:** M1 · **Depends on:** `core-domain`
+> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+
+## 1. Purpose
+
+Persistence keeps what children make: profiles, alebrijes and photos, on the device only (PDF §7, §10). Rows live in SwiftData; images live as files in Application Support. It guarantees that a save is all or nothing, that a full disk shows a friendly message instead of crashing, and that files nobody owns are cleaned up (PDF §12 "Data safety").
+
+**Quick answers**
+
+| Question | Answer |
+|---|---|
+| What happens if the disk is full? | The file or database error becomes `StorageError.noSpace` (`StorageError.from`), which the screen shows as "No hay espacio para guardar". Nothing is left half saved: `SavePlan` deletes whatever files it already wrote ([Save and delete order](#save-and-delete-order)) |
+
+## 2. Public surface
+
+| Area | Where | Main types | Status |
+|---|---|---|---|
+| Errors and save order | core `Storage/` | `StorageError`, `SavePlan`, `FileSteps`, `RowSteps` | ✅ P1 |
+| File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
+
+## 3. How it works
+
+### Save and delete order
+
+Every save and delete runs through `SavePlan` (core, tested on Linux). It knows the order of the steps and what to undo, and talks to the disk and the database through two small protocols, so the same plan runs against the real `FileStore` and SwiftData context in the app and against fakes that fail on purpose in the tests.
+
+| Operation | Steps, in order | If a step fails |
+|---|---|---|
+| Save an alebrije (new) | 1. write `Thumbnails/<id>.png` · 2. stage the row · 3. save rows | 1: nothing to undo. 3: staged rows discarded, the new thumbnail deleted |
+| Save an alebrije (update) | Same | 1: the old file is untouched (writes are atomic). 3: staged rows discarded; the **new thumbnail stays** with the older design until the next save, the one accepted exception (SPEC-persistence §2.3) |
+| Create a profile and save (guest, PDF §7) | Same as a new alebrije, with the profile and the alebrije staged together | Neither is kept |
+| Save a photo | 1. write `Photos/<id>.jpg` · 2. write `Photos/<id>_thumb.jpg` · 3. stage the row · 4. save rows | Every file written so far is deleted; staged rows discarded |
+| Delete (alebrije, photo, profile, everything) | 1. stage the deletes · 2. save rows · 3. remove the files | 2: nothing changes. 3: the delete has happened; a file that can't be removed is left for cleanup |
+
+**Why this order.** Saving goes **file first, then the row**; deleting goes **row first, then the files**. If the app is killed between two steps, what's left is always a file without a row, never a row pointing to a missing picture. On the next launch `OrphanFinder` lists those files and they're deleted. It only ever looks inside `Thumbnails/` and `Photos/`, so it can't touch the database.
+
+**Row changes are staged in a closure** the plan calls only after the files are in place:
+
+```swift
+try SavePlan.saveAlebrije(thumbnail: png, at: FileLayout.thumbnail(alebrije: id), files: store, rows: context) {
+    context.insert(alebrije)
+}
+```
+
+### Errors
+
+`StorageError` has three cases, each with a String Catalog key:
+
+| Case | When | Message (es-MX) |
+|---|---|---|
+| `.noSpace` | The device is full: `ENOSPC` (POSIX) or `NSFileWriteOutOfSpaceError` (640, Cocoa), also when wrapped as another error's underlying error | "No hay espacio para guardar" (PDF §12) |
+| `.writeFailed` | Any other file or database failure | "No pudimos guardar. Inténtalo otra vez." |
+| `.notFound` | The alebrije or photo to change was already deleted | "Esto ya no está guardado." |
+
+`StorageError.from(_:)` turns any thrown error into one of these, so screens never see a system error.
+
+## 5. Extension points
+
+| To… | Change | Then run |
+|---|---|---|
+| Add a saved operation that writes files | A function in `SavePlan` (files first, then rows; undo in reverse) and its failure tests in `SavePlanTests` | `make core-test` |
+
+## 6. Invariants and gotchas
+
+- Never write a file or a row outside `SavePlan`: it's what makes saves all or nothing.
+- Never delete the store to "recover" (SPEC-persistence §2.4); cleanup only touches `Thumbnails/` and `Photos/`.
+
+## 7. Tests
+
+| Area | Where | What |
+|---|---|---|
+| Save order | `AlebrijeCoreTests/Storage/SavePlanTests.swift` | Every operation with a failure at each step: no file without a row, no row without its file; the update exception; guest save keeps neither; a file that can't be removed is left for cleanup |
+| Errors | `AlebrijeCoreTests/Storage/SavePlanTests.swift` › StorageError | `ENOSPC`, Cocoa 640, wrapped errors, `POSIXError`, `CocoaError` all give `.noSpace`; others give `.writeFailed`; message keys |
+| File names and orphans | `AlebrijeCoreTests/Storage/StorageTests.swift` | `FileLayout` paths and `OrphanFinder` (built in `core-domain`) |
