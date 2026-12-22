@@ -86,12 +86,22 @@ public enum RegionHitTester {
     /// the answer never depends on dictionary or set order.
     private static let ringOffsets: [(Int, Int)] = {
         let radius = outlineSearchRadius
-        let offsets = (-radius...radius).flatMap { dy in (-radius...radius).map { dx in (dx, dy) } }
-            .filter { $0 != (0, 0) && $0.0 * $0.0 + $0.1 * $0.1 <= radius * radius }
-        return offsets.sorted {
-            let first = $0.0 * $0.0 + $0.1 * $0.1
-            let second = $1.0 * $1.0 + $1.1 * $1.1
-            return first != second ? first < second : ($0.1, $0.0) < ($1.1, $1.0)
+        var offsets: [(dx: Int, dy: Int, distance: Int)] = []
+        for dy in -radius...radius {
+            for dx in -radius...radius {
+                let distance: Int = dx * dx + dy * dy
+                if distance > 0 && distance <= radius * radius {
+                    offsets.append((dx: dx, dy: dy, distance: distance))
+                }
+            }
         }
+        // The loops already go top to bottom, then left to right; a stable sort keeps that order within a ring.
+        let sorted = offsets.enumerated().sorted { first, second in
+            if first.element.distance != second.element.distance {
+                return first.element.distance < second.element.distance
+            }
+            return first.offset < second.offset
+        }
+        return sorted.map { ($0.element.dx, $0.element.dy) }
     }()
 }
