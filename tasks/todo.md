@@ -100,7 +100,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `MiAlebrije/Resources/catalog.json`, `Localizable.xcstrings`, `project.yml`, `Makefile`, `catalog-lint` (several `--assets` folders), core fixture kept in sync by a test
   - Docs: `docs/architecture/catalog.md` (the app's file, checks running); `docs/guides/add-catalog-content.md` (where art goes)
 
-- [ ] **R4 — Catalog loader, geometry bridge, art lookup and mask cache**
+- [~] **R4 — Catalog loader, geometry bridge, art lookup and mask cache** *(written 2026-12-22; waiting for its Mac run)*
   - Acceptance: `CatalogLoader.bundled()` and `\.catalog` environment value; `Affine2D`/`NormalizedPoint` ↔ CoreGraphics in one file; `ArtLibrary` loads art by `AssetNames`, reports missing art once in debug; `MaskCache` builds 256 × 256 alpha masks off the main actor and caches them in `NSCache`, `prepare(for:pose:)` warms them.
   - Verify (cloud Mac): `CatalogLoaderTests` (bundled catalog decodes with no errors; every required asset loads), `GeometryBridgeTests` (conversions match core math, including rotations), `MaskCacheTests` (256 × 256; a known inside point of the placeholder `body_felino_standing_belly` is above 0.5 and a corner is 0; second request hits the cache); Linux: `make lint && make design-check`
   - Files: `R/CatalogLoader.swift`, `R/Geometry+CoreGraphics.swift`, `R/ArtLibrary.swift`, `R/MaskCache.swift`, `MiAlebrijeTests/Rendering/…`
