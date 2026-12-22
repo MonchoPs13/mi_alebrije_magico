@@ -13,6 +13,7 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 
 | Question | Answer |
 |---|---|
+| Where do a new body's anchors go? | In `catalog.json`, in the body's `variants`: one entry per pose (`standing`, `sitting`, `flying`), each with `anchors` for `head`, `wings` and `tail` as `[x, y]` fractions of that pose's art, plus a `decalTransform` that carries stickers from De pie to that pose ([catalog doc](../architecture/catalog.md#body)). Measure them on the illustrator's `_guia` image. `CreatureLayout` then moves each part's attach point onto its anchor ([The artboard](#the-artboard)) |
 | How does final art replace a placeholder? | Put the image set with the same name in `MiAlebrije/Resources/Art.xcassets` (any folder) and update the part's numbers in `catalog.json`. `make placeholder-art` never touches a set it didn't write, and stops checking that part's geometry ([Placeholder art](#placeholder-art)) |
 | How do I draw an alebrije on a screen? | `AlebrijeView(config: config, pose: .standing)` in a square frame. It reads the catalog from the environment and needs nothing else ([Drawing an alebrije](#drawing-an-alebrije)) |
 | Why is a layer missing on screen? | Its image isn't in the bundle. The debug log says `Missing art: <name>` once, and `make catalog-check` lists it |

@@ -11,6 +11,10 @@ import UIKit
 ///
 /// Renders are 256 × 256, the size of the masks, so one rendered pixel is one mask pixel (parts are only moved
 /// and turned, never scaled). The screenshots are attached to the test results for a person to look at.
+///
+/// Paint, hit-testing and stickers run over every head × body of the catalog, with and without wings (the M0 exit,
+/// PDF §13). With the full PDF §9 content that product grows to hundreds of creatures; switch then to each part
+/// once with the default others (SPEC-rendering §5).
 @Suite("AlebrijeView pixel probes")
 @MainActor
 struct AlebrijeProbeTests {
@@ -24,8 +28,7 @@ struct AlebrijeProbeTests {
         headID: "head_jaguar", bodyID: "body_felino", wingsID: "wings_monarca", tailID: "tail_dragon")
     nonisolated static let ave = AlebrijeConfig(
         headID: "head_xolo", bodyID: "body_ave", wingsID: "wings_monarca", tailID: "tail_dragon")
-    /// A point on the felino's torso and one on its belly, De pie (from `scripts/make-placeholder-art.py`).
-    nonisolated static let torso = NormalizedPoint(x: 0.47, y: 0.6)
+    /// A point on the felino's belly, De pie (from `scripts/make-placeholder-art.py`).
     nonisolated static let belly = NormalizedPoint(x: 0.47, y: 0.67)
 
     let catalog: Catalog
@@ -35,35 +38,75 @@ struct AlebrijeProbeTests {
         catalog = try CatalogLoader.load()
     }
 
-    @Test("Paint stays inside its region's lines", arguments: Pose.allCases)
+    @Test(
+        "Paint stays inside its region's lines, for every head × body, with and without wings", arguments: Pose.allCases
+    )
     func paintStaysInside(pose: Pose) throws {
-        for slot in PartSlot.allCases {
-            let part = try #require(catalog.resolve(Self.felino).part(for: slot))
-            var config = Self.felino
-            for (index, region) in part.regions.enumerated() {
-                config.regions[RegionKey(part: slot, region: region)] = RegionStyle(colorID: Self.palette[index])
-            }
-            let pixels = try render(config, pose: pose, name: "paint-\(slot.rawValue)-\(pose.rawValue)")
-            let alebrije = catalog.resolve(config)
+        for base in matrix {
+            let alebrije = catalog.resolve(base)
             let layout = CreatureLayout(alebrije, pose: pose)
-            let mask = { (region: String) in self.masks.mask(asset: part.asset(for: pose), layer: .region(region)) }
-            for (index, region) in part.regions.enumerated() {
-                let color = try #require(catalog.color(Self.palette[index])).rgba
-                let regionMask = try #require(mask(region))
-                var painted = 0
-                var outside: [String] = []
-                for row in 0..<pixels.height {
-                    for column in 0..<pixels.width where pixels.pixel(column: column, row: row).shows(color) {
-                        painted += 1
-                        let point = try #require(layout.pointInPart(pixels.point(column: column, row: row), slot: slot))
-                        if !regionMask.covers(point, within: Self.edgeTolerance) {
-                            outside.append("(\(column), \(row))")
+            for slot in layout.drawOrder {
+                let part = try #require(alebrije.part(for: slot))
+                var config = base
+                for (index, region) in part.regions.enumerated() {
+                    config.regions[RegionKey(part: slot, region: region)] = RegionStyle(colorID: Self.palette[index])
+                }
+                let name = "paint-\(Self.name(base))-\(slot.rawValue)-\(pose.rawValue)"
+                let pixels = try render(config, pose: pose, name: name, attach: base == matrix.first)
+                for (index, region) in part.regions.enumerated() {
+                    let color = try #require(catalog.color(Self.palette[index])).rgba
+                    let regionMask = try #require(masks.mask(asset: part.asset(for: pose), layer: .region(region)))
+                    var painted = 0
+                    var outside: [String] = []
+                    for row in 0..<pixels.height {
+                        for column in 0..<pixels.width where pixels.pixel(column: column, row: row).shows(color) {
+                            painted += 1
+                            let point = try #require(
+                                layout.pointInPart(pixels.point(column: column, row: row), slot: slot))
+                            if !regionMask.covers(point, within: Self.edgeTolerance) {
+                                outside.append("(\(column), \(row))")
+                            }
                         }
                     }
+                    #expect(painted >= 10, "\(name) \(region): only \(painted) painted pixels show")
+                    #expect(outside.isEmpty, "\(name) \(region): paint outside its mask at \(outside.prefix(8))")
                 }
-                #expect(painted >= 10, "\(part.id).\(region) in \(pose) shows only \(painted) painted pixels")
-                #expect(
-                    outside.isEmpty, "\(part.id).\(region) in \(pose): paint outside its mask at \(outside.prefix(8))")
+            }
+        }
+    }
+
+    @Test("A tap inside any visible region finds that region, for every part of the M0 set", arguments: Pose.allCases)
+    func hitTestingFindsEveryRegion(pose: Pose) throws {
+        for config in matrix {
+            let alebrije = catalog.resolve(config)
+            let layout = CreatureLayout(alebrije, pose: pose)
+            let parts = try Dictionary(
+                uniqueKeysWithValues: layout.drawOrder.map { ($0, try PartMasks($0, alebrije, layout, pose, masks)) })
+            for (index, slot) in layout.drawOrder.enumerated() {
+                let part = try #require(alebrije.part(for: slot))
+                let toCreature = try #require(layout.transform(for: slot))
+                let above = layout.drawOrder[(index + 1)...]
+                for region in part.regions {
+                    let mask = try #require(masks.mask(asset: part.asset(for: pose), layer: .region(region)))
+                    // The first point well inside the region, off the outline, that no part drawn above covers.
+                    let visible = mask.solidPoints(radius: Self.edgeTolerance).lazy
+                        .map { toCreature.applying(to: $0) }
+                        .first { point in
+                            parts[slot]?.coverage(at: point) == .inside
+                                && above.allSatisfy { parts[$0]?.coverage(at: point) == .outside }
+                        }
+                    let label = "\(Self.name(config)) \(pose) \(part.id).\(region)"
+                    guard let point = visible else {
+                        Issue.record("\(label): no visible point to tap")
+                        continue
+                    }
+                    let found = RegionHitTester.region(at: point, in: alebrije, pose: pose) {
+                        masks.mask(asset: $0, layer: $1)
+                    }
+                    #expect(
+                        found == RegionKey(part: slot, region: region),
+                        "\(label) at \(point): found \(String(describing: found))")
+                }
             }
         }
     }
@@ -133,26 +176,39 @@ struct AlebrijeProbeTests {
         }
     }
 
-    @Test("A sticker placed on the torso De pie stays on the body", arguments: Pose.allCases)
+    @Test("A sticker placed on the belly De pie stays on the body, for every body", arguments: Pose.allCases)
     func stickerStaysOnBody(pose: Pose) throws {
-        var config = Self.felino
-        let sticker = Sticker(stickerID: "sticker_cempasuchil", part: .body, position: Self.torso)
-        config.stickers = [sticker]
-        let alebrije = catalog.resolve(config)
-        let center = StickerPoseMapper.placement(of: sticker, pose: pose, body: alebrije.body).position
-        let layout = CreatureLayout(alebrije, pose: pose)
-        let onScreen = try #require(layout.transform(for: .body)).applying(to: center)
-        #expect(try PartMasks(.body, alebrije, layout, pose, masks).coverage(at: onScreen) == .inside)
+        for body in catalog.parts(in: .body) {
+            var config = Self.felino
+            config.bodyID = body.id
+            // The middle of the belly De pie, where a child would put a flower.
+            let standingBelly = try #require(masks.mask(asset: body.asset(for: .standing), layer: .region("belly")))
+            let middle = standingBelly.center
+            let position = try #require(
+                standingBelly.solidPoints(radius: 4).min { $0.distance(to: middle) < $1.distance(to: middle) })
+            let sticker = Sticker(stickerID: "sticker_cempasuchil", part: .body, position: position)
+            config.stickers = [sticker]
+            let alebrije = catalog.resolve(config)
+            let center = StickerPoseMapper.placement(of: sticker, pose: pose, body: alebrije.body).position
+            let layout = CreatureLayout(alebrije, pose: pose)
+            let onScreen = try #require(layout.transform(for: .body)).applying(to: center)
+            #expect(
+                try PartMasks(.body, alebrije, layout, pose, masks).coverage(at: onScreen) == .inside,
+                "\(body.id) \(pose): the sticker's center \(onScreen) is off the body")
 
-        let pixels = try render(config, pose: pose, name: "sticker-\(pose.rawValue)")
-        // The placeholder flower's yellow center (scripts/make-placeholder-art.py).
-        let flowerCenter = RGBA(rgb: 0xFAC726)
-        #expect(pixels.pixel(at: onScreen).isClose(to: flowerCenter), "center is \(pixels.pixel(at: onScreen))")
+            let pixels = try render(config, pose: pose, name: "sticker-\(body.id)-\(pose.rawValue)")
+            // The placeholder flower's yellow center (scripts/make-placeholder-art.py).
+            let flowerCenter = RGBA(rgb: 0xFAC726)
+            #expect(
+                pixels.pixel(at: onScreen).isClose(to: flowerCenter),
+                "\(body.id) \(pose): center is \(pixels.pixel(at: onScreen))")
 
-        let hidden = try render(config, pose: pose, stickers: false, name: "no-sticker-\(pose.rawValue)")
-        #expect(
-            hidden.pixel(at: onScreen).isUnpaintedWhite,
-            "showsStickers: false still shows \(hidden.pixel(at: onScreen))")
+            let hidden = try render(
+                config, pose: pose, stickers: false, name: "no-sticker-\(body.id)-\(pose.rawValue)", attach: false)
+            #expect(
+                hidden.pixel(at: onScreen).isUnpaintedWhite,
+                "\(body.id) \(pose): showsStickers: false still shows \(hidden.pixel(at: onScreen))")
+        }
     }
 
     @Test("Shine changes its region and stays inside it", arguments: ["gold", "rainbow", "stars"])
@@ -202,8 +258,28 @@ struct AlebrijeProbeTests {
 
     // MARK: - Helpers
 
-    /// Renders the view at 256 × 256 and attaches the image to the test results.
-    private func render(_ config: AlebrijeConfig, pose: Pose, stickers: Bool = true, name: String) throws
+    /// Every head × body of the catalog, with the default wings and without wings, and the default tail.
+    private var matrix: [AlebrijeConfig] {
+        let wings: [String?] = [catalog.defaultPartID(for: .wings), nil]
+        return catalog.parts(in: .head).flatMap { head in
+            catalog.parts(in: .body).flatMap { body in
+                wings.map { wingsID in
+                    AlebrijeConfig(
+                        headID: head.id, bodyID: body.id, wingsID: wingsID, tailID: catalog.defaultPartID(for: .tail))
+                }
+            }
+        }
+    }
+
+    /// A short name for a config in messages and attachment names.
+    private static func name(_ config: AlebrijeConfig) -> String {
+        "\(config.headID)+\(config.bodyID)+\(config.wingsID ?? "sin_alas")"
+    }
+
+    /// Renders the view at 256 × 256 and, unless asked not to, attaches the image to the test results.
+    private func render(
+        _ config: AlebrijeConfig, pose: Pose, stickers: Bool = true, name: String, attach: Bool = true
+    ) throws
         -> RenderedPixels
     {
         let view = AlebrijeView(config: config, pose: pose, animated: false, showsStickers: stickers)
@@ -212,7 +288,7 @@ struct AlebrijeProbeTests {
         let renderer = ImageRenderer(content: view)
         renderer.scale = 1
         let image = try #require(renderer.cgImage, "ImageRenderer produced no image")
-        if let png = UIImage(cgImage: image).pngData() {
+        if attach, let png = UIImage(cgImage: image).pngData() {
             Attachment.record(png, named: "\(name).png")
         }
         return try #require(RenderedPixels(image))
@@ -269,6 +345,35 @@ extension AlphaMask {
         return !values.isEmpty && values.allSatisfy { $0 > 0.99 }
     }
 
+    /// Points well inside the mask (every pixel within `radius` fully opaque), every other pixel, top to bottom.
+    func solidPoints(radius: Int) -> [NormalizedPoint] {
+        var points: [NormalizedPoint] = []
+        for row in stride(from: 0, to: height, by: 2) {
+            for column in stride(from: 0, to: width, by: 2) {
+                let point = NormalizedPoint(
+                    x: (Double(column) + 0.5) / Double(width), y: (Double(row) + 0.5) / Double(height))
+                if isSolid(at: point, within: radius) { points.append(point) }
+            }
+        }
+        return points
+    }
+
+    /// The middle of the mask's opaque pixels.
+    var center: NormalizedPoint {
+        var x = 0.0
+        var y = 0.0
+        var count = 0.0
+        for row in 0..<height {
+            for column in 0..<width where alpha(column: column, row: row) > 0.5 {
+                x += Double(column) + 0.5
+                y += Double(row) + 0.5
+                count += 1
+            }
+        }
+        guard count > 0 else { return .center }
+        return NormalizedPoint(x: x / count / Double(width), y: y / count / Double(height))
+    }
+
     private func neighborhood(of point: NormalizedPoint, radius: Int) -> [Double] {
         let column = Int((point.x * Double(width)).rounded(.down))
         let row = Int((point.y * Double(height)).rounded(.down))
@@ -279,5 +384,12 @@ extension AlphaMask {
             }
         }
         return values
+    }
+}
+
+extension NormalizedPoint {
+    /// Straight-line distance on the artboard.
+    fileprivate func distance(to other: NormalizedPoint) -> Double {
+        hypot(x - other.x, y - other.y)
     }
 }

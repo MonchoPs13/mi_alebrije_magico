@@ -130,7 +130,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `MiAlebrije/DeveloperHome/DeveloperHomeScreen.swift`, `RenderingLabScreen.swift`, `R/RegionHitTesting.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/RenderingLabTests.swift`, `LaunchTests.swift`, `Localizable.xcstrings`
   - Docs: module doc "The rendering lab"
 
-- [ ] **R9 — The full M0 set and finish** · ⛳ checkpoint (module done, M0 exit)
+- [~] **R9 — The full M0 set and finish** · ⛳ checkpoint (module done, M0 exit) *(tests and docs written 2026-12-22; Linux checks pass: 194 core tests, coverage 97.97%, lint, design-check, catalog-check with only count warnings. Waiting for the Mac run, then your review of the lab screenshots)*
   - Acceptance: probe tests run for every head × body of the M0 set, with and without wings, in all 3 poses; hit-testing returns every region of every part in every pose at a point inside it; every SPEC-rendering §8 criterion met.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the lab screenshots
   - Files: `MiAlebrijeTests/Rendering/…`, docs below

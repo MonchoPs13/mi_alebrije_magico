@@ -39,6 +39,7 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Artboard** | The shared 1024 × 1024 canvas every part is drawn on. Positions are normalized to 0…1 (`NormalizedPoint`) |
 | **Anchor** | A point on a body's pose art where the head, wings or tail attaches |
 | **Attach point** | The point on a head, wing set or tail that is placed on the body's anchor |
+| **Pixel probe** | A renderer test that draws the real `AlebrijeView` and checks a rule on its pixels against the masks ("paint stays inside its region"), instead of comparing with a stored picture ([ADR 0012](adr/0012-pixel-probe-tests.md)) |
 | **Region / mask** | A paintable area of a part, and the alpha image that defines it (`<asset>_<region>`). The app reads each mask into a 256 × 256 `AlphaMask` for hit-testing |
 | **Hit-testing** | Finding the region under a finger: `RegionHitTester` tries parts from the top one down and takes the first region whose mask is above 0.5 ([rendering module](modules/rendering.md#hit-testing)) |
 | **decalTransform** | Per-pose affine transform that carries body stickers from De pie into Sentado or Volar |
