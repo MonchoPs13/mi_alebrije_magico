@@ -411,7 +411,7 @@ docs/
 ## 12. Open Questions
 
 1. **Snapshot testing.** Should we allow `swift-snapshot-testing` (Point-Free) as a **test-only** dependency, or write a small in-house image comparison based on `ImageRenderer`? *Default if no answer: in-house.*
-2. ~~**Git / GitHub.**~~ *Resolved 2026-12-04:* private GitHub repo `mi_alebrije_magico`, and the PDF is committed with the code.
+2. ~~**Git / GitHub.**~~ *Resolved 2026-12-04:* private GitHub repo `mi_alebrije_magico`, and the PDF is committed with the code. *Changed 2026-12-22:* the repository is public, so GitHub's Macs are free (ADR 0010).
 3. **Bundle identifier and Apple team ID** for `project.yml`. *Default: `com.example.mialebrije`, with no team, until you provide them.*
 4. ~~**Placeholder art for M0.**~~ *Resolved 2026-12-08:* generate simple placeholder art with a script (owned by `rendering`). The user has a Mac for building and running the app.
 5. **Inherited from the PDF:** who the illustrator is and which art format they use (vector PDF or PNG); confirmation of the decisions table (automatic photo save, ¡Guardar! vs Terminar ✔); the Kids age band (9–11).
