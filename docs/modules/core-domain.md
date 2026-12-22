@@ -35,6 +35,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
+| Hit-testing | `Rendering/` | `AlphaMask`, `MaskLayer`, `RegionHitTester`; documented in the [rendering module](rendering.md#hit-testing) | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
 | Tool | `Sources/catalog-lint/` | `catalog-lint` command (not part of the library) | ✅ |
 

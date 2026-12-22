@@ -2,8 +2,8 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — drafted 2026-12-22, waiting for approval
-- [`rendering`](#plan-rendering-m0--drawing-alebrijes) — drafted 2026-12-22, waiting for approval
+- [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — approved 2026-12-22
+- [`rendering`](#plan-rendering-m0--drawing-alebrijes) — approved 2026-12-22, in progress
 - [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
 - [`core-domain`](#plan-core-domain-m0--alebrijecore-package) — done 2026-12-04
 
@@ -11,7 +11,7 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 # Plan: `rendering` (M0) — drawing alebrijes
 
-> **Status:** Draft 2026-12-22, waiting for approval · **Spec:** [SPEC-rendering.md](../SPEC-rendering.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-22 · **Spec:** [SPEC-rendering.md](../SPEC-rendering.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 
@@ -62,7 +62,7 @@ Screens 4–8, gestures, play animations, the photo frame, blinking, final art (
 
 # Plan: `persistence` (M1) — saved data and image files
 
-> **Status:** Draft 2026-12-22, waiting for approval · **Spec:** [SPEC-persistence.md](../SPEC-persistence.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-22 · **Spec:** [SPEC-persistence.md](../SPEC-persistence.md) (approved 2026-12-22) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 

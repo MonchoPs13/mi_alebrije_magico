@@ -78,11 +78,11 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
 
 ---
 
-## `rendering` — tasks drafted 2026-12-22, waiting for approval
+## `rendering` — in progress (approved 2026-12-22)
 
 Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-rendering-m0--drawing-alebrijes). `Core/` and `CoreTests/` as above; `R/` means `MiAlebrije/Rendering/`.
 
-- [ ] **R1 — Alpha masks and the region hit tester (core, Linux)**
+- [x] **R1 — Alpha masks and the region hit tester (core, Linux)** *(done 2026-12-22: 193 core tests, coverage 97.9%; the outline rule searches up to 3 mask pixels for the nearest region instead of reading the strongest alpha at the point, which missed taps on the outer half of thick outlines)*
   - Acceptance: `AlphaMask` (width, height, bytes; `alpha(at:)` by nearest pixel, 0 outside; fails to build on a wrong byte count); `RegionHitTester.region(at:in:pose:masks:)` walks parts top first through `CreatureLayout.pointInPart`, returns the first region above 0.5, picks the strongest region (≥ 0.1) under an opaque outline, skips parts without masks, returns `nil` for empty space; covers rotated and offset attachments, no wings, and a body `zOrder`.
   - Verify: `make core-test && make core-coverage && make lint`
   - Files: `Core/Rendering/AlphaMask.swift`, `Core/Rendering/RegionHitTester.swift`, `CoreTests/Rendering/AlphaMaskTests.swift`, `RegionHitTesterTests.swift`
@@ -138,7 +138,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
 
 ---
 
-## `persistence` — tasks drafted 2026-12-22, waiting for approval
+## `persistence` — approved 2026-12-22, starts after R3
 
 Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#plan-persistence-m1--saved-data-and-image-files). `P/` means `MiAlebrije/Persistence/`. Starts after R3.
 
