@@ -29,6 +29,7 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Art lookup and masks | `MiAlebrije/Rendering/ArtLibrary.swift`, `MaskCache.swift` | `ArtLibrary`, `MaskCache` | ✅ R4 |
 | Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | 🟡 R5, waiting for its Mac run |
 | Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | 🟡 R6, waiting for its Mac run |
+| Exporting images | `MiAlebrije/Rendering/ImageExporter.swift`, `ImageEncoding.swift` | `ImageExporter`, `RenderedImage`, `ImageEncoding` | 🟡 R7, waiting for its Mac run |
 
 ## 3. How it works
 
@@ -115,6 +116,19 @@ Each `PartView` sits in a `TimelineView(.animation)` that is **paused** unless `
 
 A sticker is stored De pie, on its part's artboard: center, scale (0.5–2) and rotation. At scale 1 it is `Sticker.baseSize` = 0.16 of the artboard wide (the PDF sets no size; this keeps stickers between 0.08 and 0.32). Head, wing and tail art is the same in every pose and the whole part moves, so their stickers come along. The body's art changes per pose, so `StickerPoseMapper` (core) moves body stickers by the pose's `decalTransform`, the same transform the placeholder torso was moved by, and they stay on the torso.
 
+### Exporting images
+
+```swift
+let image = try ImageExporter.thumbnail(for: config, catalog: catalog)    // main actor
+let png = try await Task.detached { try ImageEncoding.png(image) }.value  // off it
+```
+
+- `ImageExporter.thumbnail(for:catalog:)`: the gallery thumbnail, **512 × 512** px, De pie, shine still (`animated: false`), transparent around the creature (PDF §6 "Thumbnails").
+- `ImageExporter.render(_:pixelSize:)`: any view at an **exact pixel size**. The view is laid out at that size in points and rendered at scale 1, so the screen's scale never changes the file (the 1080 × 1440 photo of PDF §5 Screen 7).
+- Both run on the main actor, because `ImageRenderer` does, and return a `RenderedImage`: a `CGImage` wrapped as `Sendable` (it never changes after it's made) so it can go to a background task under strict concurrency.
+- `ImageEncoding.png(_:)` (thumbnails; keeps transparency) and `.jpeg(_:quality:)` (photos, quality 0.85) use ImageIO and are `nonisolated`, so encoding and writing happen off the main actor (PDF §8).
+- **Speed:** PDF §12 allows 500 ms to save an alebrije with its thumbnail. `ImageExporterTests` fails if the render plus PNG encode takes 250 ms or more on the simulator, leaving the rest for writing; the oldest real device is checked in `release-polish`.
+
 ### Hit-testing
 
 A tap must paint the region the child sees under their finger (PDF §6 "On tap…"). Each paintable region of each part has a **mask**: an image that is opaque where the region is. The app reads each mask once into a 256 × 256 `AlphaMask` (PDF §8) and keeps it in a cache.
@@ -160,4 +174,5 @@ The tester asks for masks through a closure `(asset, layer) -> AlphaMask?`, wher
 | Hit-testing | `AlebrijeCoreTests/Rendering/RegionHitTesterTests.swift` | Regions in all 3 poses, empty space, the top part wins, `zOrder` changes the winner, touches go through rotations and offsets (sitting tail, flying head), wings never read when there are none, parts without masks skipped, the 0.5 threshold, outline taps pick the nearest region, a bare outline hides what's below |
 | Catalog, art and geometry in the app | `MiAlebrijeTests/Rendering/CatalogLoaderTests.swift` (Mac) | The bundled catalog decodes with no errors and every image it needs exists; a bundle without `catalog.json` reports it; artboard and point transforms agree, including rotations |
 | Mask cache | `MiAlebrijeTests/Rendering/MaskCacheTests.swift` (Mac) | Masks are 256 × 256 and match their region's shape, row 0 at the top; line art traces the outline; the cache serves repeats; `prepare` builds every mask; hit-testing on the real masks finds the belly in every pose |
+| Exporting | `MiAlebrijeTests/Rendering/ImageExporterTests.swift` (Mac) | Thumbnail is 512 × 512 with transparent corners and a solid middle; a view renders at exactly 1080 × 1440; PNG and JPEG decode back to the same size (PNG keeps transparency); render plus encode under 250 ms |
 | Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label; each shine changes its region and stays inside it. Each render is attached to the results |

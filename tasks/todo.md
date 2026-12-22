@@ -118,7 +118,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
   - Files: `R/ShineView.swift`, `Core/Design/ColorToken.swift`, `Assets.xcassets/…colorset`, tests
   - Docs: module doc "Shine"; design-system module doc color table (new tokens)
 
-- [ ] **R7 — Image export and encoding**
+- [~] **R7 — Image export and encoding** *(written 2026-12-22; waiting for its Mac run. As built: both render functions return `RenderedImage`, a `Sendable` wrapper around the `CGImage`, so it can be handed to a background task whatever the SDK says about `CGImage`)*
   - Acceptance: `ImageExporter.thumbnail(for:catalog:)` → 512 × 512 `CGImage`, De pie, not animated, transparent background; `render(_:pixelSize:)` at exact pixel size; `ImageEncoding.png(_:)`, `.jpeg(_:quality:)` are `nonisolated` and run off the main actor.
   - Verify (cloud Mac): `ImageExporterTests` (size, transparent corners, the creature's center isn't transparent, 1080 × 1440 render of a test view, PNG and JPEG decode back to the same size, thumbnail render plus PNG encode under 250 ms)
   - Files: `R/ImageExporter.swift`, `R/ImageEncoding.swift`, tests
