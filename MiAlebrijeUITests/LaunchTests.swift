@@ -46,7 +46,7 @@ final class LaunchTests: XCTestCase {
             app.buttons["showcase.save"].tap()
             XCTAssertTrue(message.waitForExistence(timeout: 5))
             XCTAssertEqual(message.label, "¡Guardado!")
-            XCTAssertTrue(message.waitForNonExistence(timeout: 20), "PDF §5: the toast disappears by itself (×4 in tests)")
+            XCTAssertTrue(message.waitForNonExistence(timeout: 20), "PDF §5: it disappears by itself (×4 in tests)")
         }
 
         step("The selected category is marked by more than color") {
