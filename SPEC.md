@@ -116,10 +116,10 @@ make all-checks      # lint + core-test + test + ui-test (run before every merge
 
 ### No Mac at hand
 ```bash
-gh workflow run mac.yml                          # build, test and ui-test on GitHub's Mac
+gh workflow run mac.yml                          # build, test and ui-test on GitHub's Macs (iPhone SE and iPad mini)
 git tag mac/ds3-1 && git push origin mac/ds3-1   # the same, started with a tag
 ```
-Only at checkpoints: Mac minutes are limited. See `docs/guides/setup-mac.md` §6.
+It also runs by itself after every push to `main` that changes the app; free because the repository is public. See `docs/guides/setup-mac.md` §6.
 
 The default simulator is the smallest-screen iPhone that runs iOS 17. Override it with `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`.
 

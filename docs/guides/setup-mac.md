@@ -59,15 +59,15 @@ No Apple team is set yet (SPEC.md Open Question 3), so the app runs in the simul
 
 ## 6. No Mac? Use GitHub's
 
-The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.yml), [ADR 0010](../adr/0010-cloud-mac.md)) runs the same build and tests on a Mac hosted by GitHub. To spend few minutes it compiles the app and both test targets once (`make ci-build`) and then runs every test from those products in one go (`make ci-test`). Push your commit first, then start it in one of these ways:
+The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.yml), [ADR 0010](../adr/0010-cloud-mac.md)) runs the same build and tests on Macs hosted by GitHub. **It starts by itself after every push to `main`** that changes the app, its tests, the core package, `project.yml`, the `Makefile` or the workflow, and tests the iPhone SE (3rd generation) and the iPad mini (A17 Pro) at the same time on two machines. Each machine compiles the app and both test targets once (`make ci-build`) and then runs every test from those products in one go (`make ci-test`). You can also start it by hand:
 
 ```bash
-gh workflow run mac.yml                                                   # full: compile and run every test (about 15 minutes)
-gh workflow run mac.yml -f mode=compile                                   # only check that it compiles (about 6 minutes)
-gh workflow run mac.yml -f device='iPad mini (A17 Pro)' -f ios=26.5       # another simulator (one per run: the Intel machine can't boot two at once)
-gh workflow run mac.yml -f runner=macos-26                                # Apple silicon: faster, but often unavailable
-gh workflow run mac.yml -f core_tests=true                                 # also make core-test; for toolchain changes
-git tag mac/ds3-1 && git push origin mac/ds3-1                            # no gh needed
+gh workflow run mac.yml                                # both devices, full: compile and run every test (about 15–20 minutes)
+gh workflow run mac.yml -f mode=compile                # only check that it compiles (about 6 minutes)
+gh workflow run mac.yml -f devices=ipad                # one device (iphone or ipad; one simulator per machine)
+gh workflow run mac.yml -f runner=macos-26             # Apple silicon: faster, but often unavailable
+gh workflow run mac.yml -f core_tests=true             # also make core-test; for toolchain changes
+git tag mac/ds10-1 && git push origin mac/ds10-1       # marks a checkpoint run; no gh needed
 ```
 
 Read the result:
@@ -75,12 +75,13 @@ Read the result:
 ```bash
 gh run list -L 3                              # state of the latest runs (`gh run watch` doesn't accept fine-grained tokens)
 gh run view --log-failed                      # only the steps that failed
-gh run download -n mac-results -D build/ci    # build.log, test.log, tests.xcresult, screenshots/
+gh run download -n mac-results-iphone -D build/ci/iphone   # build.log, test.log, tests.xcresult, screenshots/
+gh run download -n mac-results-ipad -D build/ci/ipad
 ```
 
 `gh` needs a token with **Actions: read and write** on this repository; with less, `gh run` answers `HTTP 403: Resource not accessible by personal access token`.
 
-- **Minutes are limited.** In a private repository a Mac minute costs $0.062 and the Free plan includes $12 a month, about 190 minutes (December 2026). Run the full mode at checkpoints and the compile mode to check fixes, never on every push. A spending limit on GitHub's billing page lets runs continue past the included minutes without surprises. A new run cancels the one in progress, and a run stops after 30 minutes.
+- **Minutes are free because the repository is public** (since 2026-12-22; GitHub's standard runners cost nothing in public repositories). If it ever goes private again, a Mac minute costs $0.062 against $12 included a month (about 190 minutes): turn off the runs on push first (ADR 0010). A new push cancels the run in progress, and a run stops after 30 minutes.
 - **Results are deleted after 7 days.**
 - **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 and 18 (the machine comes with iOS 26 simulators only). Those need a real device before release.
 - **A run cancelled after 15 minutes with no steps** never got a machine: GitHub had none free ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Run it again later.

@@ -1,14 +1,17 @@
-# Builds and tests the app on a Mac hosted by GitHub (ADR 0010, docs/guides/setup-mac.md §6).
+# Builds and tests the app on Macs hosted by GitHub (ADR 0010, docs/guides/setup-mac.md §6).
 #
-# Runs only when somebody asks, because Mac minutes in a private repository are limited:
-#   - gh workflow run mac.yml                              (or the "Run workflow" button on GitHub)
-#   - gh workflow run mac.yml -f mode=compile              (only check that everything compiles, about 6 minutes)
-#   - gh workflow run mac.yml -f device='iPad mini (A17 Pro)'   (the iPad layout; one simulator per run, because
-#     this Intel machine can't boot two at once)
-#   - git tag mac/ds3-1 && git push origin mac/ds3-1       (one tag per checkpoint run, full mode)
+# The repository is public, so GitHub's standard runners are free with no minute limit. It runs by itself
+# after every push to main that changes the app, its tests, the core package or the build setup, on two
+# machines at once: the iPhone SE (3rd generation), our smallest screen, and the iPad mini (A17 Pro).
+# One simulator per machine, because the Intel machines can't boot two at once. A newer push cancels
+# the run in progress. It can also be started by hand:
+#   - gh workflow run mac.yml                              (both devices, full)
+#   - gh workflow run mac.yml -f mode=compile              (only check that everything compiles)
+#   - gh workflow run mac.yml -f devices=ipad              (one device)
+#   - git tag mac/ds10-1 && git push origin mac/ds10-1     (marks a checkpoint run; full, both devices)
 #
-# To spend few minutes, the app and both test targets are compiled once (make ci-build) and every test runs from
-# those products in one go (make ci-test).
+# Each machine compiles the app and both test targets once (make ci-build) and runs every test from those
+# products in one go (make ci-test).
 
 name: Mac
 
@@ -19,9 +22,10 @@ on:
         description: full = compile and run every test; compile = only compile the app and the tests
         type: choice
         options: [full, compile]
-      device:
-        description: Simulator name
-        default: iPhone SE (3rd generation)
+      devices:
+        description: Which simulators, each on its own machine
+        type: choice
+        options: [both, iphone, ipad]
       ios:
         description: Simulator iOS version
         default: "26.5"
@@ -34,18 +38,32 @@ on:
         type: boolean
         default: false
   push:
+    branches: [main]
+    # Docs-only pushes don't need a Mac. (Path filters don't apply to tags: a mac/… tag always runs.)
+    paths:
+      - MiAlebrije/**
+      - MiAlebrijeTests/**
+      - MiAlebrijeUITests/**
+      - Packages/**
+      - project.yml
+      - Makefile
+      - .github/workflows/mac.yml
     tags: ["mac/**"]
 
 permissions:
   contents: read
 
 concurrency:
-  group: mac
+  group: mac-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   app:
-    name: Build and test
+    name: Build and test (${{ matrix.target }})
+    strategy:
+      fail-fast: false   # an iPad failure shouldn't hide the iPhone results, and vice versa
+      matrix:
+        target: ${{ fromJSON(inputs.devices == 'iphone' && '["iphone"]' || inputs.devices == 'ipad' && '["ipad"]' || '["iphone","ipad"]') }}
     # Intel because since November 2026 Apple silicon jobs are often cancelled without getting a machine (ADR 0010).
     runs-on: ${{ inputs.runner || 'macos-26-intel' }}
     timeout-minutes: 30
@@ -59,7 +77,7 @@ jobs:
       XCODEGEN_SHA256: ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53
       # Collecting diagnostics after a failed test takes about 5 minutes.
       TEST_FLAGS: -collect-test-diagnostics never
-      DEVICE: ${{ inputs.device || 'iPhone SE (3rd generation)' }}
+      DEVICE: ${{ matrix.target == 'ipad' && 'iPad mini (A17 Pro)' || 'iPhone SE (3rd generation)' }}
       IOS: ${{ inputs.ios || '26.5' }}
       OUT: build/ci
       MODE: ${{ inputs.mode || 'full' }}
@@ -116,6 +134,6 @@ jobs:
         if: ${{ always() }}   # also after a timeout, to see where it got stuck
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          name: mac-results
+          name: mac-results-${{ matrix.target }}
           path: build/ci
           retention-days: 7

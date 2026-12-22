@@ -291,7 +291,7 @@ VStack(spacing: Metrics.itemSpacing * 2) {
 
 ### UI tests on the cloud Mac
 
-Launching the app is the slowest part of a UI test on GitHub's Intel Mac (20–40 s, and querying SpringBoard for alerts took almost 2 minutes), and Mac minutes are limited. So `LaunchTests` launches the app only twice: `testShowcase` walks down the showcase in named steps (`step("…") { … }`, which the report lists separately) and keeps going after a failure so one run reports every problem; `testMessagesAtLargestTextSize` launches at Accessibility Medium. When adding a component, add a step to `testShowcase` in the order the showcase scrolls (`reveal(_:in:)` only scrolls down) rather than a new test.
+Launching the app is the slowest part of a UI test on GitHub's Intel Mac (20–40 s, and querying SpringBoard for alerts took almost 2 minutes), and every launch slows down feedback. So `LaunchTests` launches the app only twice: `testShowcase` walks down the showcase in named steps (`step("…") { … }`, which the report lists separately) and keeps going after a failure so one run reports every problem; `testMessagesAtLargestTextSize` launches at Accessibility Medium. When adding a component, add a step to `testShowcase` in the order the showcase scrolls (`reveal(_:in:)` only scrolls down) rather than a new test.
 
 ### Sound and haptics
 
@@ -382,7 +382,7 @@ Done once at the end of the module (SPEC-design-system §8.5), and again wheneve
 | Check | How | How it was checked |
 |---|---|---|
 | iPhone SE layout: nothing cut off, 24 pt margins, buttons in reach | Showcase on iPhone SE (3rd generation) | Cloud screenshots (`showcase*`) |
-| iPad mini layout: content in a 600 pt centered column, sides decorated | Showcase on iPad mini | Cloud run with `-f device='iPad mini (A17 Pro)'`: `testShowcase` checks the column width; `showcase-ipad` screenshot |
+| iPad mini layout: content in a 600 pt centered column, sides decorated | Showcase on iPad mini | The `ipad` job of the cloud run (`mac-results-ipad`): `testShowcase` checks the column width; `showcase-ipad` screenshot |
 | Accessibility Medium text: messages wrap and grow, nothing clipped | Settings → Accessibility → Display & Text Size → Larger Text | `testMessagesAtLargestTextSize` and its screenshot |
 | Reduce Motion: buttons darken instead of shrinking, papel picado and the ghost hold still, the shake becomes a fade | Settings → Accessibility → Motion → Reduce Motion | 🖐 Needs a Mac or a device: animations don't show in still screenshots |
 | VoiceOver: every button reads its words, decoration is silent, the selected category says "seleccionado", toasts are announced | Settings → Accessibility → VoiceOver, or Xcode's Accessibility Inspector | Labels and traits by UI tests; 🖐 listening needs a Mac or a device |

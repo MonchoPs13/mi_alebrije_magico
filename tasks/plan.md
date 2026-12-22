@@ -42,7 +42,7 @@ graph LR
 | **DS6** | Same | Buttons compile and behave (press scale, haptic); first look at the colors and fonts in the simulator |
 | **DS10** | Same, plus `make test` on the iPad mini simulator and the manual checklist | Every success criterion in SPEC-design-system §8 |
 
-The workflow can run after any task, but Mac minutes are limited, so the default is checkpoints only. Work stops at a checkpoint until its run passes and you've looked at the screenshots. *(Changed 2026-12-16: originally you ran the commands on your Mac.)*
+The workflow runs by itself after every push to `main` that changes the app (free since the repository went public, 2026-12-22), so every task gets a Mac check. Work still stops at a checkpoint until its run passes and you've looked at the screenshots. *(Changed 2026-12-16: originally you ran the commands on your Mac. Changed 2026-12-22: before, minutes were limited and runs happened only at checkpoints.)*
 
 ## Risks
 

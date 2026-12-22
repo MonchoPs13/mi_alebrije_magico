@@ -70,11 +70,11 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Verify (Mac): `make generate && make build && make test && make ui-test`, `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`, manual checklist; Linux: `make core-test && make core-coverage && make lint && make design-check`
   - Files: `DS/Showcase/DesignShowcaseScreen.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/LaunchTests.swift`, docs below
   - Docs: finish `docs/modules/design-system.md` (answers the three §8.6 questions, manual checklist); `docs/qa/acceptance-matrix.md` "Design and accessibility" section; update `docs/architecture/overview.md`, `docs/glossary.md`, `docs/README.md`, root `README.md` (in Spanish)
-  - *As built:* the iPad mini gets its own cloud run (`-f device='iPad mini (A17 Pro)'`; testing both simulators at once failed to boot the second one on the Intel machine); Reduce Motion and VoiceOver listening wait for a Mac or device (module doc §8)
+  - *As built:* the iPad mini runs on its own machine, in parallel with the iPhone (testing both simulators on one Intel machine failed to boot the second one); Reduce Motion and VoiceOver listening wait for a Mac or device (module doc §8)
   - **Paused 2026-12-20 after the 4th cloud run** ([run 50677452896](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/50677452896)): the app compiles with no warnings, 37/37 unit tests and `testMessagesAtLargestTextSize` pass. `testShowcase` has two failures left to fix before the next run:
     1. **Real bug:** the name field's text area is 26 pt tall inside its 64 pt pill (`CreamTextField`), so tapping the pill's edge doesn't start typing. Make the `TextField` fill the pill's height (or focus it on a tap anywhere on the pill).
     2. **Test bug:** `reveal` can't reach `showcase.fontStatus`, the last item on the page: at the end of the scroll its middle stays inside the bottom 80 pt that `reveal` treats as off screen. Stop when a drag no longer moves the page, or add bottom padding to the showcase.
-    - Then: one iPhone full run, then the iPad mini run (`-f device='iPad mini (A17 Pro)'`). About 29 cloud-Mac minutes are left in this billing month (each full run ≈ 15–20).
+    - Then: push; the workflow now tests the iPhone and the iPad mini together, free (repository public since 2026-12-22).
 
 ---
 
