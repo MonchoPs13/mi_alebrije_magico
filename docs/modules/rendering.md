@@ -162,7 +162,7 @@ It's the quickest way to check new art by hand: add the image sets, run the app,
 | Identifier | What |
 |---|---|
 | `home.showcase`, `home.lab` | The developer home's buttons |
-| `lab.creature` | The `AlebrijeView`; its VoiceOver label names the parts |
+| (no identifier) | The `AlebrijeView`; the UI test finds it by its VoiceOver label, "Alebrije: …" |
 | `lab.lastRegion` | The caption with the last tapped region's key |
 | `lab.pose.<pose>`, `lab.color.<id>`, `lab.pattern.<id>`, `lab.shine.<id>` (`.none` clears) | Choices |
 | `lab.animate`, `lab.stickers`, `lab.clear` | Switches |
@@ -188,7 +188,7 @@ It's the quickest way to check new art by hand: add the image sets, run the app,
 - Only `Geometry+CoreGraphics.swift` converts between artboard fractions and points.
 - `AlebrijeView` never reads `CatalogLoader.app` directly; it uses the environment, so previews and tests can swap the catalog.
 - Taps for painting come from a plain overlay the size of the artboard ([Hit-testing](#hit-testing)). In UI tests, tap through that overlay too.
-- `AlebrijeView` clips the drawing to the artboard, hides it from VoiceOver and lays a plain labeled square over it. Built from the parts, its accessibility frame was the union of every part's moved square (506 × 405 pt for a 320 pt drawing), so UI-test taps at "47 % across" landed on the tail; `accessibilityRepresentation` keeps that same frame, so it doesn't help.
+- `AlebrijeView` hides the drawing from VoiceOver and lays a plain labeled square over it. Don't set `.accessibilityIdentifier` on the whole view: in the lab, every element under it got the union of the parts' moved squares as its frame. Built from the parts, its accessibility frame was the union of every part's moved square (506 × 405 pt for a 320 pt drawing), so UI-test taps at "47 % across" landed on the tail; `accessibilityRepresentation` keeps that same frame, so it doesn't help.
 - The threshold is strictly **above** 0.5: a mask value of 128/255 counts, 127/255 doesn't.
 
 ## 7. Tests

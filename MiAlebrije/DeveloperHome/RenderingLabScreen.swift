@@ -32,9 +32,9 @@ struct RenderingLabScreen: View {
         let config = config ?? defaultConfig
         let alebrije = catalog.resolve(config)
         VStack(spacing: Metrics.itemSpacing) {
+            // No identifier here: every element under an identifier set on the whole view got the union of the parts'
+            // moved squares as its frame (506 × 405 pt for a 272 pt drawing). The UI test finds it by its label.
             AlebrijeView(config: config, pose: pose, animated: animated, showsStickers: showsStickers)
-                // Before the overlay: an identifier set after it would also rename the touch area.
-                .accessibilityIdentifier("lab.creature")
                 // Taps go to a plain overlay exactly the size of the artboard. UI tests tap through it
                 // (`lab.touchArea`), so their points are fractions of the artboard.
                 .overlay {

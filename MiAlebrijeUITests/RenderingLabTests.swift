@@ -24,8 +24,8 @@ final class RenderingLabTests: XCTestCase {
         let lab = app.buttons["home.lab"]
         XCTAssertTrue(lab.waitForExistence(timeout: 30), "The app opens on the developer home")
         lab.tap()
-        // The image VoiceOver reads; the drawing hidden under it keeps the identifier too.
-        let image = app.images["lab.creature"]
+        // The image VoiceOver reads, found by its label: the lab sets no identifier on the alebrije (see the screen).
+        let image = app.images.matching(NSPredicate(format: "label BEGINSWITH %@", "Alebrije: ")).firstMatch
         XCTAssertTrue(image.waitForExistence(timeout: 10))
         // Taps go through the touch area, which is exactly the artboard.
         let creature = app.descendants(matching: .any)["lab.touchArea"]
