@@ -34,10 +34,17 @@ final class RenderingLabTests: XCTestCase {
         step("VoiceOver reads the design and outlines the drawing, not the parts' moved frames") {
             XCTAssertTrue(image.label.hasPrefix("Alebrije: "), "label: \(image.label)")
             let (outline, drawing) = (image.frame, creature.frame)
-            XCTAssertTrue(
+            let matches =
                 abs(outline.minX - drawing.minX) < 2 && abs(outline.minY - drawing.minY) < 2
-                    && abs(outline.width - drawing.width) < 2 && abs(outline.height - drawing.height) < 2,
-                "outline \(outline), drawing \(drawing)")
+                && abs(outline.width - drawing.width) < 2 && abs(outline.height - drawing.height) < 2
+            XCTAssertTrue(matches, "outline \(outline), drawing \(drawing)")
+            if !matches {
+                // Every element with its frame, to see where the outline comes from.
+                let tree = XCTAttachment(string: app.debugDescription)
+                tree.name = "lab-accessibility-tree"
+                tree.lifetime = .keepAlways
+                add(tree)
+            }
         }
         let caption = app.staticTexts["lab.lastRegion"]
 

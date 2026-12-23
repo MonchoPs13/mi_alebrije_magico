@@ -49,12 +49,13 @@ struct AlebrijeView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .modifier(BreathingIf(isOn: breathing))
-        // VoiceOver and UI tests see a plain square laid over the drawing instead of the drawing itself. An element
-        // built from the parts gets the union of every part's moved square as its frame (506 × 405 pt for a 320 pt
-        // creature on the cloud Mac), and so does `accessibilityRepresentation`.
+        // VoiceOver and UI tests see a plain square laid over the drawing instead of the drawing itself, with its
+        // accessibility shape set explicitly. Otherwise the element's frame is the union of every part's moved square
+        // (506 × 405 pt for a 320 pt creature on the cloud Mac), with `accessibilityRepresentation` or without.
         .accessibilityHidden(true)
         .overlay {
             Color.clear
+                .contentShape(.accessibility, Rectangle())
                 .accessibilityElement()
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
                 .accessibilityAddTraits(.isImage)
