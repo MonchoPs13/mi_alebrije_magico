@@ -42,7 +42,7 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S4.1 | Every combination of parts renders with no gaps or overlaps (full heads × bodies matrix, with wings and tails) | rendering, builder | Placement math for every head × body × pose: `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…" | 🧩 |
+| S4.1 | Every combination of parts renders with no gaps or overlaps (full heads × bodies matrix, with wings and tails) | rendering, builder | Placement math: `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…"; drawing: `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside its region's lines, for every head × body, with and without wings" and "Draw order…" in all 3 poses. The builder's preview is pending | 🧩 |
 | S4.2 | Swapping a part updates the preview in under 100 ms | builder | — | ⏳ |
 | S4.3 | The active category is always clearly visible | builder | — | ⏳ |
 | S4.4 | Swapping a part resets that part's decoration; keeping it keeps decoration | core-domain | `Editing/EditingTests.swift` › "Swapping a part resets only…", "Picking the part that's already there…" | ✅ |
@@ -52,8 +52,8 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S5.1 | Tapping on a border between regions fills the region under the finger, with no gaps or bleed | rendering, decorator | Touch → part coordinates: `Geometry/CreatureLayoutTests.swift` › "A touch converts back to the part's own artboard" | 🧩 |
-| S5.2 | Fills, patterns and shine never go outside the part's outline | rendering | — | ⏳ |
+| S5.1 | Tapping on a border between regions fills the region under the finger, with no gaps or bleed | rendering, decorator | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "A tap inside any visible region finds that region, for every part of the M0 set" (all 3 poses); the lab's taps: `MiAlebrijeUITests/RenderingLabTests.swift`. Painting from the decorator is pending | 🧩 |
+| S5.2 | Fills, patterns and shine never go outside the part's outline | rendering | Fills: `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside its region's lines…"; shine: "Shine changes its region and stays inside it" (gold, rainbow, stars). Patterns use the same region mask but aren't probed yet | 🧩 |
 | S5.3 | Undo restores the exact previous state for every action type | core-domain | `Editing/EditingTests.swift` › "Undo restores the exact previous design for every decoration action" (10 cases) | ✅ |
 | S5.4 | With 30 stickers and all shine effects on, the canvas holds 60 fps on the oldest supported device | decorator | — | ⏳ 🖐 |
 | S5.5 | At most 30 stickers; at most 30 undo steps; Borrar todo keeps the parts | core-domain | `Editing/EditingTests.swift` › "The 31st sticker is refused…", "Deshacer goes back at most 30 steps", "Removing a sticker and clearing decoration" | ✅ |
@@ -73,9 +73,9 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S7.1 | All 3 poses render correctly with every body, with wings and tail attached | rendering, play-photos | `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…" | 🧩 |
+| S7.1 | All 3 poses render correctly with every body, with wings and tail attached | rendering, play-photos | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac): every head × body, with and without wings, renders in all 3 poses with paint inside the lines; screenshots from `RenderingLabTests`. Photos are pending in play-photos | 🧩 |
 | S7.2 | Volar is unavailable without wings and explains why | play-photos | `hasWings`: `Model/ConfigCodecTests.swift` › "Round trip keeps "Sin alas" (no wings)…" | 🧩 |
-| S7.3 | Decoration and stickers stay on the correct part in every pose | rendering | `Geometry/StickerPoseMapperTests.swift` (all) | 🧩 |
+| S7.3 | Decoration and stickers stay on the correct part in every pose | rendering | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside…" (all 3 poses) and "A sticker placed on the belly De pie stays on the body, for every body"; mapping: `Geometry/StickerPoseMapperTests.swift` | ✅ |
 | S7.4 | The photo matches what's on stage, with no UI elements | play-photos | — | ⏳ |
 | S7.5 | Taking and saving a photo takes under 1 s | play-photos | — | ⏳ |
 | S7.6 | "← Atrás" returns to the correct source screen | core-domain, play-photos | `Navigation/NavigationTests.swift` › "¡A Jugar! from Screen 6…", "…from the gallery…", "…from Mis fotos…" | ✅ |

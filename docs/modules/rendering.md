@@ -1,7 +1,7 @@
 # Module: `rendering`
 
 > **Spec:** [SPEC-rendering.md](../../SPEC-rendering.md) · **Code:** [`MiAlebrije/Rendering/`](../../MiAlebrije/Rendering/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Rendering/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Rendering/) (core) · **Milestone:** M0 · **Depends on:** `core-domain`, `design-system`
-> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Built (R1–R8); every test passes on iPhone and iPad. Waiting for the review of the lab screenshots (R9, [tasks/todo.md](../../tasks/todo.md)).
 
 ## 1. Purpose
 
@@ -31,8 +31,8 @@ PDF sections implemented: §6 (composition and rendering), the performance notes
 | Drawing | `MiAlebrije/Rendering/AlebrijeView.swift`, `PartView.swift`, `StickerLayer.swift` | `AlebrijeView`, `PartView`, `StickerLayer` | ✅ R5 |
 | Shine | `MiAlebrije/Rendering/Shine.swift`; colors in `ColorToken` | `Shine` | ✅ R6 |
 | Exporting images | `MiAlebrije/Rendering/ImageExporter.swift`, `ImageEncoding.swift` | `ImageExporter`, `RenderedImage`, `ImageEncoding` | ✅ R7 |
-| Taps in view coordinates | `MiAlebrije/Rendering/RegionHitTesting.swift` | `RegionHitTester.region(at:side:in:pose:masks:)` | 🟡 R8, waiting for its Mac run |
-| Rendering lab | `MiAlebrije/DeveloperHome/` | `DeveloperHomeScreen`, `RenderingLabScreen` | 🟡 R8, waiting for its Mac run |
+| Taps in view coordinates | `MiAlebrije/Rendering/RegionHitTesting.swift` | `RegionHitTester.region(at:side:in:pose:masks:)` | ✅ R8 |
+| Rendering lab | `MiAlebrije/DeveloperHome/` | `DeveloperHomeScreen`, `RenderingLabScreen` | ✅ R8 |
 
 ## 3. How it works
 
@@ -163,6 +163,7 @@ It's the quickest way to check new art by hand: add the image sets, run the app,
 |---|---|
 | `home.showcase`, `home.lab` | The developer home's buttons |
 | (no identifier) | The `AlebrijeView`; the UI test finds it by its VoiceOver label, "Alebrije: …" |
+| `lab.touchArea` | The plain layer over the creature that takes the taps, exactly the artboard |
 | `lab.lastRegion` | The caption with the last tapped region's key |
 | `lab.pose.<pose>`, `lab.color.<id>`, `lab.pattern.<id>`, `lab.shine.<id>` (`.none` clears) | Choices |
 | `lab.animate`, `lab.stickers`, `lab.clear` | Switches |
