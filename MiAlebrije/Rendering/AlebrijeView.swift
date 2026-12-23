@@ -49,11 +49,13 @@ struct AlebrijeView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .modifier(BreathingIf(isOn: breathing))
-        // A plain stand-in for VoiceOver and UI tests: built from the parts, the element's frame would be the union
-        // of every part's moved square (506 × 405 pt for a 320 pt creature on the cloud Mac), far bigger than the
-        // drawing.
-        .accessibilityRepresentation {
+        // VoiceOver and UI tests see a plain square laid over the drawing instead of the drawing itself. An element
+        // built from the parts gets the union of every part's moved square as its frame (506 × 405 pt for a 320 pt
+        // creature on the cloud Mac), and so does `accessibilityRepresentation`.
+        .accessibilityHidden(true)
+        .overlay {
             Color.clear
+                .accessibilityElement()
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
                 .accessibilityAddTraits(.isImage)
         }

@@ -75,12 +75,12 @@ final class RenderingLabTests: XCTestCase {
 
         step("Another head replaces the jaguar") {
             tapChip("lab.head.head_xolo", in: app)
-            XCTAssertTrue(creature.label.contains("cabeza Xolo"), "VoiceOver reads \(creature.label)")
+            XCTAssertTrue(image.label.contains("cabeza Xolo"), "VoiceOver reads \(image.label)")
         }
 
         step("Sin alas removes the wings") {
             tapChip("lab.wings.none", in: app)
-            XCTAssertTrue(creature.label.contains("sin alas"), "VoiceOver reads \(creature.label)")
+            XCTAssertTrue(image.label.contains("sin alas"), "VoiceOver reads \(image.label)")
             tapChip("lab.pose.standing", in: app)
             attachScreenshot(of: app, named: "lab-xolo-sin-alas")
         }
