@@ -24,7 +24,8 @@ final class RenderingLabTests: XCTestCase {
         let lab = app.buttons["home.lab"]
         XCTAssertTrue(lab.waitForExistence(timeout: 30), "The app opens on the developer home")
         lab.tap()
-        let image = app.descendants(matching: .any)["lab.creature"]
+        // The image VoiceOver reads; the drawing hidden under it keeps the identifier too.
+        let image = app.images["lab.creature"]
         XCTAssertTrue(image.waitForExistence(timeout: 10))
         // Taps go through the touch area, which is exactly the artboard.
         let creature = app.descendants(matching: .any)["lab.touchArea"]

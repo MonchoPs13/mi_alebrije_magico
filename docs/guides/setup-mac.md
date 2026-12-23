@@ -81,7 +81,7 @@ gh run download -n mac-results-ipad -D build/ci/ipad
 
 `gh` needs a token with **Actions: read and write** on this repository; with less, `gh run` answers `HTTP 403: Resource not accessible by personal access token`.
 
-- **Minutes are free because the repository is public** (since 2026-12-22; GitHub's standard runners cost nothing in public repositories). If it ever goes private again, a Mac minute costs $0.062 against $12 included a month (about 190 minutes): turn off the runs on push first (ADR 0010). A run in progress always finishes; pushes made meanwhile wait and are tested together in the next run. A run stops after 60 minutes (a passing run takes about 35), and a single UI test is stopped and retried after 8 minutes: the Intel simulator sometimes hangs on one UI query.
+- **Minutes are free because the repository is public** (since 2026-12-22; GitHub's standard runners cost nothing in public repositories). If it ever goes private again, a Mac minute costs $0.062 against $12 included a month (about 190 minutes): turn off the runs on push first (ADR 0010). A run in progress always finishes; pushes made meanwhile wait and are tested together in the next run. A run stops after 60 minutes (a passing run takes about 35), and a single UI test is stopped and retried after 12 minutes: the Intel simulator sometimes hangs on one UI query.
 - **Results are deleted after 7 days.**
 - **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 and 18 (the machine comes with iOS 26 simulators only). Those need a real device before release.
 - **A run cancelled after 15 minutes with no steps** never got a machine: GitHub had none free ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Run it again later.
