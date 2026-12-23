@@ -44,18 +44,21 @@ struct AlebrijeView: View {
                 }
             }
             .frame(width: side, height: side, alignment: .topLeading)
+            // The artboard is the whole picture, as in exports. Unclipped, each part's moved square counts toward the
+            // view's bounds, and every accessibility element in it got their union as its frame.
+            .clipped()
             .drawingGroup()
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
         }
         .aspectRatio(1, contentMode: .fit)
         .modifier(BreathingIf(isOn: breathing))
-        // VoiceOver and UI tests see a plain square laid over the drawing instead of the drawing itself, with its
-        // accessibility shape set explicitly. Otherwise the element's frame is the union of every part's moved square
-        // (506 × 405 pt for a 320 pt creature on the cloud Mac), with `accessibilityRepresentation` or without.
+        // VoiceOver and UI tests see a plain square laid over the drawing, shaped like the touch layer the rendering
+        // lab lays over the creature: that one always got the drawing's frame, while elements inside this view got the
+        // union of every part's moved square (506 × 405 pt for a 320 pt creature on the cloud Mac).
         .accessibilityHidden(true)
         .overlay {
             Color.clear
-                .contentShape(.accessibility, Rectangle())
+                .contentShape(Rectangle())
                 .accessibilityElement()
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
                 .accessibilityAddTraits(.isImage)
