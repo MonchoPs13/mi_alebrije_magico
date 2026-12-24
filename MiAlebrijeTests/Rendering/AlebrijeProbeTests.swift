@@ -218,35 +218,17 @@ struct AlebrijeProbeTests {
 
     @Test("Shine changes its region and stays inside it", arguments: ["gold", "rainbow", "stars"])
     func shineStaysInside(shine: String) throws {
-        let pose = Pose.sitting
-        let belly = RegionKey(part: .body, region: "belly")
-        var plain = Self.felino
-        plain.regions[belly] = RegionStyle(colorID: "color_turquesa")
-        var shined = plain
-        shined.regions[belly]?.shineID = shine
-        let before = try render(plain, pose: pose, name: "shine-none")
-        let after = try render(shined, pose: pose, name: "shine-\(shine)")
+        try expectBellyChangeStaysInside(pose: .sitting, name: "shine-\(shine)") { $0.shineID = shine }
+    }
 
-        let alebrije = catalog.resolve(shined)
-        let layout = CreatureLayout(alebrije, pose: pose)
-        let mask = try #require(masks.mask(asset: alebrije.body.asset(for: pose), layer: .region("belly")))
-        var changed = 0
-        var outside: [String] = []
-        for row in 0..<after.height {
-            for column in 0..<after.width {
-                let old = before.pixel(column: column, row: row)
-                let new = after.pixel(column: column, row: row)
-                let difference = max(abs(old.red - new.red), abs(old.green - new.green), abs(old.blue - new.blue))
-                guard difference > 24 else { continue }
-                changed += 1
-                let point = try #require(layout.pointInPart(after.point(column: column, row: row), slot: .body))
-                if !mask.covers(point, within: Self.edgeTolerance) {
-                    outside.append("(\(column), \(row))")
-                }
-            }
+    @Test(
+        "A pattern changes its region and stays inside it, in every pose",
+        arguments: ["pattern_puntos", "pattern_rayas"], Pose.allCases)
+    func patternStaysInside(pattern: String, pose: Pose) throws {
+        try expectBellyChangeStaysInside(pose: pose, name: "\(pattern)-\(pose.rawValue)") { style in
+            style.patternID = pattern
+            style.patternColorID = "color_morado"
         }
-        #expect(changed >= 10, "\(shine) changed only \(changed) pixels")
-        #expect(outside.isEmpty, "\(shine) drew outside the belly at \(outside.prefix(8))")
     }
 
     @Test("VoiceOver reads the part names")
@@ -279,6 +261,48 @@ struct AlebrijeProbeTests {
     /// A short name for a config in messages and attachment names.
     private static func name(_ config: AlebrijeConfig) -> String {
         "\(config.headID)+\(config.bodyID)+\(config.wingsID ?? "sin_alas")"
+    }
+
+    /// Paints the felino's belly turquesa, renders it with and without `change`, and expects the change to show
+    /// (at least 10 pixels differ) only inside the belly's mask.
+    /// - Parameters:
+    ///   - pose: The pose to render.
+    ///   - name: The name of the attached render.
+    ///   - change: What to add to the belly's style, such as a shine or a pattern.
+    /// - Throws: When the view doesn't render or a mask is missing.
+    private func expectBellyChangeStaysInside(
+        pose: Pose, name: String, change: (inout RegionStyle) -> Void
+    ) throws {
+        let belly = RegionKey(part: .body, region: "belly")
+        var plain = Self.felino
+        plain.regions[belly] = RegionStyle(colorID: "color_turquesa")
+        var changed = plain
+        var style = try #require(changed.regions[belly])
+        change(&style)
+        changed.regions[belly] = style
+        let before = try render(plain, pose: pose, name: "\(name)-before")
+        let after = try render(changed, pose: pose, name: name)
+
+        let alebrije = catalog.resolve(changed)
+        let layout = CreatureLayout(alebrije, pose: pose)
+        let mask = try #require(masks.mask(asset: alebrije.body.asset(for: pose), layer: .region("belly")))
+        var differing = 0
+        var outside: [String] = []
+        for row in 0..<after.height {
+            for column in 0..<after.width {
+                let old = before.pixel(column: column, row: row)
+                let new = after.pixel(column: column, row: row)
+                let difference = max(abs(old.red - new.red), abs(old.green - new.green), abs(old.blue - new.blue))
+                guard difference > 24 else { continue }
+                differing += 1
+                let point = try #require(layout.pointInPart(after.point(column: column, row: row), slot: .body))
+                if !mask.covers(point, within: Self.edgeTolerance) {
+                    outside.append("(\(column), \(row))")
+                }
+            }
+        }
+        #expect(differing >= 10, "\(name) changed only \(differing) pixels")
+        #expect(outside.isEmpty, "\(name) drew outside the belly at \(outside.prefix(8))")
     }
 
     /// Renders the view at 256 × 256 and, unless asked not to, attaches the image to the test results.
