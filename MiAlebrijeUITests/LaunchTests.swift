@@ -157,7 +157,7 @@ final class LaunchTests: XCTestCase {
     @MainActor
     private func launch(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-UITestToastScale", "8"] + arguments
+        app.launchArguments += ["-DeveloperHome", "YES", "-UITestToastScale", "8"] + arguments
         app.launch()
         let showcase = app.buttons["home.showcase"]
         XCTAssertTrue(showcase.waitForExistence(timeout: 30), "The app opens on the developer home")

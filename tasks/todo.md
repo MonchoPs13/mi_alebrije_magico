@@ -18,7 +18,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `scripts/make-placeholder-art.py`, `MiAlebrije/Resources/Art.xcassets/…`
   - Docs: module doc "Placeholder art"; `docs/assets` list (Spanish) notes the placeholder names the final art must use
 
-- [ ] **PG3 — App shell, placeholder screens and test scenarios** · ⛳ checkpoint (the shell works)
+- [~] **PG3 — App shell, placeholder screens and test scenarios** · ⛳ checkpoint (the shell works) *(written 2026-12-24; waiting for its Mac run. As built: `Library` gained `profile(_:)` and `profileCount()`; the loading, profiles and gallery screens start as minimal versions that PG4–PG8 fill in; the store-failure screen is still the persistence one until PG4)*
   - Acceptance: `AppSession` (sign in → `markUsed`, guest, sign out, `lastSavedAlebrijeID`); `Router` wrapping `NavigationModel` (intents only) bound to one `NavigationStack`; `RootView` switches loading → profiles → gallery (screens still stubs); `ComingSoonScreen` for `.builder`, `.photos`, `.play` and the parental sheet; Debug-only `-DeveloperHome YES` opens the developer home and `-UITestScenario <name>` seeds an in-memory store (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`); `LaunchTests` and `RenderingLabTests` launch with `-DeveloperHome YES`.
   - Verify (cloud Mac): `AppSessionTests`, `RouterTests`, `ScenarioTests` (each scenario's counts); every existing UI test; new `ShellTests` smoke (scenario `oneProfile` reaches the profile stub); Linux `make lint && make design-check`
   - Files: `MiAlebrije/App/{AppSession,Router,RootView,ComingSoonScreen,MiAlebrijeApp}.swift`, `MiAlebrije/App/Debug/TestScenarios.swift`, tests

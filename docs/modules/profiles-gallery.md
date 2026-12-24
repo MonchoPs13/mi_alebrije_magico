@@ -14,8 +14,26 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | Area | Where | Main types | Status |
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
+| App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | 🟡 PG3, waiting for its Mac run |
+| Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | 🟡 PG3, waiting for its Mac run |
 
 ## 3. How it works
+
+### The shell
+
+`MiAlebrijeApp` opens the store, then shows `RootView` with the `Library`, `AppSession` and `Router` in the environment. `RootView` switches on who plays: nobody → the loading screen, then Screen 2; someone → Mi Galería inside the one `NavigationStack`. Screens 4–8 are pushed by the `Router`; "Crear perfil" and "Papás" are sheets. Until a later module builds a screen, its route or sheet shows `ComingSoonScreen`. The details are in [navigation](../architecture/navigation.md) and [state](../architecture/state.md); adding a screen is in [add a screen](../guides/add-a-screen.md).
+
+**Debug launch arguments.** `-DeveloperHome YES` opens the developer home (design showcase, rendering lab). `-UITestScenario <name>` uses an in-memory store and a temporary image folder seeded with a `TestScenario`:
+
+| Scenario | Profiles | Alebrijes |
+|---|---|---|
+| `empty` | none | — |
+| `oneProfile` | Xóchitl | none |
+| `sixProfiles` | Xóchitl, Mateo, Sofía, Diego, Valentina, Emilio (the limit) | none |
+| `gallery` | Xóchitl | Luzbel, Pancho, Coco, Tita, Nube (newest first) |
+| `hundred` | Xóchitl | 100 |
+
+Each profile and alebrije is a minute older than the one before, so the order on screen is known.
 
 ### Loading steps
 
@@ -41,4 +59,6 @@ Nothing here is drawn from image files yet except the avatars: `avatar_calaverit
 
 | Area | Where | What |
 |---|---|---|
+| Shell | `MiAlebrijeTests/App/ShellTests.swift` (Mac) | `AppSession` sign in (moves the profile to the front), guest, Salir; `Router` intents, a back swipe only steps back, sheets and reset; each scenario's profiles, alebrijes and thumbnail files |
+| Shell, by hand | `MiAlebrijeUITests/ShellTests.swift` (UI, Mac) | No profiles → "¡Crea tu perfil!", guest in one tap; one profile → "¿Quién juega?", bubble → "¡Hola, Xóchitl!", a placeholder and back, Salir |
 | Loading steps | `AlebrijeCoreTests/Loading/LoadingProgressTests.swift` | Shares add up to 1; empty at the start and exactly 1.0 at the end in any order; never backwards with repeats; leaving needs every step and 3 s |

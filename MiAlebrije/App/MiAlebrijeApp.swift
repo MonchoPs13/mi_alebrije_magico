@@ -12,15 +12,26 @@ import os
 /// deletes image files left by an unfinished save (PDF §12). If the store can't be opened, the app shows
 /// ``StoreUnavailableScreen`` instead, and never deletes the store (SPEC-persistence §2.4).
 ///
-/// Until `profiles-gallery` builds Screen 1 and the real navigation, the root is the developer home, which opens
-/// the design-system showcase and the rendering lab.
+/// The root is ``RootView``: loading, profiles, then the gallery, with the session (``AppSession``) and the
+/// navigation (``Router``) in the environment. In Debug builds, `-DeveloperHome YES` opens the developer home
+/// (design showcase and rendering lab) instead, and `-UITestScenario <name>` starts on a seeded in-memory store
+/// (``LaunchOptions``).
 @main
 struct MiAlebrijeApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var audio = AudioService()
     @State private var haptics = HapticsService()
     @State private var toasts = ToastCenter(sleep: MiAlebrijeApp.toastSleep)
-    @State private var library = MiAlebrijeApp.openLibrary()
+    private let options: LaunchOptions
+    @State private var library: Library?
+    @State private var session = AppSession()
+    @State private var router = Router()
+
+    init() {
+        let options = LaunchOptions.current()
+        self.options = options
+        _library = State(initialValue: Self.openLibrary(options: options))
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -38,19 +49,38 @@ struct MiAlebrijeApp: App {
 
     @ViewBuilder private var root: some View {
         if let library {
-            DeveloperHomeScreen()
-                .modelContainer(library.container)
-                .environment(library)
-                .task { await library.cleanUpOrphans() }
+            Group {
+                if options.developerHome {
+                    DeveloperHomeScreen()
+                } else {
+                    RootView(options: options)
+                }
+            }
+            .modelContainer(library.container)
+            .environment(library)
+            .environment(session)
+            .environment(router)
         } else {
             StoreUnavailableScreen()
         }
     }
 
-    /// Opens the store in Application Support and makes the library, or `nil` if the store can't be opened.
+    /// Opens the store in Application Support and makes the library, or `nil` if the store can't be opened. A
+    /// test scenario (Debug builds) gets an in-memory store and an empty temporary image folder instead.
+    /// - Parameter options: How the app was launched.
+    /// - Returns: The library, or `nil` when the store can't be opened.
     @MainActor
-    private static func openLibrary() -> Library? {
+    private static func openLibrary(options: LaunchOptions) -> Library? {
         do {
+            #if DEBUG
+                if options.scenario != nil {
+                    let folder = FileManager.default.temporaryDirectory.appending(path: "UITestScenario")
+                    try? FileManager.default.removeItem(at: folder)
+                    return Library(
+                        container: try PersistenceController.inMemory(), files: FileStore(root: folder),
+                        validator: Library.bundledValidator())
+                }
+            #endif
             let container = try PersistenceController.makeContainer()
             let files = FileStore(root: try PersistenceController.applicationSupport())
             return Library(container: container, files: files, validator: Library.bundledValidator())

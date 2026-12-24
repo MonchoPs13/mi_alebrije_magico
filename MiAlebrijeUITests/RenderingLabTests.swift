@@ -20,6 +20,7 @@ final class RenderingLabTests: XCTestCase {
     @MainActor
     func testLab() {
         let app = XCUIApplication()
+        app.launchArguments += ["-DeveloperHome", "YES"]
         app.launch()
         let lab = app.buttons["home.lab"]
         XCTAssertTrue(lab.waitForExistence(timeout: 30), "The app opens on the developer home")

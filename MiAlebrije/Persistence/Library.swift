@@ -286,6 +286,33 @@ final class Library {
         return orphans.count
     }
 
+    // MARK: - Reading
+
+    /// The profile with this ID, or `nil` once it's deleted.
+    /// - Parameter id: The profile's ID, as `AppSession` keeps it.
+    /// - Returns: The profile.
+    /// - Throws: ``StorageError`` when the store can't be read.
+    func profile(_ id: UUID) throws(StorageError) -> Profile? {
+        var fetch = FetchDescriptor<Profile>(predicate: #Predicate { $0.id == id })
+        fetch.fetchLimit = 1
+        do {
+            return try context.fetch(fetch).first
+        } catch {
+            throw StorageError.from(error)
+        }
+    }
+
+    /// How many profiles exist, for the launch routing (PDF §5 Screen 1).
+    /// - Returns: The count.
+    /// - Throws: ``StorageError`` when the store can't be read.
+    func profileCount() throws(StorageError) -> Int {
+        do {
+            return try context.fetchCount(FetchDescriptor<Profile>())
+        } catch {
+            throw StorageError.from(error)
+        }
+    }
+
     // MARK: - Helpers
 
     private func fetchAlebrije(_ id: UUID) throws(StorageError) -> Alebrije? {

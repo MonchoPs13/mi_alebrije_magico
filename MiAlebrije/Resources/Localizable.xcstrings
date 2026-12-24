@@ -421,6 +421,30 @@
         }
       }
     },
+    "comingSoon.close" : {
+      "comment" : "Closes a placeholder sheet for a screen that isn't built yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerrar"
+          }
+        }
+      }
+    },
+    "comingSoon.title" : {
+      "comment" : "Placeholder for a screen that isn't built yet (developer builds while the app is being made).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡En construcción!"
+          }
+        }
+      }
+    },
     "decorator.hint.paint" : {
       "comment" : "Ghost hint on Screen 5 when \"Siguiente\" is tapped before painting anything. At most 8 words.",
       "extractionState" : "manual",
@@ -477,6 +501,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¿Sabías que…?"
+          }
+        }
+      }
+    },
+    "gallery.create" : {
+      "comment" : "Green button pinned at the bottom of Screen 3: starts a new alebrije in the workshop. The plus icon is drawn next to it (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear Alebrije"
+          }
+        }
+      }
+    },
+    "gallery.exit" : {
+      "comment" : "Red button at the right of Screen 3's header: back to \"¿Quién juega?\", with no confirmation (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salir"
+          }
+        }
+      }
+    },
+    "gallery.hello" : {
+      "comment" : "Screen 3 header greeting. %@ is the child's profile name (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hola, %@!"
+          }
+        }
+      }
+    },
+    "gallery.helloGuest" : {
+      "comment" : "Screen 3 header greeting for guests, next to the ghost avatar (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Hola, invitado!"
+          }
+        }
+      }
+    },
+    "gallery.title" : {
+      "comment" : "Screen 3 title, with papel picado and calaveritas (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mi Galería"
           }
         }
       }
@@ -589,6 +673,18 @@
         }
       }
     },
+    "profile.create.title" : {
+      "comment" : "Screen 2 State A title, when there are no profiles or the child taps \"+ Nuevo perfil\" (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Crea tu perfil!"
+          }
+        }
+      }
+    },
     "profile.error.limit" : {
       "comment" : "Library.ProfileError.limitReached. Screen 2 hides \"+ Nuevo perfil\" at 6 profiles, so this only shows if that check is bypassed. Not in the PDF.",
       "extractionState" : "manual",
@@ -621,6 +717,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pon tu nombre aquí"
+          }
+        }
+      }
+    },
+    "profile.pick.title" : {
+      "comment" : "Screen 2 State B title, above the profile bubbles (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Quién juega?"
+          }
+        }
+      }
+    },
+    "profile.playAsGuest" : {
+      "comment" : "Link under Screen 2's states: plays without a profile; nothing is saved (PDF §5 Screens 2, 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O jugar como invitado"
           }
         }
       }
