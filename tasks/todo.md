@@ -2,14 +2,14 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
-## `profiles-gallery` — draft 2026-12-23, waiting for approval
+## `profiles-gallery` — in progress (approved 2026-12-24)
 
 Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](plan.md#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery). `Core/` and `CoreTests/` as below; `F/` means `MiAlebrije/Features/`.
 
-- [ ] **PG1 — Loading steps and the parental route (core, Linux)**
-  - Acceptance: `LoadingProgress` with the steps of SPEC-profiles-gallery §2.2 (store, catalog, cleanup, audio, thumbnails) and fixed weights; `complete(_:)` only moves forward, repeats and out-of-order completions never lower it, and all steps give exactly 1.0; `Route.parental` (not a workshop route; `NavigationModel` can open it from the root).
+- [x] **PG1 — Loading steps (core, Linux)** *(done 2026-12-24: 212 core tests, coverage 98.09%. Planned with a `.parental` route; changed to a sheet, see SPEC-profiles-gallery §2.6)*
+  - Acceptance: `LoadingProgress` with the steps of SPEC-profiles-gallery §2.2 (store, catalog, cleanup, audio, thumbnails) and fixed weights; `complete(_:)` only moves forward, repeats and out-of-order completions never lower it, and all steps give exactly 1.0; leaving needs every step done and the fact shown for at least 3 s.
   - Verify: `make core-test && make core-coverage && make lint`
-  - Files: `Core/Loading/LoadingProgress.swift`, `Core/Navigation/Route.swift`, `NavigationModel.swift`, `CoreTests/Loading/…`, `CoreTests/Navigation/…`
+  - Files: `Core/Loading/LoadingProgress.swift`, `CoreTests/Loading/LoadingProgressTests.swift`
   - Docs: start `docs/modules/profiles-gallery.md` (template, "Loading steps")
 
 - [ ] **PG2 — Placeholder avatars, ghost painter and sparkles (Linux)**
@@ -19,7 +19,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Docs: module doc "Placeholder art"; `docs/assets` list (Spanish) notes the placeholder names the final art must use
 
 - [ ] **PG3 — App shell, placeholder screens and test scenarios** · ⛳ checkpoint (the shell works)
-  - Acceptance: `AppSession` (sign in → `markUsed`, guest, sign out, `lastSavedAlebrijeID`); `Router` wrapping `NavigationModel` (intents only) bound to one `NavigationStack`; `RootView` switches loading → profiles → gallery (screens still stubs); `ComingSoonScreen` for `.builder`, `.photos`, `.play`, `.parental`; Debug-only `-DeveloperHome YES` opens the developer home and `-UITestScenario <name>` seeds an in-memory store (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`); `LaunchTests` and `RenderingLabTests` launch with `-DeveloperHome YES`.
+  - Acceptance: `AppSession` (sign in → `markUsed`, guest, sign out, `lastSavedAlebrijeID`); `Router` wrapping `NavigationModel` (intents only) bound to one `NavigationStack`; `RootView` switches loading → profiles → gallery (screens still stubs); `ComingSoonScreen` for `.builder`, `.photos`, `.play` and the parental sheet; Debug-only `-DeveloperHome YES` opens the developer home and `-UITestScenario <name>` seeds an in-memory store (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`); `LaunchTests` and `RenderingLabTests` launch with `-DeveloperHome YES`.
   - Verify (cloud Mac): `AppSessionTests`, `RouterTests`, `ScenarioTests` (each scenario's counts); every existing UI test; new `ShellTests` smoke (scenario `oneProfile` reaches the profile stub); Linux `make lint && make design-check`
   - Files: `MiAlebrije/App/{AppSession,Router,RootView,ComingSoonScreen,MiAlebrijeApp}.swift`, `MiAlebrije/App/Debug/TestScenarios.swift`, tests
   - Docs: `docs/architecture/navigation.md`, `docs/architecture/state.md`; module doc "The shell"; `docs/guides/add-a-screen.md`
@@ -37,7 +37,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Docs: module doc "Screen 2"
 
 - [ ] **PG6 — Screen 2 State B: ¿Quién juega?**
-  - Acceptance: bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; tap signs in and opens that profile's gallery; "+ Nuevo perfil" hidden at 6; guest link; "Papás" (gear, top right) pushes `.parental`.
+  - Acceptance: bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; tap signs in and opens that profile's gallery; "+ Nuevo perfil" hidden at 6; guest link; "Papás" (gear, top right) opens the parental sheet.
   - Verify (cloud Mac): UI steps: scenario `sixProfiles` has no "+ Nuevo perfil"; `oneProfile` → tap bubble → gallery; "Papás" opens the parental placeholder; screenshots
   - Files: `F/Profiles/ProfilePicker.swift`, `ProfileScreen.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 2"

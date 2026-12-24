@@ -17,8 +17,8 @@ Who it is for: children (the screens), and the later modules, which add their sc
 
 ### Out of scope
 
-- Screens 4–9. Buttons that lead there ("+ Crear Alebrije", "Editar", "¡A Jugar!", "Mis Fotos", "Papás") push their route; until a module builds its screen, the route shows a plain "En construcción" placeholder (see §2.6). Each later module replaces its placeholder.
-- The parental gate (→ `parental`). "Papás" is wired to the gate's route, so "always shows the gate first" is met when `parental` lands.
+- Screens 4–9. Buttons that lead there ("+ Crear Alebrije", "Editar", "¡A Jugar!", "Mis Fotos", "Papás") push their route or open their sheet; until a module builds its screen, the route shows a plain "En construcción" placeholder (see §2.6). Each later module replaces its placeholder.
+- The parental gate (→ `parental`). "Papás" is wired to the gate's sheet, so "always shows the gate first" is met when `parental` lands.
 - Final art for avatars, the ghost and the hero alebrije (→ the asset list for the team). Placeholders are generated (§2.7).
 - Final sounds and haptics (→ `release-polish`). Screens call `AudioService` and `HapticsService`, which already exist and play nothing yet.
 
@@ -60,7 +60,7 @@ The step list, weights and the "never backwards, ends at 100%" rule live in a sm
 **State B — "¿Quién juega?"**
 - Profile bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; a tap signs in and opens the gallery.
 - "+ Nuevo perfil" bubble, hidden at 6 profiles (`ProfileRules`).
-- "O jugar como invitado", and a small "Papás" button with a gear at the top right that pushes the parental route (§2.6).
+- "O jugar como invitado", and a small "Papás" button with a gear at the top right that opens the parental sheet (§2.6).
 
 **As a sheet:** the guest banner's "Crear perfil" opens State A as a sheet; creating the profile signs in and dismisses it.
 
@@ -85,7 +85,7 @@ The step list, weights and the "never backwards, ends at 100%" rule live in a sm
 
 ### 2.6 Routes not built yet
 
-The core's `Route` already has `.builder`, `.photos`, `.play(…)`. This module adds `.parental` (core, tested on Linux) for "Papás". Each route without a screen shows `ComingSoonScreen` ("En construcción", ghost, and the usual top bar back to the gallery). The developer home stays available in Debug builds only, opened with the launch argument `-DeveloperHome YES`, which the existing UI tests use.
+The core's `Route` already has `.builder`, `.photos`, `.play(…)`. "Papás" opens a **sheet**, not a route: the core already treats the parental gate and Control parental as sheets (PDF §4), and Screen 2 sits outside the navigation stack. *(Changed while planning PG1, 2026-12-24: the approved draft said a `.parental` route.)* The `Router` holds the presented sheet (`.createProfile`, `.parental`). Each route or sheet without a screen shows `ComingSoonScreen` ("En construcción", ghost, and the usual top bar back to the gallery). The developer home stays available in Debug builds only, opened with the launch argument `-DeveloperHome YES`, which the existing UI tests use.
 
 ### 2.7 Placeholder art
 
@@ -102,7 +102,6 @@ As in `SPEC.md`. Nothing new: `make core-test` (Linux), `make lint`, `make desig
 ```
 Packages/AlebrijeCore/Sources/AlebrijeCore/
 ├── Loading/LoadingProgress.swift          steps, weights, never backwards (Linux tests)
-└── Navigation/Route.swift                 + .parental
 MiAlebrije/
 ├── App/        MiAlebrijeApp, AppSession, Router, RootView, ComingSoonScreen
 ├── Features/
@@ -118,7 +117,7 @@ MiAlebrijeUITests/ ProfilesGalleryTests (seeded scenarios), LaunchTests and Rend
 
 | Level | What | Where |
 |---|---|---|
-| Core (Linux) | `LoadingProgress` (order, weights, never backwards, reaches 1.0), `Route.parental`, launch destination | `AlebrijeCoreTests/Loading/`, `Navigation/` |
+| Core (Linux) | `LoadingProgress` (weights, never backwards, reaches exactly 1.0, the 3 s rule), launch destination | `AlebrijeCoreTests/Loading/`, `Navigation/` |
 | App unit (Mac) | `AppSession` sign-in/guest/sign-out and `markUsed`; `Router` intents; `LoadingModel` with a fake clock (≥ 3 s, failure → retry); `ThumbnailCache` (loads off main, evicts); gallery selection state; create-profile errors map to the right message | `MiAlebrijeTests/App/`, `Features/` |
 | UI (Mac, both devices) | Launch arguments seed an **in-memory** store with a named scenario (`-UITestScenario empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`) in Debug builds only. Flows: 0 profiles → create → empty gallery; pick a profile; 7th profile impossible; guest in one tap and its banner; select a tile → action bar; Borrar asks, "No" keeps, "Sí, borrar" removes; Salir → State B; screenshots of every state on iPhone and iPad | `MiAlebrijeUITests/ProfilesGalleryTests.swift` |
 | Manual 🖐 | No white flash at launch; 60 fps scrolling 100 alebrijes on the oldest device | `docs/qa/` steps |

@@ -1,0 +1,40 @@
+# Module: `profiles-gallery`
+
+> **Spec:** [SPEC-profiles-gallery.md](../../SPEC-profiles-gallery.md) · **Code:** [`MiAlebrije/App/`](../../MiAlebrije/App/), [`MiAlebrije/Features/`](../../MiAlebrije/Features/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/) (core) · **Milestone:** M1 · **Depends on:** `design-system`, `persistence`, `rendering`, `core-domain`
+> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+
+## 1. Purpose
+
+This module is the app's front door and its hub. A child opens the app, sees the brand and a fact while it loads (Screen 1), picks or creates a profile with no email or password (Screen 2), and lands in **Mi Galería** (Screen 3), where every later feature starts: create, edit, play, delete, and Mis fotos (PDF §4, §5 Screens 1–3).
+
+It also owns the **app shell** that later modules plug into: who is playing (`AppSession`), where they are (`Router`), and the root switch between loading, profiles and the gallery.
+
+## 2. Public surface
+
+| Area | Where | Main types | Status |
+|---|---|---|---|
+| Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
+
+## 3. How it works
+
+### Loading steps
+
+Screen 1's bar shows real work (PDF §5 Screen 1). `LoadingStep` lists that work, each step with a fixed share of the bar:
+
+| Step | Share | What it does |
+|---|---|---|
+| `openStore` | 30% | Opens the SwiftData store |
+| `loadCatalog` | 20% | Loads and checks `catalog.json` |
+| `cleanUpFiles` | 10% | Deletes image files no saved row owns (PDF §12) |
+| `prepareAudio` | 10% | Gets the sound effects ready |
+| `preloadThumbnails` | 30% | Decodes the most recently used profile's thumbnails |
+
+`LoadingProgress` collects finished steps. Its `fraction` only grows (finishing a step twice changes nothing), so the bar never goes backwards, and it is exactly 1.0 once every step is done. `canLeave(factShownFor:)` is true only when every step is done **and** the fact has been on screen for at least `minimumFactTime` (3 s), so a fast device still leaves the fact up long enough to read. There is no skip button.
+
+To add a loading step: add a case with its share, lower the other shares so they still add up to 1 (a test checks it), and run the step in the loading screen's model.
+
+## 7. Tests
+
+| Area | Where | What |
+|---|---|---|
+| Loading steps | `AlebrijeCoreTests/Loading/LoadingProgressTests.swift` | Shares add up to 1; empty at the start and exactly 1.0 at the end in any order; never backwards with repeats; leaving needs every step and 3 s |

@@ -2,7 +2,7 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — draft 2026-12-23
+- [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — approved 2026-12-24, in progress
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
 - [`rendering`](#plan-rendering-m0--drawing-alebrijes) — done 2026-12-23
 - [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
@@ -12,13 +12,13 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 # Plan: `profiles-gallery` (M1) — the app shell, loading, profiles and the gallery
 
-> **Status:** Draft 2026-12-23, waiting for approval · **Spec:** [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md) (approved 2026-12-23) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-24 · **Spec:** [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md) (approved 2026-12-23) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 
 The shell comes first, because every screen after it plugs into it and the existing UI tests must keep working when the developer home stops being the root. So:
 
-1. **Linux first (PG1, PG2):** the rules that don't need a Mac — the loading steps and their "never backwards" progress, the new `.parental` route — in the core; placeholder avatars, ghost painter and sparkles from the art script, checked with `pdftoppm` like the parts.
+1. **Linux first (PG1, PG2):** the rules that don't need a Mac — the loading steps, their "never backwards" progress and the 3 s rule — in the core; placeholder avatars, ghost painter and sparkles from the art script, checked with `pdftoppm` like the parts.
 2. **The shell (PG3) ⛳:** `AppSession`, `Router`, `RootView`, the "En construcción" placeholder, `-DeveloperHome` and the seeded `-UITestScenario` stores. Checkpoint: the existing showcase and lab UI tests pass through `-DeveloperHome`, and a new smoke UI test reaches the (still empty) gallery.
 3. **One screen per task (PG4–PG8),** each with its unit tests and the UI steps for its own acceptance criteria, so each Mac run checks one screen.
 4. **Finish (PG9) ⛳:** screenshots of every state on both devices for your review, docs, acceptance matrix.
@@ -26,7 +26,7 @@ The shell comes first, because every screen after it plugs into it and the exist
 ### Dependency graph
 ```mermaid
 graph LR
-  PG1[PG1 LoadingProgress + .parental<br/>core, Linux] --> PG4
+  PG1[PG1 LoadingProgress<br/>core, Linux] --> PG4
   PG2[PG2 placeholder avatars, ghost,<br/>sparkles, Linux] --> PG5
   PG3[PG3 shell + scenarios ⛳] --> PG4[PG4 Screen 1 loading]
   PG3 --> PG5[PG5 Screen 2 A: create]
