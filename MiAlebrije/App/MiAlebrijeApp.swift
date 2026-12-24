@@ -61,7 +61,7 @@ struct MiAlebrijeApp: App {
         }
     }
 
-    /// Waits for a toast's time. UI tests launch with `-UITestToastScale 4` so that toasts stay long enough for
+    /// Waits for a toast's time. UI tests launch with `-UITestToastScale 8` so that toasts stay long enough for
     /// the slow cloud Mac to find them; the app itself never sets it.
     private static func toastSleep(_ duration: Duration) async throws {
         let scale = max(1, UserDefaults.standard.integer(forKey: "UITestToastScale"))

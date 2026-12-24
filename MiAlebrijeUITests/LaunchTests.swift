@@ -43,10 +43,9 @@ final class LaunchTests: XCTestCase {
 
         step("«¡Guardar!» shows a toast that goes away by itself") {
             let message = app.staticTexts["toast.message"]
-            app.buttons["showcase.save"].tap()
-            XCTAssertTrue(message.waitForExistence(timeout: 5))
+            guard tap(app.buttons["showcase.save"], until: message) else { return }
             XCTAssertEqual(message.label, "¡Guardado!")
-            XCTAssertTrue(message.waitForNonExistence(timeout: 20), "PDF §5: it disappears by itself (×4 in tests)")
+            XCTAssertTrue(message.waitForNonExistence(timeout: 45), "PDF §5: it disappears by itself (×8 in tests)")
         }
 
         step("The selected category is marked by more than color") {
@@ -65,12 +64,11 @@ final class LaunchTests: XCTestCase {
         step("The camera's toast has a button") {
             let camera = app.buttons["showcase.camera"]
             guard reveal(camera, in: app) else { return }
-            camera.tap()
             let action = app.buttons["toast.action"]
-            XCTAssertTrue(action.waitForExistence(timeout: 5))
+            guard tap(camera, until: action) else { return }
             XCTAssertEqual(action.label, "Ver Mis fotos")
             attachScreenshot(of: app, named: "toast-photo-saved")
-            XCTAssertTrue(app.staticTexts["toast.message"].waitForNonExistence(timeout: 20))
+            XCTAssertTrue(app.staticTexts["toast.message"].waitForNonExistence(timeout: 45))
         }
 
         step("Layout and motion") {
@@ -153,12 +151,13 @@ final class LaunchTests: XCTestCase {
 
     // MARK: - Helpers
 
-    /// Launches the app and opens the showcase from the developer home. Toasts last 4× longer
-    /// (`MiAlebrijeApp.toastSleep`): on the cloud Mac a single UI query can take longer than a 3 s toast.
+    /// Launches the app and opens the showcase from the developer home. Toasts last 8× longer
+    /// (`MiAlebrijeApp.toastSleep`): on the cloud Mac a single UI query takes 4 to 10 s, and a 12 s toast was
+    /// sometimes gone before a check saw it.
     @MainActor
     private func launch(arguments: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
-        app.launchArguments += ["-UITestToastScale", "4"] + arguments
+        app.launchArguments += ["-UITestToastScale", "8"] + arguments
         app.launch()
         let showcase = app.buttons["home.showcase"]
         XCTAssertTrue(showcase.waitForExistence(timeout: 30), "The app opens on the developer home")
@@ -183,6 +182,22 @@ final class LaunchTests: XCTestCase {
 
     /// `Metrics.textFieldHeight`; the UI test target can't import the app's code.
     private static let pillHeight: CGFloat = 64
+
+    /// Taps a button and waits for what it shows. On the cloud Mac a tap is sometimes lost while the app is busy,
+    /// so a second tap is allowed (noted in the report); the button's own logic is covered by unit tests.
+    /// - Parameters:
+    ///   - button: The button to tap.
+    ///   - shown: The element the tap should show.
+    /// - Returns: Whether `shown` appeared; a failure is recorded when it didn't.
+    @MainActor
+    private func tap(_ button: XCUIElement, until shown: XCUIElement) -> Bool {
+        button.tap()
+        if shown.waitForExistence(timeout: 15) { return true }
+        XCTContext.runActivity(named: "The tap seems lost; tapping again") { _ in button.tap() }
+        if shown.waitForExistence(timeout: 15) { return true }
+        XCTFail("\(button) didn't show \(shown)")
+        return false
+    }
 
     /// Scrolls the showcase down in short drags until the element's top and middle are on screen, clear of the
     /// toast area. Tall elements (the fact card at large text) count once their top half shows. Items at the very
@@ -228,7 +243,7 @@ extension XCUIElement {
 
     /// Waits until the element is the one receiving typed text.
     @MainActor
-    fileprivate func waitForKeyboardFocus(timeout: TimeInterval = 5) -> Bool {
+    fileprivate func waitForKeyboardFocus(timeout: TimeInterval = 15) -> Bool {
         let focused = NSPredicate(format: "hasKeyboardFocus == true")
         let expectation = XCTNSPredicateExpectation(predicate: focused, object: self)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
