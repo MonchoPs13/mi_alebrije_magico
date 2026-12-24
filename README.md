@@ -47,7 +47,7 @@ tasks/                   plan y lista de tareas actuales
 | Módulo | Estado |
 |---|---|
 | `core-domain` (modelo, catálogo, edición y deshacer, navegación, nombres, control parental) | ✅ Terminado: 170 pruebas, 97.8 % de cobertura |
-| `design-system` (colores, proyecto de Xcode, componentes) | 🚧 En curso: la app ya compila y pasa sus pruebas en una Mac de GitHub |
+| `design-system` (colores, proyecto de Xcode, componentes) | ✅ Terminado: pasa todas sus pruebas en iPhone y iPad (falta la revisión manual en un simulador) |
 | `rendering` (dibujar el alebrije, poses, brillos, toques, exportar imágenes) | ✅ Terminado: probado en iPhone y iPad, capturas revisadas |
 | `persistence` (perfiles, alebrijes y fotos guardados en el dispositivo) | ✅ Terminado: sus pruebas pasan en Linux y en la Mac de GitHub (iPhone y iPad) |
 | `profiles-gallery` → `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |

@@ -2,7 +2,7 @@
 
 Mi Alebrije Mágico is a native SwiftUI app for iOS/iPadOS 17+, fully offline, with no third-party code at run time. This page is the map: the layers, the modules, the rules between them, and how a tap travels through the system. Each module has its own page in [`modules/`](../modules/).
 
-> **Status (2026-12-23):** `core-domain` and `persistence` are built. `rendering` is built too. `design-system` is written; its showcase UI test still fails now and then on the cloud Mac ([tasks/todo.md](../../tasks/todo.md)); `profiles-gallery` is next.
+> **Status (2026-12-24):** `core-domain`, `design-system`, `rendering` and `persistence` are built. `profiles-gallery` is next ([tasks/todo.md](../../tasks/todo.md)).
 
 ## Layers
 

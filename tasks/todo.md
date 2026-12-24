@@ -62,7 +62,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
 
 ---
 
-## `design-system` — in progress (approved 2026-12-08)
+## `design-system` — done 2026-12-24
 
 Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `DS/` means `MiAlebrije/DesignSystem/`.
 
@@ -104,28 +104,28 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
   - Docs: module doc "Buttons" section; acceptance-matrix rows for touch targets and color-not-the-only-signal
   - *As built:* `DesignShowcaseScreen` (buttons section) is already the app root, so the cloud Mac's UI tests screenshot the buttons; DS10 completes it
 
-- [~] **DS7 — Background, column, motion and title banner**
+- [x] **DS7 — Background, column, motion and title banner** *(done 2026-12-24: every unit and UI test passes on iPhone and iPad, [run 51469465787](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51469465787))*
   - Acceptance: `NightBackground` with optional radial glow; `.contentColumn()` caps at 600 pt and centers on iPad, with decorated sides; `.alebrijeSpring()`, `.breathing()` and `.shake(trigger:)` become fades or nothing under Reduce Motion; `PapelPicadoView` sways and is static under Reduce Motion; `TitleBanner` uses the display font, marigold with a cream outline, optional calaveritas.
   - Verify: `make lint && make design-check`; Mac: build and previews (iPhone SE and iPad mini)
   - Files: `DS/Components/NightBackground.swift`, `PapelPicadoView.swift`, `TitleBanner.swift`, `DS/Modifiers/ContentColumn.swift`, `DS/Modifiers/Motion.swift` (spring, breathing, shake)
   - Docs: module doc "Layout and motion" section; acceptance-matrix row for Reduce Motion
   - *As built:* the showcase title is now a `TitleBanner`, the showcase uses `.contentColumn()`, and display text gets a 1.15× line height on iOS 26+ (Baloo 2's own is 1.6×). Compiles at the DS10 Mac check
 
-- [~] **DS8 — Ghost mascot, toasts and fact card**
+- [x] **DS8 — Ghost mascot, toasts and fact card** *(done 2026-12-24: every unit and UI test passes on iPhone and iPad, [run 51469465787](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51469465787))*
   - Acceptance: `GhostMascot` drawn with shapes, bobbing (static under Reduce Motion); `GhostTip` with a speech bubble; `ToastCenter` (`@MainActor @Observable`) shows a toast for 3 s with an injected clock, a new toast replaces the old one, optional action button, VoiceOver announcement; `.toastOverlay()`; `FactCard` grows with Dynamic Type without clipping.
   - Verify: `make lint`; Mac: `ToastCenterTests`, previews at Accessibility Medium
   - Files: `DS/Components/GhostMascot.swift` (+ `GhostTip`), `FactCard.swift`, `DS/Feedback/ToastCenter.swift`, `DS/Modifiers/ToastOverlay.swift`, `MiAlebrijeTests/DesignSystem/ToastCenterTests.swift`
   - Docs: module doc "Messages" section; acceptance-matrix row for Dynamic Type
   - *As built:* message components take `String` keys; toasts stay 6 s with VoiceOver when they have a button; the showcase's "¡Guardar!" and camera buttons show the real toasts. Compiles at the DS10 Mac check
 
-- [~] **DS9 — Bars, avatar bubble and text field**
+- [x] **DS9 — Bars, avatar bubble and text field** *(done 2026-12-24: every unit and UI test passes on iPhone and iPad, [run 51469465787](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51469465787))*
   - Acceptance: `TopBar` (house icon + "Galería" on the left, name and avatar on the right, no back arrow); `WorkshopBottomBar` (red "Anterior" omitted when `onBack` is nil; green "Siguiente" or "Terminar"); bars keep 20 pt clear of the home indicator; `AvatarBubble` shows the catalog image or the drawn ghost fallback; `CreamTextField` 64 pt pill with pencil icon, works with `.shake`.
   - Verify: `make lint && make design-check`; Mac: build and previews
   - Files: `DS/Components/TopBar.swift`, `WorkshopBottomBar.swift`, `AvatarBubble.swift`, `CreamTextField.swift`, `MiAlebrije/Resources/Localizable.xcstrings`
   - Docs: module doc "Bars and identity" section; `docs/guides/add-a-string.md`
   - *As built:* "Galería" is cream (no PDF color; red would mean "back"); `.homeIndicatorClearance()` is its own modifier; the forward button keeps its place on the right even without "Anterior". Compiles at the DS10 Mac check
 
-- [~] **DS10 — Showcase and finish** · ⛳ checkpoint (module done)
+- [x] **DS10 — Showcase and finish** · ⛳ checkpoint (module done) *(done 2026-12-24: every unit and UI test passes on iPhone and iPad, [run 51469465787](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/51469465787), the first run on GitHub's Apple silicon Mac. Not done: SPEC-design-system §8 criterion 5, the manual checklist on a simulator, because there's no Mac at hand; the UI tests cover part of it with screenshots (iPad layout, Accessibility Medium). It moves to `release-polish`'s device pass)*
   - Acceptance: `DesignShowcaseScreen` shows every token and component (colors with contrast numbers, fonts, every button meaning and state, bars, banner, ghost tips, toast trigger, text field with shake, fact card, avatars) and is the app root; `LaunchTests` finds the showcase identifiers and sees no permission alert; every SPEC-design-system §8 criterion is met; manual checklist done once.
   - Verify (Mac): `make generate && make build && make test && make ui-test`, `DEST='platform=iOS Simulator,name=iPad mini (6th generation)' make test`, manual checklist; Linux: `make core-test && make core-coverage && make lint && make design-check`
   - Files: `DS/Showcase/DesignShowcaseScreen.swift`, `MiAlebrije/App/MiAlebrijeApp.swift`, `MiAlebrijeUITests/LaunchTests.swift`, docs below

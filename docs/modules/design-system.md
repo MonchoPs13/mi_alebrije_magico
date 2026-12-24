@@ -1,7 +1,7 @@
 # Module: `design-system`
 
 > **Spec:** [SPEC-design-system.md](../../SPEC-design-system.md) · **Code:** [`MiAlebrije/DesignSystem/`](../../MiAlebrije/DesignSystem/), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Design/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Design/) · **Milestone:** M0 · **Depends on:** `core-domain` (color table)
-> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Done (DS1–DS10, 2026-12-24). Every test passes on iPhone and iPad. The manual checklist (§8) hasn't been done on a simulator yet; it moves to `release-polish`.
 
 ## 1. Purpose
 
