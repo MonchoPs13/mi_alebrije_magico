@@ -12,7 +12,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `Core/Loading/LoadingProgress.swift`, `CoreTests/Loading/LoadingProgressTests.swift`
   - Docs: start `docs/modules/profiles-gallery.md` (template, "Loading steps")
 
-- [ ] **PG2 — Placeholder avatars, ghost painter and sparkles (Linux)**
+- [x] **PG2 — Placeholder avatars, ghost painter and sparkles (Linux)** *(done 2026-12-24 with no changes: the avatars were already generated in `rendering` (checked with `pdftoppm`: calaverita, cempasúchil and xolo are clearly different), the ghost is `GhostMascot`, and the sparkles become a small shape view in PG7)*
   - Acceptance: `make placeholder-art` also draws `avatar_calaverita`, `avatar_cempasuchil`, `avatar_xolo` (three clearly different shapes and colors), `ghost_painter` and `sparkles` as vector PDFs in `Art.xcassets`; a second run changes nothing; `make catalog-check --assets` finds every avatar the catalog lists.
   - Verify: `make placeholder-art` twice, `git status` clean; `pdftoppm` renders checked by eye; `make catalog-check`
   - Files: `scripts/make-placeholder-art.py`, `MiAlebrije/Resources/Art.xcassets/…`

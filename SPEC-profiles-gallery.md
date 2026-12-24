@@ -89,7 +89,7 @@ The core's `Route` already has `.builder`, `.photos`, `.play(…)`. "Papás" ope
 
 ### 2.7 Placeholder art
 
-`scripts/make-placeholder-art.py` also draws the three avatars, the ghost painter and the sparkles as simple distinct vector PDFs, so the screens and screenshots are readable before the final art arrives. Final art replaces them by name, like the parts.
+The three avatars already have placeholder images (`avatar_calaverita`, `avatar_cempasuchil`, `avatar_xolo`, drawn by `scripts/make-placeholder-art.py` since `rendering`), and the ghost painter is `GhostMascot`, drawn with shapes in the design system. The empty gallery's sparkles are drawn with shapes too, in the gallery feature. *(As found in PG2, 2026-12-24: no new images needed.)* Final art replaces the avatars by name, like the parts.
 
 ---
 

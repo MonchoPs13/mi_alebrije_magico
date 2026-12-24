@@ -33,6 +33,10 @@ Screen 1's bar shows real work (PDF §5 Screen 1). `LoadingStep` lists that work
 
 To add a loading step: add a case with its share, lower the other shares so they still add up to 1 (a test checks it), and run the step in the loading screen's model.
 
+### Placeholder art
+
+Nothing here is drawn from image files yet except the avatars: `avatar_calaverita`, `avatar_cempasuchil` and `avatar_xolo` come from `make placeholder-art` and are replaced by final art with the same names. The ghost painter is `GhostMascot` (design system) and the empty gallery's sparkles are shapes, both drawn in code until the illustrations exist.
+
 ## 7. Tests
 
 | Area | Where | What |
