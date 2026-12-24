@@ -65,7 +65,7 @@ The `Mac` workflow ([`.github/workflows/mac.yml`](../../.github/workflows/mac.ym
 gh workflow run mac.yml                                # both devices, full: compile and run every test (about 15–20 minutes)
 gh workflow run mac.yml -f mode=compile                # only check that it compiles (about 6 minutes)
 gh workflow run mac.yml -f devices=ipad                # one device (iphone or ipad; one simulator per machine)
-gh workflow run mac.yml -f runner=macos-26             # Apple silicon: faster, but often unavailable
+gh workflow run mac.yml -f runner=macos-26-intel       # Intel fallback: about 4× slower, for when Apple silicon is short
 gh workflow run mac.yml -f core_tests=true             # also make core-test; for toolchain changes
 git tag mac/ds10-1 && git push origin mac/ds10-1       # marks a checkpoint run; no gh needed
 ```
@@ -81,7 +81,7 @@ gh run download -n mac-results-ipad -D build/ci/ipad
 
 `gh` needs a token with **Actions: read and write** on this repository; with less, `gh run` answers `HTTP 403: Resource not accessible by personal access token`.
 
-- **Minutes are free because the repository is public** (since 2026-12-22; GitHub's standard runners cost nothing in public repositories). If it ever goes private again, a Mac minute costs $0.062 against $12 included a month (about 190 minutes): turn off the runs on push first (ADR 0010). A run in progress always finishes; pushes made meanwhile wait and are tested together in the next run. A run stops after 60 minutes (a passing run takes about 35), and a single UI test is stopped and retried after 12 minutes: the Intel simulator sometimes hangs on one UI query.
+- **Minutes are free because the repository is public** (since 2026-12-22; GitHub's standard runners cost nothing in public repositories). If it ever goes private again, a Mac minute costs $0.062 against $12 included a month (about 190 minutes): turn off the runs on push first (ADR 0010). A run in progress always finishes; pushes made meanwhile wait and are tested together in the next run. A run stops after 60 minutes (a passing run takes about 15 on Apple silicon, 35 or more on Intel), and a single UI test is stopped and retried after 12 minutes: the Intel simulator sometimes hangs on one UI query.
 - **Results are deleted after 7 days.**
 - **What it can't check:** vibration, the silent switch, real photo saving and iOS 17 and 18 (the machine comes with iOS 26 simulators only). Those need a real device before release.
 - **A run cancelled after 15 minutes with no steps** never got a machine: GitHub had none free ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Run it again later.

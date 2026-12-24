@@ -10,9 +10,10 @@ The app can only be compiled with Xcode on macOS (ADR 0002). The plan was to run
 
 ## Decision
 
-- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-26-intel` machine. It adds no build logic of its own, so a local Mac still works the same way.
+- A GitHub Actions workflow, `.github/workflows/mac.yml`, runs the same `make` targets a developer would run, on GitHub's `macos-26` (Apple silicon) machine. It adds no build logic of its own, so a local Mac still works the same way.
 - ~~It runs **only on request**: by hand, or by pushing a `mac/…` tag.~~ *Superseded 2026-12-22, see below.* `tasks/todo.md` links the run that passed each checkpoint.
 - It uses an **Intel** Mac because GitHub is short of Apple silicon ones: our first three runs (`macos-15` twice, `macos-26` once) were cancelled after 15 minutes without getting a machine ([runner-images #15291](https://github.com/actions/runner-images/issues/15291)). Intel costs the same and has the same Xcode, but is slower. The `runner` option switches back to Apple silicon.
+- **Update 2026-12-24:** back to Apple silicon (`macos-26`) as the default. A run on it got machines at once, took 11–18 minutes instead of hitting the 60-minute limit on Intel, and passed every UI test that kept timing out on the Intel simulators (slow accessibility queries, 4–10 s each). Intel (`-f runner=macos-26-intel`) stays as a manual fallback if Apple silicon machines run short again.
 - It creates the iPhone SE (3rd generation) simulator, our smallest screen, because the machine doesn't come with one.
 - It saves logs, test results and the screenshots the UI tests take, so that a person can review how the app looks.
 - **It spends as few minutes as it can** *(added 2026-12-20, when a run took 29 minutes and the month's included minutes would have covered three)*: it compiles the app and both test targets once (`make ci-build`) and runs every test from those products in one go (`make ci-test`); a `compile` mode stops after compiling, for checking fixes; the UI tests share two app launches; and the launch recording was dropped, since the screenshots show the same.
