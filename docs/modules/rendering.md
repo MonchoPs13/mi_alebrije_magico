@@ -1,7 +1,7 @@
 # Module: `rendering`
 
 > **Spec:** [SPEC-rendering.md](../../SPEC-rendering.md) · **Code:** [`MiAlebrije/Rendering/`](../../MiAlebrije/Rendering/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Rendering/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Rendering/) (core) · **Milestone:** M0 · **Depends on:** `core-domain`, `design-system`
-> **Status:** Built (R1–R8); every test passes on iPhone and iPad. Waiting for the review of the lab screenshots (R9, [tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Done (R1–R9, 2026-12-23). Every test passes on iPhone and iPad, and the lab screenshots were reviewed.
 
 ## 1. Purpose
 
@@ -203,4 +203,4 @@ It's the quickest way to check new art by hand: add the image sets, run the app,
 | Mask cache | `MiAlebrijeTests/Rendering/MaskCacheTests.swift` (Mac) | Masks are 256 × 256 and match their region's shape, row 0 at the top; line art traces the outline; the cache serves repeats; `prepare` builds every mask; hit-testing on the real masks finds the belly in every pose |
 | Exporting | `MiAlebrijeTests/Rendering/ImageExporterTests.swift` (Mac) | Thumbnail is 512 × 512 with transparent corners and a solid middle; a view renders at exactly 1080 × 1440; PNG and JPEG decode back to the same size (PNG keeps transparency); render plus encode under 250 ms |
 | Lab | `MiAlebrijeUITests/RenderingLabTests.swift` (UI, Mac) | A belly tap reads `body.belly` in all 3 poses; empty space reads `none`; head switch and "Sin alas"; screenshots of the 3 poses painted, with shine, pattern and stickers |
-| Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label; each shine changes its region and stays inside it. Each render is attached to the results |
+| Drawing | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) | Pixel probes ([ADR 0012](../adr/0012-pixel-probe-tests.md)): paint stays inside each region in all 3 poses, unpainted is white, draw order and `zOrder`, a torso sticker stays on the body in every pose, the VoiceOver label; each shine and each pattern (all 3 poses) changes its region and stays inside it. Each render is attached to the results |
