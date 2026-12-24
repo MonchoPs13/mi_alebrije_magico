@@ -1,6 +1,6 @@
 # Spec: `profiles-gallery` — the app shell, loading, profiles and the gallery
 
-> **Status:** Draft 2026-12-23, waiting for approval · **Milestone:** M1 · **Depends on:** `design-system` (components, tokens, `ToastCenter`, `AudioService`), `persistence` (`Library`, models, `PersistenceController`), `rendering` (`AlebrijeView`, `CatalogLoader`), `core-domain` (`NavigationModel`, `Route`, `NameValidator`, `ProfileRules`, `NonRepeatingPicker`)
+> **Status:** Approved 2026-12-23 (defaults for every open question: placeholder screens, `-DeveloperHome` launch argument, seeded UI-test scenarios, plain launch screen until the logo exists, the PDF's failure wording with retry, system delete alert, fact toast, 3/4 iPad columns) · **Milestone:** M1 · **Depends on:** `design-system` (components, tokens, `ToastCenter`, `AudioService`), `persistence` (`Library`, models, `PersistenceController`), `rendering` (`AlebrijeView`, `CatalogLoader`), `core-domain` (`NavigationModel`, `Route`, `NameValidator`, `ProfileRules`, `NonRepeatingPicker`)
 > **Parent:** [SPEC.md](SPEC.md) §2 (capability map). Product rules come from the PDF, cited as "PDF §n".
 > Everything in `SPEC.md` (style, testing, docs, boundaries) applies here. This file only adds what is specific to this module.
 

@@ -2,6 +2,66 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
+## `profiles-gallery` — draft 2026-12-23, waiting for approval
+
+Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](plan.md#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery). `Core/` and `CoreTests/` as below; `F/` means `MiAlebrije/Features/`.
+
+- [ ] **PG1 — Loading steps and the parental route (core, Linux)**
+  - Acceptance: `LoadingProgress` with the steps of SPEC-profiles-gallery §2.2 (store, catalog, cleanup, audio, thumbnails) and fixed weights; `complete(_:)` only moves forward, repeats and out-of-order completions never lower it, and all steps give exactly 1.0; `Route.parental` (not a workshop route; `NavigationModel` can open it from the root).
+  - Verify: `make core-test && make core-coverage && make lint`
+  - Files: `Core/Loading/LoadingProgress.swift`, `Core/Navigation/Route.swift`, `NavigationModel.swift`, `CoreTests/Loading/…`, `CoreTests/Navigation/…`
+  - Docs: start `docs/modules/profiles-gallery.md` (template, "Loading steps")
+
+- [ ] **PG2 — Placeholder avatars, ghost painter and sparkles (Linux)**
+  - Acceptance: `make placeholder-art` also draws `avatar_calaverita`, `avatar_cempasuchil`, `avatar_xolo` (three clearly different shapes and colors), `ghost_painter` and `sparkles` as vector PDFs in `Art.xcassets`; a second run changes nothing; `make catalog-check --assets` finds every avatar the catalog lists.
+  - Verify: `make placeholder-art` twice, `git status` clean; `pdftoppm` renders checked by eye; `make catalog-check`
+  - Files: `scripts/make-placeholder-art.py`, `MiAlebrije/Resources/Art.xcassets/…`
+  - Docs: module doc "Placeholder art"; `docs/assets` list (Spanish) notes the placeholder names the final art must use
+
+- [ ] **PG3 — App shell, placeholder screens and test scenarios** · ⛳ checkpoint (the shell works)
+  - Acceptance: `AppSession` (sign in → `markUsed`, guest, sign out, `lastSavedAlebrijeID`); `Router` wrapping `NavigationModel` (intents only) bound to one `NavigationStack`; `RootView` switches loading → profiles → gallery (screens still stubs); `ComingSoonScreen` for `.builder`, `.photos`, `.play`, `.parental`; Debug-only `-DeveloperHome YES` opens the developer home and `-UITestScenario <name>` seeds an in-memory store (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`); `LaunchTests` and `RenderingLabTests` launch with `-DeveloperHome YES`.
+  - Verify (cloud Mac): `AppSessionTests`, `RouterTests`, `ScenarioTests` (each scenario's counts); every existing UI test; new `ShellTests` smoke (scenario `oneProfile` reaches the profile stub); Linux `make lint && make design-check`
+  - Files: `MiAlebrije/App/{AppSession,Router,RootView,ComingSoonScreen,MiAlebrijeApp}.swift`, `MiAlebrije/App/Debug/TestScenarios.swift`, tests
+  - Docs: `docs/architecture/navigation.md`, `docs/architecture/state.md`; module doc "The shell"; `docs/guides/add-a-screen.md`
+
+- [ ] **PG4 — Screen 1: Pantalla de carga**
+  - Acceptance: layout per PDF §5 Screen 1; `LoadingModel` runs the steps for real and reports `LoadingProgress`; at least 3 s from when the fact shows (injected clock); routes by profile count, never into a profile; store failure shows the ghost, "¡Ups! Algo salió mal" and "Reintentar", which retries; `StoreUnavailableScreen` removed; Reduce Motion stops the sway and breathing.
+  - Verify (cloud Mac): `LoadingModelTests` (fake clock: never leaves before 3 s; progress never goes back and ends at 1.0; failure then retry succeeds; routing for 0 and 2 profiles); UI steps: scenario `empty` → State A, `oneProfile` → State B, screenshot of the loading screen
+  - Files: `F/Splash/{LoadingScreen,LoadingModel}.swift`, `MiAlebrije/App/…`, tests, `Localizable.xcstrings`
+  - Docs: module doc "Screen 1"; persistence doc's failure message updated
+
+- [ ] **PG5 — Screen 2 State A: ¡Crea tu perfil!**
+  - Acceptance: three avatars with one preselected at random (1.2×, marigold ring, selected trait); name field with the PDF keyboard rules and 12-character limit; "¡A crear!" shakes and shows "¡Escribe tu nombre!" when empty, shows `ProfileError.messageKey` for invalid or taken names, and on success creates, signs in, shows confetti and opens the empty gallery; "O jugar como invitado" → gallery in one tap; "← Atrás" only when profiles exist; the same form works as a sheet.
+  - Verify (cloud Mac): `CreateProfileModelTests` (empty, blocked, taken "sofia" vs "Sofía", 13 characters, success signs in); UI steps from scenario `empty`: create "Luna" → gallery greets "¡Hola, Luna!"; guest in one tap; screenshots
+  - Files: `F/Profiles/{ProfileScreen,CreateProfileForm,CreateProfileModel}.swift`, tests, `Localizable.xcstrings`
+  - Docs: module doc "Screen 2"
+
+- [ ] **PG6 — Screen 2 State B: ¿Quién juega?**
+  - Acceptance: bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; tap signs in and opens that profile's gallery; "+ Nuevo perfil" hidden at 6; guest link; "Papás" (gear, top right) pushes `.parental`.
+  - Verify (cloud Mac): UI steps: scenario `sixProfiles` has no "+ Nuevo perfil"; `oneProfile` → tap bubble → gallery; "Papás" opens the parental placeholder; screenshots
+  - Files: `F/Profiles/ProfilePicker.swift`, `ProfileScreen.swift`, tests, `Localizable.xcstrings`
+  - Docs: module doc "Screen 2"
+
+- [ ] **PG7 — Screen 3: header, grid, thumbnails, empty state and guest mode**
+  - Acceptance: header with avatar, "¡Hola, {nombre}!" and "Salir" (→ State B, no confirmation); title with "¿Sabías que?" (fact toast, no repeats twice in a row); `@Query` of the active profile's alebrijes, newest first, 2/3/4 columns; tiles from `ThumbnailCache` (decoded off the main actor); empty state; guest banner with "Crear perfil" (State A as a sheet); pinned "+ Crear Alebrije" and "Mis Fotos" route to their placeholders.
+  - Verify (cloud Mac): `ThumbnailCacheTests`, `GalleryQueryTests` (only the active profile's alebrijes, newest first); UI steps: `gallery` scenario shows its tiles in order; `empty` shows the empty state; guest shows the banner; `hundred` scrolls to the end; screenshots
+  - Files: `F/Gallery/{GalleryScreen,GalleryGrid,GalleryTile,GuestBanner,ThumbnailCache}.swift`, tests, `Localizable.xcstrings`
+  - Docs: module doc "Screen 3"
+
+- [ ] **PG8 — Gallery selection, action bar, delete and pulse**
+  - Acceptance: tap selects (lift, marigold ring, selected trait) and swaps the bottom buttons for "¡A Jugar!", "Editar", "Borrar" and X; X, the same tile or empty space clears; "Borrar" asks "¿Borrar a {nombre}? No se puede deshacer" ("Sí, borrar" / "No") then deletes through `Library` (photos stay); "¡A Jugar!" and "Editar" push their placeholder routes; the last saved tile pulses once (not with Reduce Motion).
+  - Verify (cloud Mac): `GallerySelectionTests`; UI steps from `gallery`: select → action bar; "No" keeps the tile; "Sí, borrar" removes it; X restores the bottom buttons; screenshots
+  - Files: `F/Gallery/{ActionBar,GallerySelection}.swift`, `GalleryScreen.swift`, tests, `Localizable.xcstrings`
+  - Docs: module doc "Screen 3"
+
+- [ ] **PG9 — Finish** · ⛳ checkpoint (module done)
+  - Acceptance: every SPEC-profiles-gallery §8 criterion met except the parental gate (marked for `parental`); screenshots of Screens 1–3 in every state on iPhone and iPad attached to the results.
+  - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
+  - Files: docs below
+  - Docs: finish `docs/modules/profiles-gallery.md`; acceptance-matrix S1–S3 rows (manual steps for the white flash and 60 fps); overview, glossary (session, guest, route), `docs/README.md`, root `README.md` (Spanish)
+
+---
+
 ## `design-system` — in progress (approved 2026-12-08)
 
 Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `DS/` means `MiAlebrije/DesignSystem/`.
@@ -78,7 +138,7 @@ Paths are relative to the repo root. `Core/` means `Packages/AlebrijeCore/Source
 
 ---
 
-## `rendering` — in progress (approved 2026-12-22)
+## `rendering` — done 2026-12-23
 
 Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-rendering-m0--drawing-alebrijes). `Core/` and `CoreTests/` as above; `R/` means `MiAlebrije/Rendering/`.
 
@@ -138,7 +198,7 @@ Spec: [SPEC-rendering.md](../SPEC-rendering.md). Plan: [plan.md](plan.md#plan-re
 
 ---
 
-## `persistence` — approved 2026-12-22, starts after R3
+## `persistence` — done 2026-12-22
 
 Spec: [SPEC-persistence.md](../SPEC-persistence.md). Plan: [plan.md](plan.md#plan-persistence-m1--saved-data-and-image-files). `P/` means `MiAlebrije/Persistence/`. Starts after R3.
 
