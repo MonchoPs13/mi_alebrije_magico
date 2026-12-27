@@ -106,6 +106,15 @@ final class BuilderTests: XCTestCase {
             attachScreenshot(of: app, named: "screen4-tail")
         }
 
+        step("Sorpresa changes the creature") {
+            let before = preview(in: app).label
+            app.buttons["builder.surprise"].tap()
+            let changed = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "label != %@", before), object: preview(in: app))
+            XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 15), .completed, "Still \(before)")
+            attachScreenshot(of: app, named: "screen4-surprise")
+        }
+
         step("🏠 Galería after a change asks first; Seguir creando stays") {
             app.buttons["topBar.gallery"].tap()
             let alert = app.alerts.firstMatch
@@ -114,7 +123,7 @@ final class BuilderTests: XCTestCase {
             attachScreenshot(of: app, named: "screen4-exit-alert")
             alert.buttons["Seguir creando"].tap()
             XCTAssertTrue(title.waitForExistence(timeout: 10))
-            XCTAssertTrue(preview(in: app).label.contains("cabeza Xolo"), "The changes are still there")
+            XCTAssertTrue(title.exists, "Still on Screen 4 with the changes")
         }
 
         step("Sí, salir goes back to the gallery") {

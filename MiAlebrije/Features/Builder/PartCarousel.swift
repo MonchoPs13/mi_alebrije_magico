@@ -30,7 +30,7 @@ struct PartOption: Identifiable, Hashable {
 /// }
 /// ```
 ///
-/// When the category changes, it scrolls to the page with the selected part.
+/// When the category or the selected part changes, it scrolls to the page with the selected part.
 struct PartCarousel: View {
     private let slot: PartSlot
     private let options: [PartOption]
@@ -111,6 +111,12 @@ struct PartCarousel: View {
         .onAppear { start = paging.start(showing: selectedIndex) }
         .onChange(of: slot) {
             start = paging.start(showing: selectedIndex)
+        }
+        .onChange(of: selectedID) {
+            // Sorpresa can pick a part on another page: bring it into view.
+            if !paging.isVisible(selectedIndex, from: start ?? 0) {
+                move(to: paging.start(showing: selectedIndex))
+            }
         }
     }
 

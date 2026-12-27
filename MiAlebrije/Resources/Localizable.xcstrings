@@ -169,6 +169,18 @@
         }
       }
     },
+    "builder.surprise" : {
+      "comment" : "Screen 4: the dice button that picks a random part in every category (PDF §5 Screen 4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorpresa"
+          }
+        }
+      }
+    },
     "builder.title" : {
       "comment" : "Screen 4 title (PDF §5 Screen 4).",
       "extractionState" : "manual",

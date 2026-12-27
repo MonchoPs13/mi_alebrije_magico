@@ -9,7 +9,8 @@ import SwiftUI
 /// first step).
 ///
 /// Tapping an option swaps that part through the draft (the core resets only that part's decoration), with a
-/// sparkle poof over the preview, a pop and a medium haptic.
+/// sparkle poof over the preview, a pop and a medium haptic. "Sorpresa", the dice in the preview's corner just
+/// above the carousel, swaps every part at once for a random creature that differs from the current one.
 struct BuilderScreen: View {
     /// A category button: its slot, label, icon and color (PDF §5 Screen 4).
     private struct Category: Identifiable {
@@ -72,6 +73,11 @@ struct BuilderScreen: View {
             }
             .frame(maxWidth: .infinity, maxHeight: Metrics.builderPreviewMaxHeight)
             .frame(maxHeight: .infinity)
+            .overlay(alignment: .bottomTrailing) {
+                RoundLabeledButton(
+                    "builder.surprise", icon: "dice.fill", color: .moradoJugar, identifier: "builder.surprise",
+                    action: { surprise(draft) })
+            }
             .task(id: poof) {
                 guard poof != nil else { return }
                 try? await Task.sleep(for: SparklePoof.duration)
@@ -91,6 +97,20 @@ struct BuilderScreen: View {
                     })
             }
         }
+    }
+
+    /// "Sorpresa": a random part in every slot, never the creature the child already has (when the catalog has
+    /// anything else). Parts that come out the same keep their decoration.
+    private func surprise(_ draft: AlebrijeDraft) {
+        var random = SystemRandomNumberGenerator()
+        let current = PartSelection(draft.config)
+        let pick = PartSelection.surprise(from: catalog, current: current, using: &random)
+        guard pick != current else { return }
+        // Part swaps never throw; only a 31st sticker does.
+        try? draft.apply(.replaceParts(pick))
+        poof = UUID()
+        sound?.play(.pop)
+        haptics?.play(.select)
     }
 
     /// Swaps one part. Picking the part that's already there does nothing, so its decoration stays.
