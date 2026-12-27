@@ -14,7 +14,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | Area | Where | Main types | Status |
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
-| Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | 🟡 PG4, waiting for its Mac run |
+| Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | ✅ PG4 |
 | Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel`, `ProfilePicker` | 🟡 written (PG5, PG6), waiting for their Mac runs |
 | Confetti | `MiAlebrije/DesignSystem/Components/ConfettiBurst.swift` | `ConfettiBurst` | 🟡 PG5 |
 | Screen 3 | `MiAlebrije/Features/Gallery/` | `GalleryScreen`, `GalleryGrid`, `GalleryTile`, `GuestBanner`, `ThumbnailCache`, `GallerySelection`, `ActionBar` | 🟡 written (PG7, PG8), waiting for their Mac runs |
