@@ -21,7 +21,7 @@ struct PartOption: Identifiable, Hashable {
 }
 
 /// Screen 4's options carousel (PDF §5 Screen 4, SPEC-builder §2.3): a rounded tray with an arrow on each side,
-/// showing `visibleCount` options at a time (3 on iPhone, 5 on iPad). It snaps to options and can be swiped; an
+/// showing `visibleCount` options at a time (2 on iPhone, 5 on iPad). It snaps to options and can be swiped; an
 /// arrow moves a page and is dimmed at the end (`CarouselPaging`, core).
 ///
 /// ```swift

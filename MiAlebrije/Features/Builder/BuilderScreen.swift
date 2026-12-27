@@ -52,7 +52,7 @@ struct BuilderScreen: View {
                         slot: category,
                         options: PartOption.options(for: category, in: catalog),
                         selectedID: draft.config.partID(for: category),
-                        visibleCount: sizeClass == .regular ? 5 : 3,
+                        visibleCount: sizeClass == .regular ? 5 : 2,
                         onPick: { id in swap(category, to: id, in: draft) }
                     )
                     .id(category)

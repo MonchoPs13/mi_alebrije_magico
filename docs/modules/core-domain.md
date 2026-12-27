@@ -274,7 +274,7 @@ stateDiagram-v2
 
 **Sorpresa:** `PartSelection.surprise(from: catalog, current: PartSelection(draft.config), using: &rng)` picks a random part per slot (wings may be "Sin alas") with `PartSelection.random`, drawing again up to `surpriseAttempts` (10) times while the pick equals the current creature, so the button always changes something; then `draft.apply(.replaceParts(selection))`. With a catalog too small to give anything new it returns the current parts instead of looping.
 
-**The options carousel** (`CarouselPaging`): Screen 4 shows 3 options at a time on iPhone and 5 on iPad. The carousel's position is the **start**, the first visible option. `start(showing:)` gives the start for a category's selected part (its page, pulled back so the tray stays full); `previous(from:)` and `next(from:)` move a page for the arrows, never past `lastStart`; `canGoBack(from:)` and `canGoForward(from:)` say when an arrow is dimmed. A swipe may leave the start between pages, and the arrows work from there.
+**The options carousel** (`CarouselPaging`): Screen 4 shows 2 options at a time on iPhone and 5 on iPad. The carousel's position is the **start**, the first visible option. `start(showing:)` gives the start for a category's selected part (its page, pulled back so the tray stays full); `previous(from:)` and `next(from:)` move a page for the arrows, never past `lastStart`; `canGoBack(from:)` and `canGoForward(from:)` say when an arrow is dimmed. A swipe may leave the start between pages, and the arrows work from there.
 
 ### Names: profile and alebrije names
 

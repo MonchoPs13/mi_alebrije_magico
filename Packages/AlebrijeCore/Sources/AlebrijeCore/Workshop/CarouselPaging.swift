@@ -1,6 +1,6 @@
 /// Where Screen 4's options carousel can scroll, and what its arrows do (PDF §5 Screen 4, SPEC-builder §2.3).
 ///
-/// The carousel shows `visibleCount` options at a time (3 on iPhone, 5 on iPad). Its position is the index of
+/// The carousel shows `visibleCount` options at a time (2 on iPhone, 5 on iPad). Its position is the index of
 /// the first visible option, the **start**. An arrow moves one page, and the start never goes past the point
 /// where the last option is at the right edge, so the tray is never half empty. A swipe can leave the start
 /// anywhere in between; the arrows work from wherever it is.
