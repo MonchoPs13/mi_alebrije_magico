@@ -46,6 +46,12 @@ enum Metrics {
     static let selectedAvatarScale: CGFloat = 1.2
     /// Name fields: "cream pill, 64 pt tall" (§5 Screen 2).
     static let textFieldHeight: CGFloat = 64
+    /// Height of the loading bar on Screen 1: "20 pt tall".
+    static let loadingBarHeight: CGFloat = 20
+    /// Width of the loading bar as a share of the screen width: "70% of the width".
+    static let loadingBarWidthFraction: CGFloat = 0.7
+    /// Side of the hero alebrije on Screen 1, at most.
+    static let heroAlebrijeSize: CGFloat = 260
 
     // MARK: Motion and feedback (PDF §3, §5)
 

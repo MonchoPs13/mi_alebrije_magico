@@ -34,7 +34,7 @@ Who it is for: children (the screens), and the later modules, which add their sc
 | `Router` (`@Observable`, `@MainActor`) | `App/Router.swift` | A `NavigationModel` (core) and the presented sheet | Screens call intent methods (`openWorkshop()`, `openPhotos()`, `play(_:)`, `goToGallery()`), never edit the path. Its path binds to the `NavigationStack` |
 | `RootView` | `App/RootView.swift` | — | A root switch, not a push: loading → profiles → gallery (PDF §8 "Loading and profiles are a root switch"). The gallery is the `NavigationStack`'s root |
 
-`MiAlebrijeApp` creates `Library`, `AppSession`, `Router`, `ToastCenter`, the catalog and the feedback services once and puts them in the environment. The current `StoreUnavailableScreen` is replaced by Screen 1's failure state (§2.2).
+`MiAlebrijeApp` creates `Library`, `AppSession`, `Router`, `ToastCenter`, the catalog and the feedback services once and puts them in the environment. The current `StoreUnavailableScreen` is replaced by Screen 1's failure state (§2.2). *(As built in PG4: Screen 1 opens the store itself, so "Reintentar" can try again; `RootView` puts the `Library` in the environment once loading finishes.)*
 
 ### 2.2 Screen 1 — Pantalla de carga
 

@@ -565,6 +565,18 @@
         }
       }
     },
+    "loading.progress" : {
+      "comment" : "VoiceOver label of Screen 1's loading bar; VoiceOver adds the percentage (PDF §5 Screen 1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cargando"
+          }
+        }
+      }
+    },
     "name.error.blocked" : {
       "comment" : "NameValidator.Failure.blocked: the name has a word from the blocked list (PDF §5 Screen 2). Never says why.",
       "extractionState" : "manual",
@@ -781,14 +793,26 @@
         }
       }
     },
-    "store.cantOpen" : {
-      "comment" : "StoreUnavailableScreen: the saved data can't be opened at launch (SPEC-persistence §2.4, approved wording). Calm, no blame, one way forward.",
+    "store.failed" : {
+      "comment" : "Screen 1, when the saved data can't be opened, under the ghost. The \"Reintentar\" button tries again (PDF §5 Screen 1).",
       "extractionState" : "manual",
       "localizations" : {
         "es-MX" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No pudimos abrir tus alebrijes. Cierra la app y vuelve a abrirla."
+            "value" : "¡Ups! Algo salió mal"
+          }
+        }
+      }
+    },
+    "store.retry" : {
+      "comment" : "Screen 1 button under \"¡Ups! Algo salió mal\": tries to open the saved data again (PDF §5 Screen 1).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
           }
         }
       }

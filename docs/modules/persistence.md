@@ -23,7 +23,7 @@ Persistence keeps what children make: profiles, alebrijes and photos, on the dev
 | File names and orphans | core `Storage/` | `FileLayout`, `OrphanFinder` (built in `core-domain`) | ✅ |
 | Files on disk | `MiAlebrije/Persistence/FileStore.swift` | `FileStore`, `FileWriting`, `SystemFileWriter` | ✅ P3 |
 | Changing saved data | `MiAlebrije/Persistence/Library.swift` | `Library`, `Library.ProfileError`, `ContextRows` | ✅ P4–P5 |
-| Launch | `MiAlebrije/App/MiAlebrijeApp.swift`, `StoreUnavailableScreen.swift` | `MiAlebrijeApp`, `StoreUnavailableScreen` | ✅ P5 |
+| Launch | `MiAlebrije/App/RootView.swift` (`LoadingModel.Steps.app`) | Opening the store on Screen 1 | ✅ P5, moved to Screen 1 in profiles-gallery PG4 |
 | Schema and container | `MiAlebrije/Persistence/Schema/`, `Models/`, `PersistenceController.swift`, `Queries.swift` | `Profile`, `Alebrije`, `Photo`, `SchemaV1`, `MigrationPlan`, `PersistenceController`, `Queries` | ✅ P2 |
 
 ## 3. How it works
@@ -116,7 +116,7 @@ func save() {
 
 Every method throws a `StorageError` (or a `Library.ProfileError` for profile names) whose `messageKey` is the message to show; after a failure nothing is half saved. Why one object does all of this: [ADR 0013](../adr/0013-one-library-for-writes.md).
 
-**At launch** (`MiAlebrijeApp`): the app opens the store in Application Support (`PersistenceController.makeContainer()`), makes the `Library` with a `FileStore` on the same folder, puts both in the environment (`.modelContainer`, `.environment(library)`) and runs `cleanUpOrphans()`. If the store can't be opened, it shows `StoreUnavailableScreen`: "No pudimos abrir tus alebrijes. Cierra la app y vuelve a abrirla." The error is logged (never names or typed text), and the store is never deleted (SPEC-persistence §2.4).
+**At launch** (Screen 1, `LoadingModel`): the loading screen opens the store in Application Support (`PersistenceController.makeContainer()`), makes the `Library` with a `FileStore` on the same folder and runs `cleanUpOrphans()`. `RootView` then puts both in the environment (`.modelContainer`, `.environment(library)`). If the store can't be opened, Screen 1 shows the ghost with "¡Ups! Algo salió mal" and "Reintentar", which tries again. The error is logged (never names or typed text), and the store is never deleted (SPEC-persistence §2.4). See [profiles-gallery](profiles-gallery.md#screen-1-loading).
 
 The blocked-words list is `MiAlebrije/Resources/blocked-words.txt`, read by `Library.bundledValidator()`. Tests pass their own validator.
 

@@ -24,7 +24,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `MiAlebrije/App/{AppSession,Router,RootView,ComingSoonScreen,MiAlebrijeApp}.swift`, `MiAlebrije/App/Debug/TestScenarios.swift`, tests
   - Docs: `docs/architecture/navigation.md`, `docs/architecture/state.md`; module doc "The shell"; `docs/guides/add-a-screen.md`
 
-- [ ] **PG4 — Screen 1: Pantalla de carga**
+- [~] **PG4 — Screen 1: Pantalla de carga** *(written 2026-12-27; waiting for its Mac run)*
   - Acceptance: layout per PDF §5 Screen 1; `LoadingModel` runs the steps for real and reports `LoadingProgress`; at least 3 s from when the fact shows (injected clock); routes by profile count, never into a profile; store failure shows the ghost, "¡Ups! Algo salió mal" and "Reintentar", which retries; `StoreUnavailableScreen` removed; Reduce Motion stops the sway and breathing.
   - Verify (cloud Mac): `LoadingModelTests` (fake clock: never leaves before 3 s; progress never goes back and ends at 1.0; failure then retry succeeds; routing for 0 and 2 profiles); UI steps: scenario `empty` → State A, `oneProfile` → State B, screenshot of the loading screen
   - Files: `F/Splash/{LoadingScreen,LoadingModel}.swift`, `MiAlebrije/App/…`, tests, `Localizable.xcstrings`

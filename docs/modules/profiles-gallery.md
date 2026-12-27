@@ -14,6 +14,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | Area | Where | Main types | Status |
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
+| Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | 🟡 PG4, waiting for its Mac run |
 | App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | ✅ PG3 |
 | Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | ✅ PG3 |
 
@@ -21,7 +22,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 
 ### The shell
 
-`MiAlebrijeApp` opens the store, then shows `RootView` with the `Library`, `AppSession` and `Router` in the environment. `RootView` switches on who plays: nobody → the loading screen, then Screen 2; someone → Mi Galería inside the one `NavigationStack`. Screens 4–8 are pushed by the `Router`; "Crear perfil" and "Papás" are sheets. Until a later module builds a screen, its route or sheet shows `ComingSoonScreen`. The details are in [navigation](../architecture/navigation.md) and [state](../architecture/state.md); adding a screen is in [add a screen](../guides/add-a-screen.md).
+`MiAlebrijeApp` shows `RootView` with `AppSession` and `Router` in the environment. `RootView` shows Screen 1, which opens the store; once it's done, `RootView` puts the `Library` in the environment and switches on who plays: nobody → Screen 2; someone → Mi Galería inside the one `NavigationStack`. Screens 4–8 are pushed by the `Router`; "Crear perfil" and "Papás" are sheets. Until a later module builds a screen, its route or sheet shows `ComingSoonScreen`. The details are in [navigation](../architecture/navigation.md) and [state](../architecture/state.md); adding a screen is in [add a screen](../guides/add-a-screen.md).
 
 **Debug launch arguments.** `-DeveloperHome YES` opens the developer home (design showcase, rendering lab). `-UITestScenario <name>` uses an in-memory store and a temporary image folder seeded with a `TestScenario`:
 
@@ -49,7 +50,21 @@ Screen 1's bar shows real work (PDF §5 Screen 1). `LoadingStep` lists that work
 
 `LoadingProgress` collects finished steps. Its `fraction` only grows (finishing a step twice changes nothing), so the bar never goes backwards, and it is exactly 1.0 once every step is done. `canLeave(factShownFor:)` is true only when every step is done **and** the fact has been on screen for at least `minimumFactTime` (3 s), so a fast device still leaves the fact up long enough to read. There is no skip button.
 
-To add a loading step: add a case with its share, lower the other shares so they still add up to 1 (a test checks it), and run the step in the loading screen's model.
+To add a loading step: add a case with its share, lower the other shares so they still add up to 1 (a test checks it), add a closure to `LoadingModel.Steps`, run it in `LoadingModel.run()`, and give it its real work in `LoadingModel.Steps.app` (`RootView.swift`).
+
+### Screen 1: loading
+
+`LoadingScreen` draws PDF §5 Screen 1: the title banner with papel picado, the hero alebrije (the catalog's default parts in the brand colors) breathing over the warm glow, the loading bar (70% wide, 20 pt, cream track, marigold fill, a calaverita on the edge; VoiceOver reads "Cargando" and a percentage) and the fact card. Reduce Motion stops the papel picado, the breathing and the bar's animation.
+
+`LoadingModel` does the work:
+
+1. Loads the catalog, picks the fact and notes when it appeared.
+2. Opens the store. If that fails, the phase becomes `.failed`: the ghost, "¡Ups! Algo salió mal" and "Reintentar". A retry runs only the steps not done yet, so the fact stays and the bar doesn't move back. The store is never deleted.
+3. Debug builds with `-UITestScenario`: seeds the store.
+4. Cleans up orphan files, prepares the sound effects (`AudioService.prepareEffects()`), preloads thumbnails (PG7 gives this its work).
+5. Waits until the fact has been up 3 s, then finishes with `NavigationModel.launchDestination(profileCount:)`: no profiles → "¡Crea tu perfil!", otherwise "¿Quién juega?". It never enters a profile on its own.
+
+The work is injected as `LoadingModel.Steps`, and the clock as `now`/`sleep`, so tests run it with a fake clock and failing steps. For UI tests, `-UITestHoldLoading YES` keeps Screen 1 up and `-UITestStoreFailures 1` makes the store fail once (Debug builds only).
 
 ### Placeholder art
 
@@ -61,4 +76,5 @@ Nothing here is drawn from image files yet except the avatars: `avatar_calaverit
 |---|---|---|
 | Shell | `MiAlebrijeTests/App/ShellTests.swift` (Mac) | `AppSession` sign in (moves the profile to the front), guest, Salir; `Router` intents, a back swipe only steps back, sheets and reset; each scenario's profiles, alebrijes and thumbnail files |
 | Shell, by hand | `MiAlebrijeUITests/ShellTests.swift` (UI, Mac) | No profiles → "¡Crea tu perfil!", guest in one tap; one profile → "¿Quién juega?", bubble → "¡Hola, Xóchitl!", a placeholder and back, Salir |
+| Screen 1 | `MiAlebrijeTests/Features/LoadingModelTests.swift`, `MiAlebrijeUITests/ShellTests.swift` (`testLoadingScreen`, `testStoreFailure`) | Fast launch waits until 3 s; slow launch doesn't wait; routes for 0 and 2 profiles; failure then Reintentar finishes without going back; the screen and the failure state on device, with screenshots |
 | Loading steps | `AlebrijeCoreTests/Loading/LoadingProgressTests.swift` | Shares add up to 1; empty at the start and exactly 1.0 at the end in any order; never backwards with repeats; leaving needs every step and 3 s |

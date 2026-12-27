@@ -21,7 +21,7 @@ enum PersistenceController {
 
     /// The app's container, in Application Support.
     /// - Returns: The container.
-    /// - Throws: The SwiftData or file system error; the app then shows `store.cantOpen`.
+    /// - Throws: The SwiftData or file system error; Screen 1 then shows "¡Ups! Algo salió mal" with "Reintentar".
     static func makeContainer() throws -> ModelContainer {
         try makeContainer(at: applicationSupport().appending(path: FileLayout.storeFileName))
     }

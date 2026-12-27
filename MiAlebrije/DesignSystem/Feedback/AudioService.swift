@@ -78,6 +78,14 @@ final class AudioService: SoundPlaying {
         _ = clip.play()
     }
 
+    /// Loads every sound effect ahead of time, so the first tap plays at once (PDF §5 Screen 1: "prepare
+    /// audio"). Missing files are skipped, as in ``play(_:)``.
+    func prepareEffects() {
+        for effect in SoundEffect.allCases where effectClips[effect] == nil {
+            effectClips[effect] = clip(named: effect.rawValue, fileExtension: SoundEffect.fileExtension)
+        }
+    }
+
     func startMusic(_ track: MusicTrack) {
         currentTrack = track
         updateMusic()
