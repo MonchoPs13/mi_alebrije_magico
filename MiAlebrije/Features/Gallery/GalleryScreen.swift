@@ -33,7 +33,9 @@ struct GalleryScreen: View {
         let profile = profiles.first
         VStack(spacing: Metrics.itemSpacing * 2) {
             header(profile)
+                .layoutPriority(1)
             title
+                .layoutPriority(1)
             if session.isGuest {
                 GuestBanner()
             }
@@ -41,6 +43,7 @@ struct GalleryScreen: View {
                 .frame(maxHeight: .infinity)
             bottomButtons
                 .homeIndicatorClearance()
+                .layoutPriority(1)
         }
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.top, Metrics.itemSpacing)

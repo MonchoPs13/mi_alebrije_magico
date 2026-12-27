@@ -44,6 +44,8 @@ struct GalleryGrid: View {
                     }
                 }
                 .padding(.vertical, Metrics.itemSpacing)
+                // Room for a selected tile to lift and grow without the scroll view cutting its ring.
+                .padding(.horizontal, Metrics.selectionRingWidth * 2)
             }
             .contentShape(Rectangle())
             .onTapGesture { selection.clear() }
@@ -62,21 +64,25 @@ struct GalleryGrid: View {
     }
 }
 
-/// "¡Aún no tienes alebrijes! Crea uno para verlo aquí", with the ghost painter over sparkles.
+/// "¡Aún no tienes alebrijes! Crea uno para verlo aquí", with the ghost painter over sparkles. The picture shrinks
+/// to whatever height is left, so the header and the pinned buttons always fit (iPhone SE).
 private struct EmptyGallery: View {
     var body: some View {
-        VStack(spacing: Metrics.itemSpacing * 2) {
+        VStack(spacing: Metrics.itemSpacing) {
             Spacer(minLength: 0)
             ZStack {
                 Sparkles()
                 GhostMascot()
-                    .frame(width: Metrics.pickerAvatarSize * 1.4, height: Metrics.pickerAvatarSize * 1.4)
+                    .aspectRatio(1, contentMode: .fit)
+                    .frame(maxWidth: Metrics.pickerAvatarSize * 1.4, maxHeight: Metrics.pickerAvatarSize * 1.4)
+                    .padding(Metrics.itemSpacing)
             }
-            .frame(height: Metrics.pickerAvatarSize * 2)
+            .frame(maxHeight: Metrics.pickerAvatarSize * 2)
             Text("gallery.empty")
                 .alebrijeFont(.body)
                 .foregroundStyle(Color.token(.crema))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("gallery.empty")
             Spacer(minLength: 0)
         }
