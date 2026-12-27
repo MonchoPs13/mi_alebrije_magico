@@ -2,7 +2,7 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — draft, waiting for approval
+- [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — approved 2026-12-27; built, waiting for the screenshot review
 - [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — done 2026-12-27
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
 - [`rendering`](#plan-rendering-m0--drawing-alebrijes) — done 2026-12-23
@@ -13,7 +13,7 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 # Plan: `builder` (M2) — the shared draft and Screen 4
 
-> **Status:** Draft, waiting for approval · **Spec:** [SPEC-builder.md](../SPEC-builder.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-27; B1–B6 built, waiting for the screenshot review · **Spec:** [SPEC-builder.md](../SPEC-builder.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 

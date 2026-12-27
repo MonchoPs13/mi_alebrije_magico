@@ -107,11 +107,19 @@ final class BuilderTests: XCTestCase {
         }
 
         step("Sorpresa changes the creature") {
-            let before = preview(in: app).label
-            app.buttons["builder.surprise"].tap()
-            let changed = XCTNSPredicateExpectation(
-                predicate: NSPredicate(format: "label != %@", before), object: preview(in: app))
-            XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 15), .completed, "Still \(before)")
+            // Sorpresa can land on the starting creature (1 in 7 with the placeholder catalog). Then nothing
+            // would be lost and leaving wouldn't ask (`hasUnsavedChanges` compares with the start), so the
+            // next step needs it to land elsewhere: roll again in that case.
+            let start = "cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón"
+            for _ in 0..<5 {
+                let before = preview(in: app).label
+                app.buttons["builder.surprise"].tap()
+                let changed = XCTNSPredicateExpectation(
+                    predicate: NSPredicate(format: "label != %@", before), object: preview(in: app))
+                XCTAssertEqual(XCTWaiter().wait(for: [changed], timeout: 15), .completed, "Still \(before)")
+                if !preview(in: app).label.contains(start) { break }
+            }
+            XCTAssertFalse(preview(in: app).label.contains(start), "Five rolls back to the start")
             attachScreenshot(of: app, named: "screen4-surprise")
         }
 
