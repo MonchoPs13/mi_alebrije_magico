@@ -5,23 +5,37 @@ import SwiftUI
 /// Screen 2, Perfil Mágico (PDF §5 Screen 2): "¡Crea tu perfil!" when there are no profiles, otherwise
 /// "¿Quién juega?" with a bubble per profile, most recently used first.
 ///
-/// For now State A has only its title and the guest link (PG5 adds the avatars, the name field and
-/// "¡A crear!"), and State B has the bubbles and the guest link (PG6 adds "+ Nuevo perfil" and "Papás").
+/// State A is ``CreateProfileForm``. For now State B has the bubbles and the guest link (PG6 adds
+/// "+ Nuevo perfil" and "Papás").
 struct ProfileScreen: View {
     @Query(Queries.profiles) private var profiles: [Profile]
     @Environment(AppSession.self) private var session
     @Environment(Library.self) private var library
     @Environment(\.horizontalSizeClass) private var sizeClass
+    /// The form that's up, once "+ Nuevo perfil" opened it or a profile was just created. Kept so the form stays
+    /// during the confetti, after the new profile already makes the list non-empty.
+    @State private var form: FormKind?
+
+    private enum FormKind {
+        case first, another
+    }
 
     var body: some View {
+        if let shown = form ?? (profiles.isEmpty ? .first : nil) {
+            CreateProfileForm(
+                context: shown == .first ? .firstProfile : .anotherProfile(back: { form = nil }),
+                onCreate: { form = shown })
+        } else {
+            picker
+        }
+    }
+
+    /// State B, "¿Quién juega?".
+    private var picker: some View {
         ScrollView {
             VStack(spacing: Metrics.itemSpacing * 2) {
-                if profiles.isEmpty {
-                    TitleBanner("profile.create.title", decorations: .calaveritas, identifier: "profile.title")
-                } else {
-                    TitleBanner("profile.pick.title", identifier: "profile.title")
-                    bubbles
-                }
+                TitleBanner("profile.pick.title", identifier: "profile.title")
+                bubbles
                 Button("profile.playAsGuest") { session.enterGuest() }
                     .alebrijeFont(.body)
                     .foregroundStyle(Color.token(.crema))

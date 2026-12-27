@@ -97,6 +97,42 @@
         }
       }
     },
+    "avatar.name.avatar_calaverita" : {
+      "comment" : "VoiceOver name of the calaverita avatar on Screen 2's avatar picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calaverita"
+          }
+        }
+      }
+    },
+    "avatar.name.avatar_cempasuchil" : {
+      "comment" : "VoiceOver name of the cempasúchil (marigold flower) avatar on Screen 2's avatar picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cempasúchil"
+          }
+        }
+      }
+    },
+    "avatar.name.avatar_xolo" : {
+      "comment" : "VoiceOver name of the xoloitzcuintle dog avatar on Screen 2's avatar picker.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xolo"
+          }
+        }
+      }
+    },
     "catalog.avatar_calaverita" : {
       "comment" : "Catalog name of `avatar_calaverita`, a profile avatar (PDF §5 Screen 2). VoiceOver reads it, and trays and pickers show it.",
       "extractionState" : "manual",
@@ -681,6 +717,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Anterior"
+          }
+        }
+      }
+    },
+    "profile.create.button" : {
+      "comment" : "Screen 2 State A main button: creates the profile with the chosen avatar and typed name (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡A crear!"
           }
         }
       }

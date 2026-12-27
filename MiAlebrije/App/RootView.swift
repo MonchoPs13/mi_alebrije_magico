@@ -46,7 +46,10 @@ struct RootView: View {
             }
         }
         .sheet(item: $router.sheet) { sheet in
-            ComingSoonScreen(sheet: sheet)
+            switch sheet {
+            case .createProfile: CreateProfileForm(context: .sheet)
+            case .parental: ComingSoonScreen(sheet: sheet)
+            }
         }
     }
 }

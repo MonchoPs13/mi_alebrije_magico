@@ -44,6 +44,10 @@ enum Metrics {
     static let pickerAvatarSize: CGFloat = 104
     /// The chosen avatar "grows to 1.2×" (§5 Screen 2).
     static let selectedAvatarScale: CGFloat = 1.2
+    /// Width of the marigold ring around a chosen avatar, and the gap inside it.
+    static let selectionRingWidth: CGFloat = 4
+    /// The avatar choices shrink to this share of ``pickerAvatarSize`` when three don't fit across (iPhone SE).
+    static let compactAvatarScale: CGFloat = 0.8
     /// Name fields: "cream pill, 64 pt tall" (§5 Screen 2).
     static let textFieldHeight: CGFloat = 64
     /// Height of the loading bar on Screen 1: "20 pt tall".

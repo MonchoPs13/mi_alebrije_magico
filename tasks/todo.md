@@ -30,7 +30,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Splash/{LoadingScreen,LoadingModel}.swift`, `MiAlebrije/App/…`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 1"; persistence doc's failure message updated
 
-- [ ] **PG5 — Screen 2 State A: ¡Crea tu perfil!**
+- [~] **PG5 — Screen 2 State A: ¡Crea tu perfil!** *(written 2026-12-27; waiting for its Mac run. As built: `ConfettiBurst` is a new design-system piece; `Router.dismissSheet()`; the form has three contexts: first profile, another profile, sheet)*
   - Acceptance: three avatars with one preselected at random (1.2×, marigold ring, selected trait); name field with the PDF keyboard rules and 12-character limit; "¡A crear!" shakes and shows "¡Escribe tu nombre!" when empty, shows `ProfileError.messageKey` for invalid or taken names, and on success creates, signs in, shows confetti and opens the empty gallery; "O jugar como invitado" → gallery in one tap; "← Atrás" only when profiles exist; the same form works as a sheet.
   - Verify (cloud Mac): `CreateProfileModelTests` (empty, blocked, taken "sofia" vs "Sofía", 13 characters, success signs in); UI steps from scenario `empty`: create "Luna" → gallery greets "¡Hola, Luna!"; guest in one tap; screenshots
   - Files: `F/Profiles/{ProfileScreen,CreateProfileForm,CreateProfileModel}.swift`, tests, `Localizable.xcstrings`

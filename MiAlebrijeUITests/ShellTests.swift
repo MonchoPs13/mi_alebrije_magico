@@ -24,6 +24,40 @@ final class ShellTests: XCTestCase {
     }
 
     @MainActor
+    func testCreateProfile() {
+        let app = launch(scenario: "empty")
+        XCTAssertTrue(app.staticTexts["profile.title"].waitForExistence(timeout: 30))
+        let chosen = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.avatar.'"))
+            .matching(NSPredicate(format: "isSelected == true"))
+        XCTAssertEqual(chosen.count, 1, "One avatar is preselected")
+        attachScreenshot(of: app, named: "screen2-create")
+
+        step("¡A crear! with no name asks for one") {
+            app.buttons["profile.create"].tap()
+            let message = app.staticTexts["profile.message"]
+            XCTAssertTrue(message.waitForExistence(timeout: 15))
+            XCTAssertEqual(message.label, "¡Escribe tu nombre!")
+            attachScreenshot(of: app, named: "screen2-empty-name")
+        }
+
+        step("Luna with the second avatar reaches her empty gallery") {
+            app.buttons["profile.avatar.1"].tap()
+            XCTAssertTrue(app.buttons["profile.avatar.1"].waitForSelection())
+            let field = app.textFields["profile.name"]
+            field.tap()
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 15))
+            field.typeText("Luna")
+            let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Luna"), object: field)
+            XCTAssertEqual(
+                XCTWaiter.wait(for: [typed], timeout: 10), .completed, "The field shows \(field.value ?? "")")
+            app.buttons["profile.create"].tap()
+            let hello = app.staticTexts["gallery.hello"]
+            XCTAssertTrue(hello.waitForExistence(timeout: 20))
+            XCTAssertEqual(hello.label, "¡Hola, Luna!")
+        }
+    }
+
+    @MainActor
     func testOneProfile() {
         let app = launch(scenario: "oneProfile")
         let title = app.staticTexts["profile.title"]
@@ -99,5 +133,14 @@ final class ShellTests: XCTestCase {
     @MainActor
     private func step(_ name: String, _ body: () -> Void) {
         XCTContext.runActivity(named: name) { _ in body() }
+    }
+}
+
+extension XCUIElement {
+    /// Waits until the element reads as selected.
+    @MainActor
+    fileprivate func waitForSelection(timeout: TimeInterval = 15) -> Bool {
+        let selected = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isSelected == true"), object: self)
+        return XCTWaiter().wait(for: [selected], timeout: timeout) == .completed
     }
 }

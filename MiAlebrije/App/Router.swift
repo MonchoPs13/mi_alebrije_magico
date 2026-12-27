@@ -80,6 +80,11 @@ final class Router {
         self.sheet = sheet
     }
 
+    /// Closes the open sheet.
+    func dismissSheet() {
+        sheet = nil
+    }
+
     /// Back to the gallery with no sheet, as when someone else starts playing.
     func reset() {
         navigation = NavigationModel()
