@@ -2,12 +2,63 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
+- [`decorator`](#plan-decorator-m3--screen-5-a-decorar) — draft, waiting for approval
 - [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — approved 2026-12-27; built, waiting for the screenshot review
 - [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — done 2026-12-27
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
 - [`rendering`](#plan-rendering-m0--drawing-alebrijes) — done 2026-12-23
 - [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
 - [`core-domain`](#plan-core-domain-m0--alebrijecore-package) — done 2026-12-04
+
+---
+
+# Plan: `decorator` (M3) — Screen 5, ¡A decorar!
+
+> **Status:** Draft, waiting for approval · **Spec:** [SPEC-decorator.md](../SPEC-decorator.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+
+## Approach
+
+Every edit already exists in the core, so the new logic is small: where a sticker sits on the screen versus on its part, which part is under a finger, and what a tap does for each tool. That goes first, on Linux. Then the screen is built in layers, each with its own Mac run:
+
+1. **Linux first (D1):** `Decorating/` in the core (`StickerCanvas`, `PartFinder`, `DecorationRules`) and the `region.<name>` strings rule in `make catalog-check`.
+2. **The shared tray (D2):** `PartCarousel` becomes `OptionTray` in `Features/Workshop/`. Screen 4's tests must pass unchanged; that's the proof nothing moved.
+3. **A Screen 5 you can walk through (D3) ⛳:** title, canvas, tools, the tray with its four kinds of items and the selected name, Deshacer, Borrar todo with its question, "Siguiente →" with the hint, "← Anterior". Taps don't paint yet. Checkpoint: the screen fits the iPhone SE and every way in and out works.
+4. **Painting (D4):** tap → region → fill, pattern or shine, with `PaintSplash`, sounds and haptics, and the canvas's decoration summary for VoiceOver and the UI tests.
+5. **Stickers (D5):** stickers as views over the canvas; tap to drop, drag from the tray, move, pinch, rotate, the trash, the limit message.
+6. **VoiceOver (D6):** region actions on the canvas, sticker actions, and the `decorated` debug scenario for the 60 fps manual step.
+7. **Finish (D7) ⛳:** "Editar" with decoration, "← Anterior" round trip, screenshots, docs, acceptance matrix, your screenshot review.
+
+### Dependency graph
+```mermaid
+graph LR
+  D1[D1 StickerCanvas, PartFinder, DecorationRules<br/>core, Linux] --> D4
+  D1 --> D5
+  D2[D2 OptionTray shared with Screen 4] --> D3[D3 Screen 5 frame, tools, tray ⛳]
+  D3 --> D4[D4 paint, patterns, shine]
+  D4 --> D5[D5 stickers and gestures]
+  D5 --> D6[D6 VoiceOver actions + decorated scenario]
+  D6 --> D7[D7 finish ⛳]
+```
+
+### Checkpoints
+| After | What must pass | What gets reviewed |
+|---|---|---|
+| **D3** | Cloud Mac: every test on both devices, Screen 4's included | Nothing yet; I check the iPhone SE screenshot fits |
+| **D7** | Cloud Mac: every test on both devices; Linux checks | **You** review the Screen 5 screenshots: each tool, a decorated creature, stickers, the trash, the clear question and the hint, on iPhone and iPad |
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Screen 5 has one more row than Screen 4 (the selected item's name) on the iPhone SE | Tools or the bottom bar pushed off-screen | The canvas is the only flexible part; checked on the SE screenshot at D3 |
+| Drag from the tray onto the canvas crosses two views (and the tray scrolls) | Drags start a scroll, or land in the wrong place | One named coordinate space for the whole screen; the tray drag starts only after a short hold or a mostly vertical move; the drop math is in the core |
+| Drag, pinch and rotate at once on small stickers | Fiddly on a real screen; simulators can't judge it | `SimultaneousGesture`s with the 56 pt minimum hit area around small stickers; a manual 🖐 step on a device |
+| Tapping regions in XCUITest needs real coordinates | Flaky UI steps | Tap points come from the placeholder art (as `MaskCache` tests do), and results are read from the canvas's accessibility value, not pixels |
+| 30 stickers plus shine at 60 fps on the oldest device | Jank | Stickers draw without per-frame work; shine already pauses off screen; the `decorated` scenario makes the manual check repeatable |
+| Apple silicon runners are often busy, and Intel is slow | Long waits, the 60-minute limit | Intel fallback per device; keep each UI test short and start from seeded scenarios |
+
+## Out of this plan
+Screen 6 and saving, final art and sound files, other poses (SPEC-decorator §1 "Out of scope").
 
 ---
 

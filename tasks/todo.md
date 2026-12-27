@@ -2,6 +2,51 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
+## `decorator` — planned (waiting for approval)
+
+Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-decorator-m3--screen-5-a-decorar). `Core/`, `CoreTests/` and `F/` as below.
+
+- [ ] **D1 — Stickers on the canvas, the part under a finger, tap rules (core, Linux)**
+  - Acceptance: `StickerCanvas` converts a sticker to its center, size and rotation on the canvas (De pie) and back, for every part, with the scale clamped to 0.5…2 and the part's own turn added; `PartFinder` returns the top part under a point using region masks, then line art, and `nil` off the creature; `DecorationRules` maps (tool, selection, region) to the right `DraftChange` ("Sin patrón" removes the pattern, shine toggles, the pattern color is the last paint), says whether a design has any decoration, and gives the tapped-sticker drop point (center of the body's line art, on the body). `make catalog-check` fails when a part lists a region without a `region.<name>` string.
+  - Verify: `make core-test && make core-coverage && make lint && make catalog-check`
+  - Files: `Core/Decorating/{StickerCanvas,PartFinder,DecorationRules}.swift`, `CoreTests/Decorating/*`, the catalog lint, `Localizable.xcstrings` (region names)
+  - Docs: `docs/modules/core-domain.md` (`Decorating/`)
+
+- [ ] **D2 — The shared option tray**
+  - Acceptance: `OptionTray` in `F/Workshop/` holds the tray, arrows, paging, snapping and scroll-to-selection, with the card supplied by the caller; `PartCarousel` is a thin use of it; Screen 4 looks and behaves the same.
+  - Verify (cloud Mac): every `BuilderTests` UI test and unit test unchanged and passing
+  - Files: `F/Workshop/OptionTray.swift`, `F/Builder/PartCarousel.swift`
+  - Docs: `docs/modules/builder.md` (the tray moved)
+
+- [ ] **D3 — Screen 5 frame, tools and tray** · ⛳ checkpoint (Screen 5 opens, fits and closes)
+  - Acceptance: `DecoratorScreen` in `WorkshopFrame`: "¡A decorar!" with papel picado; the canvas (De pie, no breathing, stickers off in `AlebrijeView`) with Deshacer and Borrar todo in its top-right corner, dimmed when they can't act; the tray showing paint pots, "Sin patrón" and patterns in the pattern color, shines drawn by `Shine`, or stickers, 3 a page on iPhone and 6 on iPad, with the selected item's name under it; four tools (Pintar default, Patrones, Brillo, Flores) that all fit on the iPhone SE; Borrar todo asks "¿Borrar toda la decoración?" ("Sí, borrar" clears and can be undone, "No" keeps); "Siguiente →" shows the hint once when nothing is decorated, then → `.ofrenda` placeholder; "← Anterior" → Screen 4. `DecoratorModel` keeps the tool and each tool's selection. `RootView` shows the screen for `.decorator`.
+  - Verify (cloud Mac): `DecoratorTests` unit (defaults, selections per tool, pattern color, hint rule); UI: Crear → Siguiente → Screen 5 with all four tools hittable; each tool's tray; the hint then the placeholder; "← Anterior" → Screen 4; screenshots on both devices
+  - Files: `F/Decorator/{DecoratorScreen,DecoratorModel,DecoratorTray}.swift`, `MiAlebrije/App/RootView.swift`, `MiAlebrijeTests/Features/DecoratorTests.swift`, `MiAlebrijeUITests/DecoratorTests.swift`, `Localizable.xcstrings`
+
+- [ ] **D4 — Paint, patterns and shine**
+  - Acceptance: a tap on the canvas finds the region (`RegionHitTester`, masks prepared on appear) and applies the active tool through `AlebrijeDraft.apply`: Pintar fills with `PaintSplash` (0.4 s, a fade with Reduce Motion), `splash` and a light haptic; Patrones draws or removes the pattern with `splash`; Brillo toggles the shine with `sparkle`; empty space, outlines and Flores do nothing. The canvas's accessibility value summarizes the decoration. Deshacer undoes each kind.
+  - Verify (cloud Mac): UI: paint the body's belly → the summary counts it; Deshacer → back; a pattern and a shine on a region; screenshots
+  - Files: `F/Decorator/{DecoratorCanvas,DecoratorScreen}.swift`, `MiAlebrije/DesignSystem/Components/PaintSplash.swift`, `MiAlebrijeUITests/DecoratorTests.swift`
+  - Docs: `docs/modules/design-system.md` (`PaintSplash` row)
+
+- [ ] **D5 — Stickers**
+  - Acceptance: stickers are drawn as views over the canvas (`StickerCanvas`); tapping a tray sticker drops it on the body; dragging one from the tray lands it on the part under its center, or flies it back when dropped off the creature; a placed sticker moves, pinches (0.5×–2×) and turns at once, and becomes one `updateSticker` when the fingers lift, moving to the part under its new center or back if off the creature; while it's dragged a trash can shows at the canvas's bottom-left and removes it on drop; at 30 stickers the ghost says "¡Ya no caben más flores!" for 3 s. `stamp` and a light haptic on placing; `pop` on the trash and on Deshacer.
+  - Verify (cloud Mac): UI: tap a sticker → it's on the body; drag it to the trash → gone; pinch and rotate it; Deshacer brings it back; screenshots including the trash
+  - Files: `F/Decorator/{StickerView,StickerTrash,DecoratorCanvas,DecoratorScreen}.swift`, `MiAlebrijeUITests/DecoratorTests.swift`, `Localizable.xcstrings`
+
+- [ ] **D6 — VoiceOver actions and the `decorated` scenario**
+  - Acceptance: tray items read their names ("Pintura rosa mexicano"); the canvas offers one custom action per region for the active tool ("Pintar cabeza, hocico"); each placed sticker is an element ("Calaverita en el cuerpo") with Agrandar, Achicar, Girar and Quitar; `-UITestScenario decorated` opens Screen 5 with 30 stickers and every region shining.
+  - Verify (cloud Mac): unit tests for the action lists; UI: the `decorated` scenario opens with 30 stickers and adding one shows the limit message
+  - Files: `F/Decorator/*`, `MiAlebrije/App/` (scenario), `MiAlebrijeTests/Features/DecoratorTests.swift`, `MiAlebrijeUITests/DecoratorTests.swift`
+
+- [ ] **D7 — Finish** · ⛳ checkpoint (module done)
+  - Acceptance: "Editar" on Pancho opens Screen 5 (via Siguiente) with his pink belly; "← Anterior" to Screen 4 and back keeps the decoration of unchanged parts; every SPEC-decorator §8 criterion met.
+  - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
+  - Files: `MiAlebrijeUITests/DecoratorTests.swift`, docs below
+  - Docs: new `docs/modules/decorator.md`; acceptance-matrix rows for Screen 5 (manual steps for 60 fps and gesture feel); glossary (tool, tray, canvas); `docs/README.md`; overview; root `README.md` (Spanish)
+
+---
+
 ## `builder` — built, waiting for your screenshot review (approved 2026-12-27)
 
 Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builder-m2--the-shared-draft-and-screen-4). `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `F/` means `MiAlebrije/Features/`.
