@@ -98,7 +98,8 @@ struct GalleryScreen: View {
         let path = alebrije.thumbnailPath
         selection.clear()
         Task {
-            do {
+            // Spelled out: inside a closure the error would otherwise be `any Error`.
+            do throws(StorageError) {
                 try await library.delete(alebrije)
                 thumbnails.remove(path)
             } catch {
