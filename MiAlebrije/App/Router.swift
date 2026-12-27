@@ -1,4 +1,5 @@
 import AlebrijeCore
+import Foundation
 import Observation
 
 /// Where the child is above Mi Galería, and which sheet is open (PDF §4, §8 "Navigation").
