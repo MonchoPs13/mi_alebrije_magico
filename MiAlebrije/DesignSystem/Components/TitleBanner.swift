@@ -81,11 +81,14 @@ private struct OutlinedTitle: View {
         }
     }
 
+    /// One line, shrinking to 60% (about 26 pt from the 44 pt display size, well above the 17 pt minimum)
+    /// rather than wrapping. A two-line title took a quarter of the iPhone SE's height on Screen 4.
     private var text: some View {
         Text(titleKey)
             .alebrijeFont(.display)
             .multilineTextAlignment(.center)
-            .minimumScaleFactor(0.7)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
     }
 }
 
