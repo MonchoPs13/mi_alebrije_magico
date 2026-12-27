@@ -237,6 +237,7 @@ The app talks to the child in three ways (PDF §3 "Copy rules": at most 8 words,
 | `GhostTip(_:identifier:)` | The ghost mascot (72 pt) beside a cream speech bubble with navy body text | Hints and friendly errors: "¡Escribe tu nombre!", "¡Ya no caben más flores!", empty states |
 | `FactCard(textKey:)` | A deep-navy card with a marigold border, "¿Sabías que…?" in marigold and the fact in cream | Screens 1, 3 and 6 |
 | `ConfettiBurst()` | 1.5 s of falling confetti in the papel picado colors; ignores touches, hidden from VoiceOver, nothing with Reduce Motion. Added by profiles-gallery PG5 | A new profile (Screen 2); later a saved alebrije |
+| `SparklePoof()` | 0.4 s puff of marigold and cream sparkles flying out from the middle, with a fading ring; ignores touches, hidden from VoiceOver, nothing with Reduce Motion. Give it a new `.id` to replay it. Added by builder B4 | A part swapped on Screen 4; later a sticker placed |
 | `ToastCenter` + `.toastOverlay()` | A cream card at the top with a green check, the message, and an optional small blue button | "¡Guardado!", "¡Foto guardada!" + "Ver Mis fotos" |
 
 ```swift

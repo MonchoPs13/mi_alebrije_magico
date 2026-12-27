@@ -133,6 +133,42 @@
         }
       }
     },
+    "builder.nextPage" : {
+      "comment" : "Screen 4 carousel: VoiceOver label of the right arrow, which shows more options.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más"
+          }
+        }
+      }
+    },
+    "builder.noWings" : {
+      "comment" : "Screen 4 carousel: the last wings option, no wings (PDF §5 Screen 4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin alas"
+          }
+        }
+      }
+    },
+    "builder.previousPage" : {
+      "comment" : "Screen 4 carousel: VoiceOver label of the left arrow, which shows the previous options.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anteriores"
+          }
+        }
+      }
+    },
     "builder.title" : {
       "comment" : "Screen 4 title (PDF §5 Screen 4).",
       "extractionState" : "manual",
