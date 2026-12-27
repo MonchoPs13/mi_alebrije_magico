@@ -58,6 +58,36 @@ struct AlphaMaskTests {
     func standardSize() {
         #expect(AlphaMask.standardSize == 256)
     }
+
+    @Test("Visible bounds hold every pixel above the threshold, as fractions, y down")
+    func boundsOfDrawnPixels() throws {
+        // 4 × 4, with something drawn in columns 1–2 of rows 2–3, and a faint pixel at the top left.
+        var alphas = [UInt8](repeating: 0, count: 16)
+        alphas[0] = 10
+        for row in 2...3 {
+            for column in 1...2 { alphas[row * 4 + column] = 255 }
+        }
+        let mask = try #require(AlphaMask(width: 4, height: 4, alphas: alphas))
+        let bounds = try #require(mask.visibleBounds())
+        #expect(bounds == MaskBounds(minX: 0.25, minY: 0.5, maxX: 0.75, maxY: 1))
+        #expect(bounds.width == 0.5 && bounds.height == 0.5)
+        #expect(bounds.midX == 0.5 && bounds.midY == 0.75)
+        #expect(mask.visibleBounds(threshold: 0.01) == MaskBounds(minX: 0, minY: 0, maxX: 0.75, maxY: 1))
+    }
+
+    @Test("An empty mask has no visible bounds")
+    func noBoundsWhenEmpty() throws {
+        let mask = try #require(AlphaMask(width: 2, height: 2, alphas: [0, 0, 0, 0]))
+        #expect(mask.visibleBounds() == nil)
+    }
+
+    @Test("Zoom fills the square with the longer side, within limits")
+    func zoomToFill() {
+        #expect(MaskBounds(minX: 0.25, minY: 0.25, maxX: 0.75, maxY: 0.5).zoom(toFill: 0.75, maximum: 4) == 1.5)
+        #expect(MaskBounds(minX: 0.45, minY: 0.45, maxX: 0.55, maxY: 0.5).zoom(toFill: 0.8, maximum: 4) == 4)
+        #expect(MaskBounds(minX: 0, minY: 0, maxX: 1, maxY: 1).zoom(toFill: 0.8, maximum: 4) == 1)
+        #expect(MaskBounds(minX: 0.5, minY: 0.5, maxX: 0.5, maxY: 0.5).zoom(toFill: 0.8, maximum: 4) == 1)
+    }
 }
 
 extension AlphaMask {
@@ -98,4 +128,5 @@ struct TestRect {
     func insetBy(_ amount: Double) -> TestRect {
         TestRect(minX: minX + amount, minY: minY + amount, maxX: maxX - amount, maxY: maxY - amount)
     }
+
 }

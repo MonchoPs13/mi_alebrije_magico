@@ -36,7 +36,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Workshop | `Workshop/` | `CarouselPaging` (Screen 4's options carousel) | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
-| Hit-testing | `Rendering/` | `AlphaMask`, `MaskLayer`, `RegionHitTester`; documented in the [rendering module](rendering.md#hit-testing) | ✅ |
+| Hit-testing | `Rendering/` | `AlphaMask` (also `visibleBounds()` and `MaskBounds`, for the Screen 4 cards), `MaskLayer`, `RegionHitTester`; documented in the [rendering module](rendering.md#hit-testing) | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
 | Tool | `Sources/catalog-lint/` | `catalog-lint` command (not part of the library) | ✅ |
 

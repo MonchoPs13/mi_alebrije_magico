@@ -81,6 +81,8 @@ struct GalleryScreen: View {
                 onPlay: { _ = router.play(.alebrije(id)) },
                 onEdit: {
                     session.startEditing(id, config: selected.config, catalog: catalog)
+                    // Coming back from the workshop shows the gallery's own buttons, not a stale action bar.
+                    selection.clear()
                     router.openWorkshop()
                 },
                 onDelete: { pendingDelete = selected },

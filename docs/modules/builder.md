@@ -13,7 +13,7 @@ The module also owns what the three workshop screens share: the **draft** they a
 
 | Area | Where | Main types | Status |
 |---|---|---|---|
-| Sorpresa and carousel rules | core `Editing/`, `Workshop/` | `PartSelection.surprise(from:current:using:)`, `PartSelection(_:)`, `CarouselPaging` | ✅ B1 |
+| Sorpresa and carousel rules | core `Editing/`, `Workshop/`, `Rendering/` | `PartSelection.surprise(from:current:using:)`, `PartSelection(_:)`, `CarouselPaging`, `AlphaMask.visibleBounds()`, `MaskBounds` | ✅ B1, B4 |
 | The draft | `Features/Builder/AlebrijeDraft.swift`, `App/AppSession.swift` | `AlebrijeDraft`; `AppSession.draft`, `startNewDraft(catalog:)`, `startEditing(_:config:catalog:)`, `discardDraft()` | ✅ B2 |
 | Workshop frame | `Features/Workshop/WorkshopFrame.swift` | `WorkshopFrame` | ✅ B3 |
 | Screen 4 | `Features/Builder/` | `BuilderScreen`, `PartCarousel`, `PartOption` | ✅ B4, B5 |
@@ -79,10 +79,12 @@ Everything but the preview has `layoutPriority(1)`, so on the iPhone SE the prev
 
 - **Layout:** a horizontal `ScrollView` of cards, each `containerRelativeFrame(.horizontal, count: visibleCount, spacing:)`, with `scrollTargetBehavior(.viewAligned)` so it snaps. `visibleCount` is 3 in compact width (iPhone) and 5 in regular (iPad).
 - **Position:** `scrollPosition(id:anchor: .leading)` binds the index of the first visible option, the **start**. The core's `CarouselPaging` says where an arrow goes (one page, never leaving the tray half empty) and when it's dimmed (disabled). A swipe can stop between pages; the arrows work from there.
-- **Following the selection:** when the category changes, the carousel jumps to the page with the selected part (`start(showing:)`); when the selected part changes and is off-screen (after Sorpresa), it scrolls there.
+- **One carousel per category:** `BuilderScreen` gives it `.id(category)`, so a new category gets a fresh carousel that opens on the page with the selected part (`start(showing:)`). Cards are keyed by position for scrolling; without the `.id`, a new category's cards kept the old category's parts. When the selected part changes and is off-screen (after Sorpresa), it scrolls there.
+- **Height:** a horizontal `ScrollView` takes all the height it's offered, so it's `.fixedSize(horizontal: false, vertical: true)`; otherwise the tray swallowed the preview.
 - **Cards:** the part alone, drawn live by `PartView` in white (no styles, standing pose, no shine animation), with its name (`catalog.<id>`) under it. "Sin alas" shows a crossed circle. The selected card has a marigold ring, a check mark and the selected trait. Each card is one button for VoiceOver, named after the part.
+- **Zoom:** parts are drawn on the shared artboard, so a part alone sits where it would on the body and is small. `ZoomedPart` finds the box around the part's line art (`AlphaMask.visibleBounds()`, core, from `MaskCache`), draws the part `MaskBounds.zoom(toFill: 0.85, maximum: 4)` times larger and moves the box's center to the card's center, then clips. It draws at the larger size, so the lines stay sharp.
 
-Parts are drawn on the shared artboard, so a part alone sits where it would on the body and fills only part of its card. The catalog also has a `thumb_<id>` image for every part, which the illustrators deliver framed for exactly this use; switching the cards to those images is a change in `PartOptionCard.drawing` only.
+The catalog also has a `thumb_<id>` image for every part, which the illustrators deliver framed for this use; switching the cards to those images is a change in `PartOptionCard.drawing` only.
 
 ## 5. Extension points
 
@@ -108,7 +110,7 @@ Parts are drawn on the shared artboard, so a part alone sits where it would on t
 
 | Area | Where | What |
 |---|---|---|
-| Sorpresa and paging (core) | `AlebrijeCoreTests/Editing/EditingTests.swift`, `Workshop/CarouselPagingTests.swift` | Sorpresa always changes something over 200 draws and gives up after 10 when it can't; a selection reads an alebrije's parts; arrows move a page and stop with the tray full, dimmed at the ends, the selected option's page for 3 and 5, few or no options, odd inputs |
+| Sorpresa, paging and zoom (core) | `AlebrijeCoreTests/Editing/EditingTests.swift`, `Workshop/CarouselPagingTests.swift`, `Rendering/AlphaMaskTests.swift` | Visible bounds of a mask (threshold, empty mask) and the zoom that fills a square within limits; Sorpresa always changes something over 200 draws and gives up after 10 when it can't; a selection reads an alebrije's parts; arrows move a page and stop with the tray full, dimmed at the ends, the selected option's page for 3 and 5, few or no options, odd inputs |
 | The draft | `MiAlebrijeTests/Features/BuilderTests.swift` (Mac) | A new draft has the defaults and needs saving; edits follow the core's rules; saving records the ID; editing loads the saved design with nothing unsaved; an unknown part is repaired without counting as a change; "+ Crear Alebrije" and "Editar" replace the draft; "Sí, salir" and "Salir" drop it |
 | Workshop frame | `MiAlebrijeUITests/BuilderTests.swift` › `testWorkshopFrame` | "+ Crear Alebrije" opens a complete creature with no "Anterior"; the edge swipe stays; "Siguiente →" opens Screen 5's placeholder; "🏠 Galería" with nothing unsaved leaves without asking |
 | Screen 4 | `BuilderTests` › `testSwapParts` | Cabeza active and the draft's head selected; arrows dimmed with two heads; swapping head and body changes the preview; "Sin alas"; Cola; Sorpresa changes the creature; the exit question ("Seguir creando" stays, "Sí, salir" leaves); the next draft starts fresh; screenshots of each step |

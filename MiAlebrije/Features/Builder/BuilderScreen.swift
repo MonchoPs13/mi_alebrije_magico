@@ -55,6 +55,7 @@ struct BuilderScreen: View {
                         visibleCount: sizeClass == .regular ? 5 : 3,
                         onPick: { id in swap(category, to: id, in: draft) }
                     )
+                    .id(category)
                     .layoutPriority(1)
                     categoryButtons
                         .layoutPriority(1)

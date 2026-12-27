@@ -30,7 +30,9 @@ struct PartOption: Identifiable, Hashable {
 /// }
 /// ```
 ///
-/// When the category or the selected part changes, it scrolls to the page with the selected part.
+/// It opens on the page with the selected part, and scrolls there again when the selected part changes off
+/// screen (after Sorpresa). Give it `.id(slot)` so a new category gets a fresh carousel: its cards are keyed by
+/// position for scrolling, and would otherwise keep the old category's parts.
 struct PartCarousel: View {
     private let slot: PartSlot
     private let options: [PartOption]
@@ -92,6 +94,8 @@ struct PartCarousel: View {
                 }
                 .scrollTargetLayout()
             }
+            // A horizontal scroll view takes all the height it's offered; keep it to the cards' height.
+            .fixedSize(horizontal: false, vertical: true)
             .scrollIndicators(.hidden)
             .scrollTargetBehavior(.viewAligned)
             .scrollPosition(id: $start, anchor: .leading)
@@ -109,9 +113,6 @@ struct PartCarousel: View {
                 .fill(Color.token(.bgNightDeep))
         )
         .onAppear { start = paging.start(showing: selectedIndex) }
-        .onChange(of: slot) {
-            start = paging.start(showing: selectedIndex)
-        }
         .onChange(of: selectedID) {
             // Sorpresa can pick a part on another page: bring it into view.
             if !paging.isVisible(selectedIndex, from: start ?? 0) {
@@ -198,12 +199,11 @@ private struct PartOptionCard: View {
         return LocalizedStringKey(part.nameKey)
     }
 
-    /// The part alone, white, on its artboard; the body in its standing pose. "Sin alas" is crossed-out wings.
+    /// The part alone, white, zoomed to fill the card; the body in its standing pose. "Sin alas" is a crossed
+    /// circle.
     @ViewBuilder private var drawing: some View {
         if let id = option.partID, let part = catalog.part(id) {
-            PartView(
-                part: part, pose: .standing, styles: [:], stickers: [], bodyPart: catalog.defaultPart(for: .body),
-                catalog: catalog, animated: false)
+            ZoomedPart(part: part, catalog: catalog)
         } else {
             Image(systemName: "xmark.circle")
                 .resizable()
@@ -212,5 +212,37 @@ private struct PartOptionCard: View {
                 .padding(Metrics.itemSpacing)
                 .accessibilityHidden(true)
         }
+    }
+}
+
+/// One part drawn live by `PartView`, enlarged so the part fills its square. Parts sit somewhere on the shared
+/// artboard, so drawn as they are a head is a small shape in one corner. The box around the part comes from its
+/// line-art mask (`MaskCache`), and the part is drawn at the larger size (not scaled up afterwards), so it stays
+/// sharp.
+private struct ZoomedPart: View {
+    let part: PartDefinition
+    let catalog: Catalog
+
+    /// The share of the square the part's longer side takes.
+    private static let fill = 0.85
+    /// The most a part is enlarged.
+    private static let maximumZoom = 4.0
+
+    var body: some View {
+        let bounds = MaskCache.shared.mask(asset: part.asset(for: .standing), layer: .lineArt)?.visibleBounds()
+        let zoom = CGFloat(bounds?.zoom(toFill: Self.fill, maximum: Self.maximumZoom) ?? 1)
+        let midX = CGFloat(bounds?.midX ?? 0.5)
+        let midY = CGFloat(bounds?.midY ?? 0.5)
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            let drawn = side * zoom
+            PartView(
+                part: part, pose: .standing, styles: [:], stickers: [], bodyPart: catalog.defaultPart(for: .body),
+                catalog: catalog, animated: false
+            )
+            .frame(width: drawn, height: drawn)
+            .offset(x: side / 2 - midX * drawn, y: side / 2 - midY * drawn)
+        }
+        .clipped()
     }
 }

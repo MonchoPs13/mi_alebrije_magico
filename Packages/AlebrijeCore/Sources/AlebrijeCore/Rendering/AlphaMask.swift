@@ -60,4 +60,76 @@ public struct AlphaMask: Hashable, Sendable {
         let row = min(Int((point.y * Double(height)).rounded(.down)), height - 1)
         return (column, row)
     }
+
+    /// The smallest box holding every pixel whose alpha is above `threshold`, as fractions of the artboard
+    /// (y down). Screen 4's carousel uses it to zoom a part, which sits somewhere on the shared artboard, so it
+    /// fills its card.
+    /// - Parameter threshold: Alpha (0…1) a pixel must be above to count. Low by default, so faint
+    ///   anti-aliased edges still count.
+    /// - Returns: The box, or `nil` when no pixel is above the threshold.
+    public func visibleBounds(threshold: Double = 0.1) -> MaskBounds? {
+        let cutoff = UInt8(max(0, min(255, (threshold * 255).rounded(.down))))
+        var minColumn = width
+        var maxColumn = -1
+        var minRow = height
+        var maxRow = -1
+        for row in 0..<height {
+            for column in 0..<width where alphas[row * width + column] > cutoff {
+                minColumn = min(minColumn, column)
+                maxColumn = max(maxColumn, column)
+                minRow = min(minRow, row)
+                maxRow = max(maxRow, row)
+            }
+        }
+        guard maxColumn >= 0 else { return nil }
+        return MaskBounds(
+            minX: Double(minColumn) / Double(width), minY: Double(minRow) / Double(height),
+            maxX: Double(maxColumn + 1) / Double(width), maxY: Double(maxRow + 1) / Double(height))
+    }
+}
+
+/// A box on the artboard, as fractions from 0 to 1 (y down), such as the part of a mask that has something drawn.
+public struct MaskBounds: Hashable, Sendable {
+    /// Left edge.
+    public let minX: Double
+    /// Top edge.
+    public let minY: Double
+    /// Right edge.
+    public let maxX: Double
+    /// Bottom edge.
+    public let maxY: Double
+
+    /// Creates a box.
+    /// - Parameters:
+    ///   - minX: Left edge.
+    ///   - minY: Top edge.
+    ///   - maxX: Right edge.
+    ///   - maxY: Bottom edge.
+    public init(minX: Double, minY: Double, maxX: Double, maxY: Double) {
+        self.minX = minX
+        self.minY = minY
+        self.maxX = maxX
+        self.maxY = maxY
+    }
+
+    /// Width.
+    public var width: Double { maxX - minX }
+    /// Height.
+    public var height: Double { maxY - minY }
+    /// Horizontal center.
+    public var midX: Double { (minX + maxX) / 2 }
+    /// Vertical center.
+    public var midY: Double { (minY + maxY) / 2 }
+
+    /// How much to enlarge the artboard so this box fills `fill` of a square of the same size, at most
+    /// `maximum` times.
+    /// - Parameters:
+    ///   - fill: The share of the square the box's longer side should take, such as 0.85.
+    ///   - maximum: The largest zoom, so a tiny part isn't blown up.
+    /// - Returns: The zoom, at least 1.
+    public func zoom(toFill fill: Double, maximum: Double) -> Double {
+        let longest = max(width, height)
+        guard longest > 0 else { return 1 }
+        return max(1, min(maximum, fill / longest))
+    }
 }
