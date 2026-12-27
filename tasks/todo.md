@@ -12,7 +12,7 @@ Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builde
   - Files: `Core/Editing/AlebrijeConfig+Edits.swift`, `Core/Workshop/CarouselPaging.swift`, `CoreTests/Editing/EditingTests.swift`, `CoreTests/Workshop/CarouselPagingTests.swift`
   - Docs: `docs/modules/core-domain.md` (the two additions)
 
-- [ ] **B2 — `AlebrijeDraft`, its lifetime and the gallery wiring**
+- [~] **B2 — `AlebrijeDraft`, its lifetime and the gallery wiring** *(written 2026-12-27; waiting for its Mac run. As built: `startEditing` takes the ID and the design rather than the SwiftData object, so the session never holds a model; the gallery has no "Editar" UI step yet, B6 adds it)*
   - Acceptance: `AlebrijeDraft` wraps `DraftState` (config, alebrijeID, hasUnsavedChanges, needsSave, canUndo, apply, undo, markSaved). `AppSession.startNewDraft(catalog:)` gives the default parts; `startEditing(_:catalog:)` loads the saved design resolved against the catalog, with no unsaved changes; `discardDraft()`, `signOut()` and the gallery appearing clear it. "+ Crear Alebrije" and "Editar" start the draft, then `openWorkshop()`. `Router.edit(_:)` and `editingAlebrijeID` are gone.
   - Verify (cloud Mac): `BuilderTests` (draft forwards and publishes; new and editing drafts; an unknown part is repaired without counting as a change; the three ways the draft is cleared); `RouterTests` updated; UI `testGallery` "Editar" step still opens Screen 4's placeholder
   - Files: `F/Builder/AlebrijeDraft.swift`, `MiAlebrije/App/{AppSession,Router}.swift`, `F/Gallery/GalleryScreen.swift`, `MiAlebrijeTests/Features/BuilderTests.swift`, `MiAlebrijeTests/App/ShellTests.swift`

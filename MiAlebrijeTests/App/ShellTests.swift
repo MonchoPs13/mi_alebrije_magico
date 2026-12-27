@@ -75,21 +75,6 @@ struct RouterTests {
         router.dismissSheet()
         #expect(router.sheet == nil)
     }
-
-    @Test("Editar opens the workshop on that alebrije; a new one or a reset forgets it")
-    func edit() {
-        let router = Router()
-        let id = UUID()
-        router.edit(id)
-        #expect(router.path == [.builder])
-        #expect(router.editingAlebrijeID == id)
-        router.goToGallery()
-        router.openWorkshop()
-        #expect(router.editingAlebrijeID == nil)
-        router.edit(id)
-        router.reset()
-        #expect(router.editingAlebrijeID == nil)
-    }
 }
 
 @Suite("Test scenarios")

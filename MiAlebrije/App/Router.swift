@@ -9,7 +9,7 @@ import Observation
 /// the path. The gallery's `NavigationStack` binds to `path`.
 ///
 /// ```swift
-/// router.openWorkshop()          // "+ Crear Alebrije", "Editar"
+/// router.openWorkshop()          // "+ Crear Alebrije", "Editar" (after starting the draft)
 /// router.play(.alebrije(id))     // "¡A Jugar!" from the gallery
 /// router.present(.parental)      // "Papás"
 /// ```
@@ -32,8 +32,6 @@ final class Router {
 
     /// The open sheet, if any.
     var sheet: Sheet?
-    /// The saved alebrije "Editar" opened the workshop on; `nil` for a new one.
-    private(set) var editingAlebrijeID: UUID?
 
     /// The screens above the gallery, for the `NavigationStack`. Setting it only steps back: that is how the
     /// system reports a back swipe. Screens never push through it.
@@ -49,18 +47,9 @@ final class Router {
     /// Starts at the gallery with no sheet.
     init() {}
 
-    /// Opens Screen 4 on top of the gallery ("+ Crear Alebrije", "Editar").
+    /// Opens Screen 4 on top of the gallery ("+ Crear Alebrije", "Editar"). Start the session's draft first.
     func openWorkshop() {
-        editingAlebrijeID = nil
         navigation.openWorkshop()
-    }
-
-    /// "Editar" in the gallery: opens the workshop on a saved alebrije. The builder reads ``editingAlebrijeID``
-    /// to load it.
-    /// - Parameter id: The alebrije.
-    func edit(_ id: UUID) {
-        navigation.openWorkshop()
-        editingAlebrijeID = id
     }
 
     /// Opens Mis fotos (Screen 8).
@@ -100,7 +89,6 @@ final class Router {
     /// Back to the gallery with no sheet, as when someone else starts playing.
     func reset() {
         navigation = NavigationModel()
-        editingAlebrijeID = nil
         sheet = nil
     }
 }

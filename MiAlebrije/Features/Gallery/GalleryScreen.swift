@@ -20,6 +20,7 @@ struct GalleryScreen: View {
     @State private var pendingDelete: Alebrije?
     @Environment(Library.self) private var library
     @Environment(ThumbnailCache.self) private var thumbnails
+    @Environment(\.catalog) private var catalog
 
     /// Creates the gallery.
     /// - Parameter profileID: The active profile, or `nil` for a guest.
@@ -58,6 +59,8 @@ struct GalleryScreen: View {
             // The tile of the alebrije just saved pulses once, then the session forgets it.
             pulseID = session.lastSavedAlebrijeID
             session.lastSavedAlebrijeID = nil
+            // Back in the gallery means out of the workshop: a leftover draft is dropped (SPEC-builder §2.1).
+            session.discardDraft()
         }
         .onChange(of: alebrijes.map(\.id)) { _, ids in
             selection.keep(onlyAmong: ids)
@@ -76,12 +79,16 @@ struct GalleryScreen: View {
         if let id = selection.selectedID, let selected = alebrijes.first(where: { $0.id == id }) {
             ActionBar(
                 onPlay: { _ = router.play(.alebrije(id)) },
-                onEdit: { router.edit(id) },
+                onEdit: {
+                    session.startEditing(id, config: selected.config, catalog: catalog)
+                    router.openWorkshop()
+                },
                 onDelete: { pendingDelete = selected },
                 onClose: { selection.clear() })
         } else {
             VStack(spacing: Metrics.itemSpacing) {
                 BigButton("gallery.create", icon: "plus", meaning: .advance, identifier: "gallery.create") {
+                    session.startNewDraft(catalog: catalog)
                     router.openWorkshop()
                 }
                 BigButton("nav.photos", icon: "photo.on.rectangle", meaning: .photos, identifier: "gallery.photos") {

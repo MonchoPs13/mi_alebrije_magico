@@ -1,3 +1,4 @@
+import AlebrijeCore
 import Foundation
 import Observation
 import os
@@ -14,6 +15,8 @@ import os
 /// ```
 ///
 /// It keeps the profile's ID, not the SwiftData object, so a deleted profile can't be left half alive here.
+///
+/// It also holds the workshop's draft (``draft``), so the draft ends with the session.
 @MainActor
 @Observable
 final class AppSession {
@@ -31,6 +34,9 @@ final class AppSession {
     /// The alebrije saved last, whose gallery tile pulses once when the gallery appears (PDF §5 Screen 3).
     /// The workshop sets it when it saves; the gallery clears it after the pulse.
     var lastSavedAlebrijeID: UUID?
+
+    /// The alebrije being built or edited in the workshop (Screens 4–6), or `nil` outside it.
+    private(set) var draft: AlebrijeDraft?
 
     /// The active profile's ID, or `nil` for a guest or nobody.
     var profileID: UUID? {
@@ -65,10 +71,31 @@ final class AppSession {
         player = .guest
     }
 
-    /// Nobody plays any more ("Salir", PDF §5 Screen 3).
+    /// Nobody plays any more ("Salir", PDF §5 Screen 3). Any draft is dropped.
     func signOut() {
         player = nil
         lastSavedAlebrijeID = nil
+        draft = nil
+    }
+
+    /// "+ Crear Alebrije": starts a new draft with the default parts, replacing any other.
+    /// - Parameter catalog: Where the default parts come from.
+    func startNewDraft(catalog: Catalog) {
+        draft = AlebrijeDraft(newFrom: catalog)
+    }
+
+    /// "Editar": starts a draft on a saved alebrije, replacing any other.
+    /// - Parameters:
+    ///   - id: The alebrije's ID.
+    ///   - config: Its saved design.
+    ///   - catalog: The catalog to resolve the design against.
+    func startEditing(_ id: UUID, config: AlebrijeConfig, catalog: Catalog) {
+        draft = AlebrijeDraft(editing: id, config: config, catalog: catalog)
+    }
+
+    /// Drops the draft: "Sí, salir", leaving the workshop with nothing unsaved, or the gallery appearing.
+    func discardDraft() {
+        draft = nil
     }
 
     private static let logger = Logger(subsystem: "com.example.mialebrije", category: "session")
