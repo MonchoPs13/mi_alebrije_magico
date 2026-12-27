@@ -45,7 +45,7 @@ struct GalleryGrid: View {
                 }
                 .padding(.vertical, Metrics.itemSpacing)
                 // Room for a selected tile to lift and grow without the scroll view cutting its ring.
-                .padding(.horizontal, Metrics.selectionRingWidth * 2)
+                .padding(.horizontal, Metrics.selectedTileRoom)
             }
             .contentShape(Rectangle())
             .onTapGesture { selection.clear() }
