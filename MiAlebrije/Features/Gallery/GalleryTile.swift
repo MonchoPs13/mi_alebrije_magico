@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// One saved alebrije in the gallery (PDF §5 Screen 3): its thumbnail and name on a deep-navy card. VoiceOver
 /// reads the name.
@@ -53,8 +54,10 @@ struct GalleryTile: View {
         .keyframeAnimator(initialValue: CGFloat(1), trigger: pulse) { view, scale in
             view.scaleEffect(scale)
         } keyframes: { _ in
-            SpringKeyframe(Metrics.selectedAvatarScale, duration: Metrics.springDuration)
-            SpringKeyframe(1, duration: Metrics.springDuration)
+            KeyframeTrack {
+                SpringKeyframe(Metrics.selectedAvatarScale, duration: Metrics.springDuration)
+                SpringKeyframe(1, duration: Metrics.springDuration)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: alebrije.name))

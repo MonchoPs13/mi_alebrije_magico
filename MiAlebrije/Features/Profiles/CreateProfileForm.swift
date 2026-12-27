@@ -135,7 +135,7 @@ struct CreateProfileForm: View {
     private func create() {
         guard !celebrating, let profile = model.create(in: library) else { return }
         onCreate()
-        sound.play(.fanfare)
+        sound?.play(.fanfare)
         celebrating = true
         Task {
             if !reduceMotion { try? await Task.sleep(for: ConfettiBurst.duration) }
