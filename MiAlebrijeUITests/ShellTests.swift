@@ -142,7 +142,7 @@ final class ShellTests: XCTestCase {
             field.typeText("Luna")
             let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Luna"), object: field)
             XCTAssertEqual(
-                XCTWaiter.wait(for: [typed], timeout: 10), .completed, "The field shows \(field.value ?? "")")
+                XCTWaiter.wait(for: [typed], timeout: 20), .completed, "The field shows \(field.value ?? "")")
             app.buttons["profile.create"].tap()
             let hello = app.staticTexts["gallery.hello"]
             XCTAssertTrue(hello.waitForExistence(timeout: 20))

@@ -10,19 +10,19 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S1.1 | No white flash between launch and the loading screen | profiles-gallery | Launch screen on device | ⏳ 🖐 |
-| S1.2 | The bar never goes backwards and reaches 100% before the transition | profiles-gallery | — | ⏳ |
-| S1.3 | A fact is visible for at least 3 s | profiles-gallery | Fact choice without repeats: `Content/ContentTests.swift` › "Never returns the same item twice in a row" | 🧩 |
-| S1.4 | Routing is correct with 0 profiles and with 1 or more | profiles-gallery | `Navigation/NavigationTests.swift` › "Loading goes to profile creation with no profiles…" | 🧩 |
+| S1.1 | No white flash between launch and the loading screen | profiles-gallery | The launch screen is `bgNight` (`UILaunchScreen` in `project.yml`). Manual: on a device, launch from cold and watch for a white frame | 🖐 |
+| S1.2 | The bar never goes backwards and reaches 100% before the transition | profiles-gallery | `Loading/LoadingProgressTests.swift` (never backwards, exactly 1.0 at the end); `LoadingModelTests` › "If the store can't open…" (a retry doesn't go back) and "A fast launch…" (100% before finishing) | ✅ |
+| S1.3 | A fact is visible for at least 3 s | profiles-gallery | `LoadingModelTests` › "A fast launch still shows the fact for 3 s…" and "A slow launch doesn't wait any longer" (fake clock); UI `ShellTests.testLoadingScreen` | ✅ |
+| S1.4 | Routing is correct with 0 profiles and with 1 or more | profiles-gallery | `Navigation/NavigationTests.swift` › "Loading goes to profile creation with no profiles…"; `LoadingModelTests` (0 and 2 profiles); UI `ShellTests.testNoProfiles`, `testOneProfile` (never into the profile) | ✅ |
 
 ## Screen 2 — Perfil Mágico
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S2.1 | A profile can be created with only an avatar and a name | profiles-gallery | — | ⏳ |
-| S2.2 | Invalid names show a friendly message and never crash the app | profiles-gallery | `Validation/NameValidatorTests.swift` (all suites): every failure maps to a message key, never throws | 🧩 |
-| S2.3 | A seventh profile cannot be created | profiles-gallery, persistence | `Navigation/NavigationTests.swift` › "At most 6 profiles" | 🧩 |
-| S2.4 | Guest mode reaches the gallery in one tap | profiles-gallery | — | ⏳ |
+| S2.1 | A profile can be created with only an avatar and a name | profiles-gallery | `CreateProfileModelTests` › "A good name saves the profile…"; UI `ShellTests.testCreateProfile` ("Luna" reaches her gallery) | ✅ |
+| S2.2 | Invalid names show a friendly message and never crash the app | profiles-gallery | `Validation/NameValidatorTests.swift` (all suites); `CreateProfileModelTests` (empty, blocked, taken "sofia" vs "Sofía"); UI `testCreateProfile` ("¡Escribe tu nombre!") | ✅ |
+| S2.3 | A seventh profile cannot be created | profiles-gallery, persistence | `Navigation/NavigationTests.swift` › "At most 6 profiles"; `Library` profile tests (the limit); UI `ShellTests.testSixProfiles` (no "+ Nuevo perfil") | ✅ |
+| S2.4 | Guest mode reaches the gallery in one tap | profiles-gallery | UI `ShellTests.testNoProfiles` (one tap, banner, empty gallery) | ✅ |
 | S2.5 | "Papás" always shows the parental gate first | parental | Gate logic: `ParentalGate/ParentalGateTests.swift` | 🧩 |
 | S2.6 | Username rules: 1–12 letters (á é í ó ú ü ñ), spaces, hyphens; emoji stripped; unique ignoring case and accents; blocked words | core-domain | `Validation/NameValidatorTests.swift` | ✅ |
 | S2.7 | The blocked-words list is reviewed by the product owner and the cultural adviser | release-polish | `MiAlebrije/Resources/blocked-words.txt` (DRAFT header) | ⏳ 🖐 |
@@ -31,12 +31,12 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S3.1 | Empty and populated states render correctly | profiles-gallery | — | ⏳ |
+| S3.1 | Empty and populated states render correctly | profiles-gallery | UI `ShellTests.testNoProfiles` (empty), `testGallery` (tiles in order); screenshots on iPhone and iPad | ✅ |
 | S3.2 | Play, edit and delete all work directly from the gallery | ofrenda, play-photos | Navigation: `Navigation/NavigationTests.swift` › "Editar opens Screen 4…", "¡A Jugar! from the gallery…" | 🧩 |
-| S3.3 | Borrar always asks for confirmation | ofrenda | — | ⏳ |
+| S3.3 | Borrar always asks for confirmation | profiles-gallery | UI `ShellTests.testGallery` ("No" keeps, "Sí, borrar" removes); photos stay: `Library` delete tests | ✅ |
 | S3.4 | Editing and saving updates the same alebrije; it doesn't create a copy | ofrenda, persistence | `Editing/EditingTests.swift` › "Saving marks the draft clean, and saving again keeps the same alebrije" | 🧩 |
-| S3.5 | Smooth scrolling at 60 fps with 100 alebrijes | profiles-gallery | — | ⏳ 🖐 |
-| S3.6 | The bottom buttons or the action bar are always visible | profiles-gallery | — | ⏳ |
+| S3.5 | Smooth scrolling at 60 fps with 100 alebrijes | profiles-gallery | Tiles are cached thumbnails, never live drawings (`ThumbnailCacheTests`); UI `ShellTests.testHundred` scrolls to the end. Manual: on a device with the `hundred` scenario, scroll with the Core Animation FPS gauge (Instruments) | 🧩 🖐 |
+| S3.6 | The bottom buttons or the action bar are always visible | profiles-gallery | UI `ShellTests.testGallery` (action bar replaces the buttons, X brings them back); the grid takes the leftover height | ✅ |
 
 ## Screen 4 — ¡Arma tu Alebrije!
 

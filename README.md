@@ -50,4 +50,5 @@ tasks/                   plan y lista de tareas actuales
 | `design-system` (colores, proyecto de Xcode, componentes) | ✅ Terminado: pasa todas sus pruebas en iPhone y iPad (falta la revisión manual en un simulador) |
 | `rendering` (dibujar el alebrije, poses, brillos, toques, exportar imágenes) | ✅ Terminado: probado en iPhone y iPad, capturas revisadas |
 | `persistence` (perfiles, alebrijes y fotos guardados en el dispositivo) | ✅ Terminado: sus pruebas pasan en Linux y en la Mac de GitHub (iPhone y iPad) |
-| `profiles-gallery` → `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |
+| `profiles-gallery` (pantalla de carga, perfiles sin contraseña, modo invitado, galería con seleccionar, editar y borrar) | ✅ Terminado: sus pruebas pasan en iPhone y iPad (falta revisar las capturas) |
+| `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |

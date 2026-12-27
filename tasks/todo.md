@@ -30,31 +30,31 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Splash/{LoadingScreen,LoadingModel}.swift`, `MiAlebrije/App/…`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 1"; persistence doc's failure message updated
 
-- [~] **PG5 — Screen 2 State A: ¡Crea tu perfil!** *(written 2026-12-27; waiting for its Mac run. As built: `ConfettiBurst` is a new design-system piece; `Router.dismissSheet()`; the form has three contexts: first profile, another profile, sheet)*
+- [x] **PG5 — Screen 2 State A: ¡Crea tu perfil!** *(done 2026-12-27: its unit and UI tests pass on iPhone and iPad, [run 52053772058](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52053772058); on the slow Intel iPad the wait for the typed name ran out once, so it is now 20 s. As built: `ConfettiBurst` is a new design-system piece; `Router.dismissSheet()`; the form has three contexts: first profile, another profile, sheet)*
   - Acceptance: three avatars with one preselected at random (1.2×, marigold ring, selected trait); name field with the PDF keyboard rules and 12-character limit; "¡A crear!" shakes and shows "¡Escribe tu nombre!" when empty, shows `ProfileError.messageKey` for invalid or taken names, and on success creates, signs in, shows confetti and opens the empty gallery; "O jugar como invitado" → gallery in one tap; "← Atrás" only when profiles exist; the same form works as a sheet.
   - Verify (cloud Mac): `CreateProfileModelTests` (empty, blocked, taken "sofia" vs "Sofía", 13 characters, success signs in); UI steps from scenario `empty`: create "Luna" → gallery greets "¡Hola, Luna!"; guest in one tap; screenshots
   - Files: `F/Profiles/{ProfileScreen,CreateProfileForm,CreateProfileModel}.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 2"
 
-- [~] **PG6 — Screen 2 State B: ¿Quién juega?** *(written 2026-12-27; waiting for its Mac run)*
+- [x] **PG6 — Screen 2 State B: ¿Quién juega?** *(done 2026-12-27: UI tests pass on iPhone and iPad, [run 52053772058](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52053772058))*
   - Acceptance: bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; tap signs in and opens that profile's gallery; "+ Nuevo perfil" hidden at 6; guest link; "Papás" (gear, top right) opens the parental sheet.
   - Verify (cloud Mac): UI steps: scenario `sixProfiles` has no "+ Nuevo perfil"; `oneProfile` → tap bubble → gallery; "Papás" opens the parental placeholder; screenshots
   - Files: `F/Profiles/ProfilePicker.swift`, `ProfileScreen.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 2"
 
-- [~] **PG7 — Screen 3: header, grid, thumbnails, empty state and guest mode** *(written 2026-12-27; waiting for its Mac run. As built: the sparkles are SF Symbols; tests are in `GalleryTests.swift`)*
+- [x] **PG7 — Screen 3: header, grid, thumbnails, empty state and guest mode** *(done 2026-12-27: tests pass on iPhone and iPad, [run 52053772058](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52053772058). The first run found the empty gallery too tall for the iPhone SE (it pushed "Salir" off-screen); the empty state is now flexible and the header and buttons come first. As built: the sparkles are SF Symbols; tests are in `GalleryTests.swift`)*
   - Acceptance: header with avatar, "¡Hola, {nombre}!" and "Salir" (→ State B, no confirmation); title with "¿Sabías que?" (fact toast, no repeats twice in a row); `@Query` of the active profile's alebrijes, newest first, 2/3/4 columns; tiles from `ThumbnailCache` (decoded off the main actor); empty state; guest banner with "Crear perfil" (State A as a sheet); pinned "+ Crear Alebrije" and "Mis Fotos" route to their placeholders.
   - Verify (cloud Mac): `ThumbnailCacheTests`, `GalleryQueryTests` (only the active profile's alebrijes, newest first); UI steps: `gallery` scenario shows its tiles in order; `empty` shows the empty state; guest shows the banner; `hundred` scrolls to the end; screenshots
   - Files: `F/Gallery/{GalleryScreen,GalleryGrid,GalleryTile,GuestBanner,ThumbnailCache}.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 3"
 
-- [~] **PG8 — Gallery selection, action bar, delete and pulse** *(written 2026-12-27; waiting for its Mac run. As built: `Router.edit(_:)` and `editingAlebrijeID` for the builder; the action bar is two rows so the bottom doesn't jump)*
+- [x] **PG8 — Gallery selection, action bar, delete and pulse** *(done 2026-12-27: tests pass on iPhone and iPad, [run 52053772058](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52053772058); the selected tile's ring was clipped at the screen edge, now the grid has room for it. As built: `Router.edit(_:)` and `editingAlebrijeID` for the builder; the action bar is two rows so the bottom doesn't jump)*
   - Acceptance: tap selects (lift, marigold ring, selected trait) and swaps the bottom buttons for "¡A Jugar!", "Editar", "Borrar" and X; X, the same tile or empty space clears; "Borrar" asks "¿Borrar a {nombre}? No se puede deshacer" ("Sí, borrar" / "No") then deletes through `Library` (photos stay); "¡A Jugar!" and "Editar" push their placeholder routes; the last saved tile pulses once (not with Reduce Motion).
   - Verify (cloud Mac): `GallerySelectionTests`; UI steps from `gallery`: select → action bar; "No" keeps the tile; "Sí, borrar" removes it; X restores the bottom buttons; screenshots
   - Files: `F/Gallery/{ActionBar,GallerySelection}.swift`, `GalleryScreen.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 3"
 
-- [ ] **PG9 — Finish** · ⛳ checkpoint (module done)
+- [~] **PG9 — Finish** · ⛳ checkpoint (module done) *(docs and Linux checks done 2026-12-27; waiting for your screenshot review)*
   - Acceptance: every SPEC-profiles-gallery §8 criterion met except the parental gate (marked for `parental`); screenshots of Screens 1–3 in every state on iPhone and iPad attached to the results.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
   - Files: docs below

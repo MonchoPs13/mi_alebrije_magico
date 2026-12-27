@@ -1,7 +1,7 @@
 # Module: `profiles-gallery`
 
 > **Spec:** [SPEC-profiles-gallery.md](../../SPEC-profiles-gallery.md) · **Code:** [`MiAlebrije/App/`](../../MiAlebrije/App/), [`MiAlebrije/Features/`](../../MiAlebrije/Features/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/) (core) · **Milestone:** M1 · **Depends on:** `design-system`, `persistence`, `rendering`, `core-domain`
-> **Status:** In progress. Sections are added as each part is built ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Built (PG1–PG8, 2026-12-27): every test passes on Linux and on the cloud Mac (iPhone and iPad). Waiting for the screenshot review (PG9).
 
 ## 1. Purpose
 
@@ -15,9 +15,9 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
 | Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | ✅ PG4 |
-| Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel`, `ProfilePicker` | 🟡 written (PG5, PG6), waiting for their Mac runs |
-| Confetti | `MiAlebrije/DesignSystem/Components/ConfettiBurst.swift` | `ConfettiBurst` | 🟡 PG5 |
-| Screen 3 | `MiAlebrije/Features/Gallery/` | `GalleryScreen`, `GalleryGrid`, `GalleryTile`, `GuestBanner`, `ThumbnailCache`, `GallerySelection`, `ActionBar` | 🟡 written (PG7, PG8), waiting for their Mac runs |
+| Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel`, `ProfilePicker` | ✅ PG5, PG6 |
+| Confetti | `MiAlebrije/DesignSystem/Components/ConfettiBurst.swift` | `ConfettiBurst` | ✅ PG5 |
+| Screen 3 | `MiAlebrije/Features/Gallery/` | `GalleryScreen`, `GalleryGrid`, `GalleryTile`, `GuestBanner`, `ThumbnailCache`, `GallerySelection`, `ActionBar` | ✅ PG7, PG8 |
 | App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | ✅ PG3 |
 | Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | ✅ PG3 |
 
@@ -105,7 +105,26 @@ The work is injected as `LoadingModel.Steps`, and the clock as `now`/`sleep`, so
 
 ### Placeholder art
 
-Nothing here is drawn from image files yet except the avatars: `avatar_calaverita`, `avatar_cempasuchil` and `avatar_xolo` come from `make placeholder-art` and are replaced by final art with the same names. The ghost painter is `GhostMascot` (design system) and the empty gallery's sparkles are shapes, both drawn in code until the illustrations exist.
+Nothing here is drawn from image files yet except the avatars: `avatar_calaverita`, `avatar_cempasuchil` and `avatar_xolo` come from `make placeholder-art` and are replaced by final art with the same names. The ghost painter is `GhostMascot` (design system) and the empty gallery's sparkles are SF Symbols, both drawn in code until the illustrations exist.
+
+## 5. Extension points
+
+- **A new screen behind a gallery button.** Add the case to the core `Route`, give `Router` an intent that pushes it, and replace the `ComingSoonScreen` branch in `RootView`'s `navigationDestination` with the real view. Screens call `Router` intents; they never push or pop the path themselves.
+- **A new sheet.** Add a case to `Router.Sheet` and a branch to `RootView`'s `.sheet(item:)`. Close it with `router.dismissSheet()`.
+- **Builder hand-off.** `Router.editingAlebrijeID` is the alebrije "Editar" picked (nil for "+ Crear Alebrije"). After saving, set `AppSession.lastSavedAlebrijeID` so the gallery pulses that tile, and call `ThumbnailCache.remove(_:)` so the new thumbnail is read.
+- **The parental gate.** `ProfilePicker`'s "Papás" calls `router.present(.parental)`, which shows a placeholder until `parental` builds the gate there.
+- **A new loading step.** Add it to the core `LoadingStep` (with its share of the bar) and a closure to `LoadingModel.Steps`; `Steps.app(...)` gives the real work. `LoadingProgressTests` check that the shares still add up to 1.
+- **A new test scenario.** Add a case to `TestScenario` (Debug only) and launch UI tests with `-UITestScenario <name>`.
+
+## 6. Invariants and gotchas
+
+- **`AppSession` and `Router` hold IDs, never SwiftData models.** Views read the models with `@Query` or through `Library`, so a deleted profile or alebrije can't linger in memory.
+- **The guest has no profile row.** Its gallery query uses a fresh UUID no profile has, so it's always empty, and the action bar never shows. Nothing a guest makes is saved.
+- **Screen 1 never moves backwards.** A retry after a store failure skips the steps already done, and the bar keeps its value.
+- **Fit on the iPhone SE.** The header, title and bottom buttons have `layoutPriority(1)`; the grid and the empty state are flexible and give up room first. On the SE the empty gallery has no room for the ghost and shows only the sparkles and the text. When adding something to the gallery, check the SE screenshots: if a button is pushed off-screen, XCUITest reports a hit point of `{-1, -1}`.
+- **The selected tile grows** (ring, scale and lift), so the grid has `Metrics.selectedTileRoom` of horizontal padding; without it the ring is clipped at the edges.
+- **Thumbnails, never live drawings, in the grid.** A tile that drew `AlebrijeView` would break the 100-alebrije smoothness target (PDF §8).
+- **Never log names.** Errors are logged by type only, as in `persistence`.
 
 ## 7. Tests
 
