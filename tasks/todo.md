@@ -23,13 +23,13 @@ Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builde
   - Verify (cloud Mac): UI `BuilderTests` from `gallery`: "+ Crear Alebrije" → Screen 4; "🏠 Galería" leaves at once; an edge swipe stays; "Siguiente →" → placeholder; screenshots on both devices. (The "asks" path needs a change, so it's tested in B4.)
   - Files: `F/Workshop/WorkshopFrame.swift`, `F/Builder/BuilderScreen.swift`, `MiAlebrije/App/RootView.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
 
-- [~] **B4 — Carousel, categories and the swap poof** *(written 2026-12-27, not pushed: waiting for the B3 checkpoint. As built: `SparklePoof` has a `#Preview` but no showcase entry, like `ConfettiBurst`; the category icons are SF Symbols)*
+- [~] **B4 — Carousel, categories and the swap poof** *(written 2026-12-27; waiting for its Mac run. As built: `SparklePoof` has a `#Preview` but no showcase entry, like `ConfettiBurst`; the category icons are SF Symbols)*
   - Acceptance: four `CategoryButton`s (Cabeza marigold, Cuerpo rosaMexicano, Alas moradoJugar, Cola turquesa), the active one selected; `PartCarousel` shows 3 options on iPhone and 5 on iPad in a `bgNightDeep` tray, snaps, swipes, and its arrows move a page (dimmed at the ends); each option is the part drawn by `PartView` with its name; the selected one has a marigold ring, a check mark and the selected trait; wings end with "Sin alas"; changing category scrolls to the selected part. Tapping an option swaps the part, plays `SparklePoof` (0.4 s, not with Reduce Motion), `pop` and the medium haptic. Everything fits on the iPhone SE.
   - Verify (cloud Mac): `SparklePoof` in the showcase; UI: Cabeza → the other head is selected and the preview's label changes; Alas → "Sin alas"; arrows on iPhone; "🏠 Galería" after a swap asks, "Seguir creando" stays, "Sí, salir" returns to the gallery; screenshots of each category on both devices and of the exit alert
   - Files: `F/Builder/{PartCarousel,PartOptionCard,BuilderScreen}.swift`, `MiAlebrije/DesignSystem/Components/SparklePoof.swift`, `MiAlebrije/DesignSystem/Showcase/DesignShowcaseScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
   - Docs: `docs/modules/design-system.md` (`SparklePoof` row)
 
-- [ ] **B5 — Sorpresa**
+- [~] **B5 — Sorpresa** *(written 2026-12-27; waiting for its Mac run. As built: the dice is in the preview's bottom-right corner, above the carousel, because the category row has no room for it on the iPhone SE (SPEC-builder §2.3); the carousel also scrolls to a selected part that a Sorpresa put on another page)*
   - Acceptance: a round purple dice button "Sorpresa" at the end of the category row applies `.replaceParts` with `PartSelection.surprise`, with the poof, pop and haptic; the carousel shows the new selected part.
   - Verify (cloud Mac): UI: "Sorpresa" changes the preview's label; screenshot
   - Files: `F/Builder/BuilderScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`

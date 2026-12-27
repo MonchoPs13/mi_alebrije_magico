@@ -133,7 +133,7 @@ As in `SPEC.md`. Specific here:
 3. **Carousel arrows move one page** (3 or 5 options) rather than one option. *Default: one page.*
 4. **Carousel options are drawn live** with `PartView` (white line art) rather than from pre-made thumbnail images. There are few parts, and live drawing keeps them in step with the art. *Default: live.*
 5. **Sorpresa always changes something:** draw again (up to 10 times) if the random pick equals the current creature. *Default: yes.*
-6. **Sorpresa's place:** a round dice button at the end of the category row. *Default: there. The PDF says "next to the carousel", which on the iPhone SE leaves no room for 3 options.*
+6. **Sorpresa's place:** a round dice button at the end of the category row. *Default: there. The PDF says "next to the carousel", which on the iPhone SE leaves no room for 3 options.* *(Changed in B5: the preview's bottom-right corner, above the carousel; see §2.3.)*
 7. **The exit question is a system alert**, like the gallery's delete question. *Default: system alert; a kid-styled dialog can come in `release-polish`.*
 8. **The poof is a new design-system piece** (`SparklePoof`, 0.4 s), because the decorator and stickers will reuse it. *Default: yes.*
 9. **The 100 ms criterion is a manual step** on a real device. Simulators on cloud machines are too uneven to time. *Default: manual step.*
