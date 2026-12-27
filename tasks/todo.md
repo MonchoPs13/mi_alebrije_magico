@@ -2,7 +2,47 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
-## `profiles-gallery` — in progress (approved 2026-12-24)
+## `builder` — planned (waiting for approval)
+
+Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builder-m2--the-shared-draft-and-screen-4). `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `F/` means `MiAlebrije/Features/`.
+
+- [ ] **B1 — Sorpresa re-roll and carousel paging (core, Linux)**
+  - Acceptance: `PartSelection.surprise(from:current:using:)` draws again up to 10 times while the pick equals the current parts, and returns a real part (or "Sin alas") for every slot; with a one-part catalog it returns the current parts without looping forever. `CarouselPaging` (visible count 3 or 5, option count): page count, the page holding an index, the first index of a page, and whether "previous" and "next" are enabled; 0 options and fewer options than one page work.
+  - Verify: `make core-test && make core-coverage && make lint`
+  - Files: `Core/Editing/AlebrijeConfig+Edits.swift`, `Core/Workshop/CarouselPaging.swift`, `CoreTests/Editing/EditingTests.swift`, `CoreTests/Workshop/CarouselPagingTests.swift`
+  - Docs: `docs/modules/core-domain.md` (the two additions)
+
+- [ ] **B2 — `AlebrijeDraft`, its lifetime and the gallery wiring**
+  - Acceptance: `AlebrijeDraft` wraps `DraftState` (config, alebrijeID, hasUnsavedChanges, needsSave, canUndo, apply, undo, markSaved). `AppSession.startNewDraft(catalog:)` gives the default parts; `startEditing(_:catalog:)` loads the saved design resolved against the catalog, with no unsaved changes; `discardDraft()`, `signOut()` and the gallery appearing clear it. "+ Crear Alebrije" and "Editar" start the draft, then `openWorkshop()`. `Router.edit(_:)` and `editingAlebrijeID` are gone.
+  - Verify (cloud Mac): `BuilderTests` (draft forwards and publishes; new and editing drafts; an unknown part is repaired without counting as a change; the three ways the draft is cleared); `RouterTests` updated; UI `testGallery` "Editar" step still opens Screen 4's placeholder
+  - Files: `F/Builder/AlebrijeDraft.swift`, `MiAlebrije/App/{AppSession,Router}.swift`, `F/Gallery/GalleryScreen.swift`, `MiAlebrijeTests/Features/BuilderTests.swift`, `MiAlebrijeTests/App/ShellTests.swift`
+  - Docs: `docs/modules/profiles-gallery.md` ("Editar" no longer uses `Router.edit`)
+
+- [ ] **B3 — Workshop frame and a bare Screen 4** · ⛳ checkpoint (the workshop opens and closes)
+  - Acceptance: `WorkshopFrame` shows `TopBar` (name and avatar, or "Invitado"), the content and `WorkshopBottomBar`; "🏠 Galería" leaves at once with nothing unsaved, otherwise asks "¿Salir sin guardar? Tu alebrije se perderá" ("Sí, salir" discards and leaves, "Seguir creando" stays); the back button and the edge swipe are off; a missing draft shows the ghost and "🏠 Galería". `BuilderScreen` has the title, the breathing preview over the glow and "Siguiente →" (→ Screen 5 placeholder); `RootView` shows it for `.builder`.
+  - Verify (cloud Mac): UI `BuilderTests` from `gallery`: "+ Crear Alebrije" → Screen 4; "🏠 Galería" leaves at once; an edge swipe stays; "Siguiente →" → placeholder; screenshots on both devices. (The "asks" path needs a change, so it's tested in B4.)
+  - Files: `F/Workshop/WorkshopFrame.swift`, `F/Builder/BuilderScreen.swift`, `MiAlebrije/App/RootView.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
+
+- [ ] **B4 — Carousel, categories and the swap poof**
+  - Acceptance: four `CategoryButton`s (Cabeza marigold, Cuerpo rosaMexicano, Alas moradoJugar, Cola turquesa), the active one selected; `PartCarousel` shows 3 options on iPhone and 5 on iPad in a `bgNightDeep` tray, snaps, swipes, and its arrows move a page (dimmed at the ends); each option is the part drawn by `PartView` with its name; the selected one has a marigold ring, a check mark and the selected trait; wings end with "Sin alas"; changing category scrolls to the selected part. Tapping an option swaps the part, plays `SparklePoof` (0.4 s, not with Reduce Motion), `pop` and the medium haptic. Everything fits on the iPhone SE.
+  - Verify (cloud Mac): `SparklePoof` in the showcase; UI: Cabeza → the other head is selected and the preview's label changes; Alas → "Sin alas"; arrows on iPhone; "🏠 Galería" after a swap asks, "Seguir creando" stays, "Sí, salir" returns to the gallery; screenshots of each category on both devices and of the exit alert
+  - Files: `F/Builder/{PartCarousel,PartOptionCard,BuilderScreen}.swift`, `MiAlebrije/DesignSystem/Components/SparklePoof.swift`, `MiAlebrije/DesignSystem/Showcase/DesignShowcaseScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
+  - Docs: `docs/modules/design-system.md` (`SparklePoof` row)
+
+- [ ] **B5 — Sorpresa**
+  - Acceptance: a round purple dice button "Sorpresa" at the end of the category row applies `.replaceParts` with `PartSelection.surprise`, with the poof, pop and haptic; the carousel shows the new selected part.
+  - Verify (cloud Mac): UI: "Sorpresa" changes the preview's label; screenshot
+  - Files: `F/Builder/BuilderScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
+
+- [ ] **B6 — Finish** · ⛳ checkpoint (module done)
+  - Acceptance: "Editar" on a gallery tile opens Screen 4 with that alebrije's parts selected; every head × body, with and without wings, is captured in the preview on both devices; every SPEC-builder §8 criterion met.
+  - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
+  - Files: `MiAlebrijeUITests/BuilderTests.swift`, docs below
+  - Docs: new `docs/modules/builder.md`; acceptance-matrix S4.1–S4.5 and the exit-question rows (manual steps for 100 ms and the final-art matrix); glossary (draft, workshop, Sorpresa); `docs/README.md`; overview; root `README.md` (Spanish)
+
+---
+
+## `profiles-gallery` — done 2026-12-27 (approved 2026-12-24)
 
 Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](plan.md#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery). `Core/` and `CoreTests/` as below; `F/` means `MiAlebrije/Features/`.
 

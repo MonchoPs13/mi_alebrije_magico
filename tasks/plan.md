@@ -2,7 +2,8 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — approved 2026-12-24, in progress
+- [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — draft, waiting for approval
+- [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — done 2026-12-27
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
 - [`rendering`](#plan-rendering-m0--drawing-alebrijes) — done 2026-12-23
 - [`design-system`](#plan-design-system-m0--xcode-project-tokens-and-components) — approved 2026-12-08, in progress
@@ -10,9 +11,56 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 ---
 
+# Plan: `builder` (M2) — the shared draft and Screen 4
+
+> **Status:** Draft, waiting for approval · **Spec:** [SPEC-builder.md](../SPEC-builder.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+
+## Approach
+
+Most of the rules already exist in the core (`DraftState`, part swaps, `PartSelection.random`, `galleryRequest`), so this module is mostly app code. The order keeps each Mac run about one thing:
+
+1. **Linux first (B1):** the two small pure rules that are new: Sorpresa drawing again until something changes, and the carousel's paging math (pages of 3 or 5, which page holds the selected part, when an arrow is dimmed). Both go in the core, so they're tested on Linux.
+2. **The draft (B2):** `AlebrijeDraft`, `AppSession.draft` and its lifetime, the gallery's "+ Crear Alebrije" and "Editar" starting it, and `Router.edit(_:)` removed. Unit tests only; no new screen yet.
+3. **The workshop frame and a bare Screen 4 (B3) ⛳:** `WorkshopFrame` (top bar, bottom bar, "¿Salir sin guardar?", no edge swipe), Screen 4 with its title, preview and "Siguiente →". Checkpoint: the whole path gallery → Screen 4 → placeholder Screen 5, and both ways out of the workshop, work on device.
+4. **The carousel and categories (B4),** then **Sorpresa (B5),** each with its UI steps.
+5. **Finish (B6) ⛳:** "Editar" flow and the heads × bodies screenshots, docs, acceptance matrix, your screenshot review.
+
+### Dependency graph
+```mermaid
+graph LR
+  B1[B1 Sorpresa re-roll + carousel paging<br/>core, Linux] --> B4
+  B1 --> B5
+  B2[B2 AlebrijeDraft + session lifetime<br/>+ gallery wiring] --> B3[B3 WorkshopFrame + bare Screen 4 ⛳]
+  B3 --> B4[B4 carousel, categories, swap poof]
+  B4 --> B5[B5 Sorpresa]
+  B5 --> B6[B6 Editar flow, matrix screenshots, finish ⛳]
+```
+
+### Checkpoints
+| After | What must pass | What gets reviewed |
+|---|---|---|
+| **B3** | Cloud Mac: every test on both devices, including the new workshop exit steps | Nothing visual yet |
+| **B6** | Cloud Mac: every test on both devices; Linux checks | **You** review the Screen 4 screenshots: each category, the exit alert, every head × body with and without wings, on iPhone and iPad |
+
+## Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| The iPhone SE has little height: top bar, title, a 40 % preview, the carousel, the categories and the bottom bar | Buttons pushed off-screen (as happened in the gallery) | The preview is the flexible part (`layoutPriority` on everything else); the title shrinks first; an SE screenshot is checked at B3 and B4 |
+| A horizontal `ScrollView` with snapping and arrows behaves differently on iOS 17 and 26 | Arrows land between options | Use iOS 17 APIs only (`scrollTargetBehavior(.viewAligned)`, `scrollPosition(id:)`); the page math is in the core and tested; UI steps tap the arrows |
+| Drawing 5 live `PartView`s plus the preview at once | Swaps feel slow | Options draw without shine animation (`animated: false`); the 100 ms check is a manual step on a device |
+| Hiding the back button must also stop the edge swipe | A child leaves without the question | A UI step swipes from the left edge on Screen 4 and checks it's still there |
+| Removing `Router.edit(_:)` touches PG8's tests | Red runs | B2 updates `RouterTests` and the gallery's "Editar" step in the same commit |
+| Apple silicon runners are often busy, and the Intel fallback is slow (iPad near the 60-minute limit) | Long waits | The Intel fallback with only the failed job rerun; keep new UI flows short and start from seeded scenarios |
+
+## Out of this plan
+Screens 5 and 6, saving, final part art and icons, the final-art matrix check (SPEC-builder §1 "Out of scope").
+
+---
+
 # Plan: `profiles-gallery` (M1) — the app shell, loading, profiles and the gallery
 
-> **Status:** Approved 2026-12-24 · **Spec:** [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md) (approved 2026-12-23) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Done 2026-12-27 (approved 2026-12-24) · **Spec:** [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md) (approved 2026-12-23) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 

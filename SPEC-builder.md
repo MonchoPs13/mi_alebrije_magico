@@ -1,6 +1,6 @@
 # Spec: `builder` — the shared draft and Screen 4, ¡Arma tu Alebrije!
 
-> **Status:** Draft, waiting for approval · **Milestone:** M2 · **Depends on:** `profiles-gallery` (`AppSession`, `Router`, `GalleryScreen`, `ComingSoonScreen`), `rendering` (`AlebrijeView`, `PartView`, `CatalogLoader`), `design-system` (`TopBar`, `WorkshopBottomBar`, `CategoryButton`, `RoundLabeledButton`, `TitleBanner`, `.breathing()`, `AudioService`, `HapticsService`), `core-domain` (`DraftState`, `PartSelection`, `NavigationModel.galleryRequest`)
+> **Status:** Approved 2026-12-27 (defaults for every open question: the draft on `AppSession`, `Router.edit` removed, arrows move a page, options drawn live, Sorpresa always changes something, dice at the end of the category row, system exit alert, `SparklePoof` in the design system, 100 ms as a manual step) · **Milestone:** M2 · **Depends on:** `profiles-gallery` (`AppSession`, `Router`, `GalleryScreen`, `ComingSoonScreen`), `rendering` (`AlebrijeView`, `PartView`, `CatalogLoader`), `design-system` (`TopBar`, `WorkshopBottomBar`, `CategoryButton`, `RoundLabeledButton`, `TitleBanner`, `.breathing()`, `AudioService`, `HapticsService`), `core-domain` (`DraftState`, `PartSelection`, `NavigationModel.galleryRequest`)
 > **Parent:** [SPEC.md](SPEC.md) §2 (capability map). Product rules come from the PDF, cited as "PDF §n".
 > Everything in `SPEC.md` (style, testing, docs, boundaries) applies here. This file only adds what is specific to this module.
 
