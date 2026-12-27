@@ -14,8 +14,8 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | Area | Where | Main types | Status |
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
-| App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | 🟡 PG3, waiting for its Mac run |
-| Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | 🟡 PG3, waiting for its Mac run |
+| App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | ✅ PG3 |
+| Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | ✅ PG3 |
 
 ## 3. How it works
 

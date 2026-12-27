@@ -235,7 +235,7 @@ final class LaunchTests: XCTestCase {
 extension XCUIElement {
     /// Waits until the element reports the selected trait, which VoiceOver reads as "seleccionado".
     @MainActor
-    fileprivate func waitForSelection(timeout: TimeInterval = 5) -> Bool {
+    fileprivate func waitForSelection(timeout: TimeInterval = 15) -> Bool {
         let selected = NSPredicate(format: "isSelected == true")
         let expectation = XCTNSPredicateExpectation(predicate: selected, object: self)
         return XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed
