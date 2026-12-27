@@ -147,14 +147,18 @@ struct GalleryScreen: View {
             .minimumScaleFactor(0.8)
             .accessibilityIdentifier("gallery.hello")
             Spacer(minLength: 0)
-            Button("gallery.exit") {
+            Button {
                 session.signOut()
                 router.reset()
+            } label: {
+                Text("gallery.exit")
+                    .alebrijeFont(.button)
+                    .lineLimit(1)
+                    .padding(.horizontal, Metrics.itemSpacing)
+                    .frame(minHeight: Metrics.minimumTouchTarget)
             }
-            .alebrijeFont(.button)
-            .padding(.horizontal, Metrics.itemSpacing)
-            .frame(minHeight: Metrics.minimumTouchTarget)
             .buttonStyle(AlebrijeButtonStyle(meaning: .back))
+            .fixedSize()
             .accessibilityIdentifier("gallery.exit")
         }
     }

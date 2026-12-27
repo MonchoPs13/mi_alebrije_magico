@@ -13,12 +13,18 @@ struct GuestBanner: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityIdentifier("guest.banner")
             Spacer(minLength: 0)
-            Button("guest.createProfile") { router.present(.createProfile) }
-                .alebrijeFont(.caption)
-                .padding(.horizontal, Metrics.itemSpacing)
-                .frame(minHeight: Metrics.minimumTouchTarget)
-                .buttonStyle(AlebrijeButtonStyle(meaning: .advance))
-                .accessibilityIdentifier("guest.createProfile")
+            Button {
+                router.present(.createProfile)
+            } label: {
+                Text("guest.createProfile")
+                    .alebrijeFont(.button)
+                    .lineLimit(1)
+                    .padding(.horizontal, Metrics.itemSpacing)
+                    .frame(minHeight: Metrics.minimumTouchTarget)
+            }
+            .buttonStyle(AlebrijeButtonStyle(meaning: .advance))
+            .fixedSize()
+            .accessibilityIdentifier("guest.createProfile")
         }
         .padding(Metrics.itemSpacing)
         .background(

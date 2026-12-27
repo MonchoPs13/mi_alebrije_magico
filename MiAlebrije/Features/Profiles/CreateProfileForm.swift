@@ -121,11 +121,13 @@ struct CreateProfileForm: View {
         HStack {
             Button(action: back) {
                 Label("nav.back", systemImage: "arrow.left")
+                    .alebrijeFont(.button)
+                    .lineLimit(1)
+                    .padding(.horizontal, Metrics.itemSpacing)
+                    .frame(minHeight: Metrics.minimumTouchTarget)
             }
-            .alebrijeFont(.button)
-            .padding(.horizontal, Metrics.itemSpacing)
-            .frame(minHeight: Metrics.minimumTouchTarget)
             .buttonStyle(AlebrijeButtonStyle(meaning: .back))
+            .fixedSize()
             .accessibilityIdentifier("profile.back")
             Spacer()
         }
