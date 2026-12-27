@@ -161,7 +161,7 @@ private struct PartOptionCard: View {
             VStack(spacing: Metrics.itemSpacing / 3) {
                 drawing
                     .aspectRatio(1, contentMode: .fit)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: Metrics.partCardDrawingMaxHeight)
                     .padding([.top, .horizontal], Metrics.tileInset)
                 Text(nameKey)
                     .alebrijeFont(.caption)

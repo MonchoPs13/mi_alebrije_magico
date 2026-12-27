@@ -63,6 +63,9 @@ enum Metrics {
     /// Tallest the Screen 4 preview gets: about 40% of an iPad mini's height (PDF §5 Screen 4). On smaller
     /// screens it takes the room the other rows leave.
     static let builderPreviewMaxHeight: CGFloat = 440
+    /// Tallest a part's drawing gets in a Screen 4 option card. With 2 cards on the iPhone, a square drawing
+    /// as wide as the card took about 35 pt from the preview on the iPhone SE.
+    static let partCardDrawingMaxHeight: CGFloat = 64
 
     // MARK: Motion and feedback (PDF §3, §5)
 
