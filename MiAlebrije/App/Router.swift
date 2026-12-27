@@ -52,6 +52,18 @@ final class Router {
         navigation.openWorkshop()
     }
 
+    /// "Siguiente →": Screen 4 → 5 → 6.
+    func next() {
+        navigation.next()
+    }
+
+    /// Whether "🏠 Galería" can leave now or must ask "¿Salir sin guardar?" first.
+    /// - Parameter hasUnsavedChanges: Whether the draft has unsaved changes.
+    /// - Returns: `.confirmDiscard` only in the workshop with unsaved changes.
+    func galleryRequest(hasUnsavedChanges: Bool) -> GalleryRequest {
+        navigation.galleryRequest(hasUnsavedChanges: hasUnsavedChanges)
+    }
+
     /// Opens Mis fotos (Screen 8).
     func openPhotos() {
         navigation.openPhotos()

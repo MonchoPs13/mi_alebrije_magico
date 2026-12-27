@@ -60,6 +60,9 @@ enum Metrics {
     static let tileInset: CGFloat = 6
     /// Side of the hero alebrije on Screen 1, at most.
     static let heroAlebrijeSize: CGFloat = 260
+    /// Tallest the Screen 4 preview gets: about 40% of an iPad mini's height (PDF §5 Screen 4). On smaller
+    /// screens it takes the room the other rows leave.
+    static let builderPreviewMaxHeight: CGFloat = 440
 
     // MARK: Motion and feedback (PDF §3, §5)
 

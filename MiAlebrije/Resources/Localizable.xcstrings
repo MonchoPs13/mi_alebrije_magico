@@ -133,6 +133,18 @@
         }
       }
     },
+    "builder.title" : {
+      "comment" : "Screen 4 title (PDF §5 Screen 4).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Arma tu Alebrije!"
+          }
+        }
+      }
+    },
     "catalog.avatar_calaverita" : {
       "comment" : "Catalog name of `avatar_calaverita`, a profile avatar (PDF §5 Screen 2). VoiceOver reads it, and trays and pickers show it.",
       "extractionState" : "manual",
@@ -1041,6 +1053,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ver Mis fotos"
+          }
+        }
+      }
+    },
+    "workshop.exit.cancel" : {
+      "comment" : "Workshop exit question: stay (PDF §3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seguir creando"
+          }
+        }
+      }
+    },
+    "workshop.exit.confirm" : {
+      "comment" : "Workshop exit question: leave and lose the changes (PDF §3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, salir"
+          }
+        }
+      }
+    },
+    "workshop.exit.title" : {
+      "comment" : "Asked when leaving the workshop with unsaved changes (PDF §3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Salir sin guardar? Tu alebrije se perderá"
+          }
+        }
+      }
+    },
+    "workshop.noDraft" : {
+      "comment" : "Shown if a workshop screen opens with no alebrije being made; should never happen (SPEC-builder §2.2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Ups! Vuelve a la galería para crear un alebrije"
           }
         }
       }

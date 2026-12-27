@@ -40,7 +40,10 @@ struct RootView: View {
                 NavigationStack(path: $router.path) {
                     GalleryScreen(profileID: session.profileID)
                         .navigationDestination(for: Route.self) { route in
-                            ComingSoonScreen(route: route)
+                            switch route {
+                            case .builder: BuilderScreen()
+                            default: ComingSoonScreen(route: route)
+                            }
                         }
                 }
             } else {
