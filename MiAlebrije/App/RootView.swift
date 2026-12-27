@@ -16,9 +16,11 @@ struct RootView: View {
     /// Creates the root.
     /// - Parameters:
     ///   - options: How the app was launched (a seeded test store, in Debug builds).
+    ///   - thumbnails: The gallery's thumbnail cache, which Screen 1 fills for the most recent profile.
     ///   - prepareAudio: Loads the sound effects.
-    init(options: LaunchOptions, prepareAudio: @escaping @MainActor () -> Void) {
-        _loading = State(initialValue: LoadingModel(steps: .app(options: options, prepareAudio: prepareAudio)))
+    init(options: LaunchOptions, thumbnails: ThumbnailCache, prepareAudio: @escaping @MainActor () -> Void) {
+        let steps = LoadingModel.Steps.app(options: options, thumbnails: thumbnails, prepareAudio: prepareAudio)
+        _loading = State(initialValue: LoadingModel(steps: steps))
     }
 
     var body: some View {
@@ -58,10 +60,13 @@ extension LoadingModel.Steps {
     /// The app's real launch work.
     /// - Parameters:
     ///   - options: How the app was launched; a test scenario gets an in-memory store (Debug builds).
+    ///   - thumbnails: Where the most recent profile's thumbnails are preloaded.
     ///   - prepareAudio: Loads the sound effects.
     /// - Returns: The steps.
     @MainActor
-    static func app(options: LaunchOptions, prepareAudio: @escaping @MainActor () -> Void) -> Self {
+    static func app(
+        options: LaunchOptions, thumbnails: ThumbnailCache, prepareAudio: @escaping @MainActor () -> Void
+    ) -> Self {
         #if DEBUG
             let failures = FailureCount(options.storeFailures)
         #endif
@@ -92,8 +97,21 @@ extension LoadingModel.Steps {
                     if options.holdsLoading { try? await Task.sleep(for: .seconds(3600)) }
                 #endif
             },
-            // PG7 fills this with the gallery's thumbnail cache.
-            preloadThumbnails: { _ in })
+            preloadThumbnails: { library in
+                await thumbnails.preload(recentThumbnails(in: library), from: library.files)
+            })
+    }
+
+    /// The thumbnails of the most recently used profile's alebrijes, newest first, the gallery most likely to
+    /// open next.
+    /// - Parameter library: The open library.
+    /// - Returns: Relative thumbnail paths; empty when there are no profiles or the fetch fails.
+    @MainActor
+    private static func recentThumbnails(in library: Library) -> [String] {
+        guard let profile = try? library.context.fetch(Queries.profiles).first,
+            let alebrijes = try? library.context.fetch(Queries.alebrijes(of: profile.id))
+        else { return [] }
+        return alebrijes.map(\.thumbnailPath)
     }
 
     /// Opens the store in Application Support and makes the library. A test scenario (Debug builds) gets an

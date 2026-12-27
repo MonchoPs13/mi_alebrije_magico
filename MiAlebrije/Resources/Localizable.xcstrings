@@ -553,6 +553,18 @@
         }
       }
     },
+    "gallery.empty" : {
+      "comment" : "Screen 3 empty state under the ghost painter, when the child has saved nothing yet (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Aún no tienes alebrijes! Crea uno para verlo aquí"
+          }
+        }
+      }
+    },
     "gallery.exit" : {
       "comment" : "Red button at the right of Screen 3's header: back to \"¿Quién juega?\", with no confirmation (PDF §5 Screen 3).",
       "extractionState" : "manual",
@@ -561,6 +573,18 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Salir"
+          }
+        }
+      }
+    },
+    "gallery.factButton" : {
+      "comment" : "Screen 3: small button under the title; shows a random \"¿Sabías que…?\" fact as a toast (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Sabías que?"
           }
         }
       }
@@ -597,6 +621,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mi Galería"
+          }
+        }
+      }
+    },
+    "guest.banner" : {
+      "comment" : "Screen 3 cream banner for guests (PDF §5 Screen 3, §7). Next to the \"Crear perfil\" button.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eres invitado: tus alebrijes no se guardan"
+          }
+        }
+      }
+    },
+    "guest.createProfile" : {
+      "comment" : "Screen 3 guest banner button: opens \"¡Crea tu perfil!\" as a sheet (PDF §7).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crear perfil"
           }
         }
       }

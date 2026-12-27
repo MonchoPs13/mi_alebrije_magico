@@ -54,6 +54,8 @@ enum Metrics {
     static let loadingBarHeight: CGFloat = 20
     /// Width of the loading bar as a share of the screen width: "70% of the width".
     static let loadingBarWidthFraction: CGFloat = 0.7
+    /// Inside margin of a gallery tile, around the thumbnail and the name.
+    static let tileInset: CGFloat = 6
     /// Side of the hero alebrije on Screen 1, at most.
     static let heroAlebrijeSize: CGFloat = 260
 

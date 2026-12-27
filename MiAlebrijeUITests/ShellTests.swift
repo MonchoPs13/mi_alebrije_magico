@@ -21,6 +21,59 @@ final class ShellTests: XCTestCase {
             XCTAssertTrue(hello.waitForExistence(timeout: 10))
             XCTAssertEqual(hello.label, "¡Hola, invitado!")
         }
+
+        step("A guest sees the banner and the empty gallery") {
+            XCTAssertTrue(app.staticTexts["guest.banner"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.staticTexts["gallery.empty"].exists)
+            attachScreenshot(of: app, named: "screen3-guest-empty")
+        }
+
+        step("Crear perfil opens the form as a sheet") {
+            app.buttons["guest.createProfile"].tap()
+            let close = app.buttons["profile.close"]
+            XCTAssertTrue(close.waitForExistence(timeout: 10))
+            XCTAssertFalse(app.buttons["profile.guest"].exists, "The sheet has Cerrar instead of the guest link")
+            close.tap()
+            XCTAssertTrue(app.staticTexts["guest.banner"].waitForExistence(timeout: 10))
+        }
+    }
+
+    @MainActor
+    func testGallery() {
+        let app = launch(scenario: "gallery")
+        let bubble = app.buttons["profile.bubble.0"]
+        XCTAssertTrue(bubble.waitForExistence(timeout: 30))
+        bubble.tap()
+        let first = app.descendants(matching: .any)["gallery.tile.0"].firstMatch
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        XCTAssertEqual(first.label, "Luzbel", "The most recently saved comes first")
+        XCTAssertEqual(app.descendants(matching: .any)["gallery.tile.1"].firstMatch.label, "Pancho")
+        attachScreenshot(of: app, named: "screen3-gallery")
+
+        step("¿Sabías que? shows a fact") {
+            app.buttons["gallery.fact"].tap()
+            XCTAssertTrue(app.staticTexts["toast.message"].waitForExistence(timeout: 15))
+            attachScreenshot(of: app, named: "screen3-fact")
+        }
+    }
+
+    @MainActor
+    func testHundred() {
+        let app = launch(scenario: "hundred")
+        let bubble = app.buttons["profile.bubble.0"]
+        XCTAssertTrue(bubble.waitForExistence(timeout: 60))
+        bubble.tap()
+        let grid = app.descendants(matching: .any)["gallery.grid"].firstMatch
+        XCTAssertTrue(grid.waitForExistence(timeout: 15))
+        let last = app.descendants(matching: .any)["gallery.tile.99"].firstMatch
+        var swipes = 0
+        while !last.exists && swipes < 40 {
+            grid.swipeUp(velocity: .fast)
+            swipes += 1
+        }
+        XCTAssertTrue(last.waitForExistence(timeout: 10), "Scrolled to the end in \(swipes) swipes")
+        XCTAssertEqual(last.label, "Alebrije 100")
+        attachScreenshot(of: app, named: "screen3-hundred-end")
     }
 
     @MainActor

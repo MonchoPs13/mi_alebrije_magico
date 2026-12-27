@@ -20,6 +20,7 @@ struct MiAlebrijeApp: App {
     private let options = LaunchOptions.current()
     @State private var session = AppSession()
     @State private var router = Router()
+    @State private var thumbnails = ThumbnailCache()
 
     var body: some Scene {
         WindowGroup {
@@ -39,9 +40,10 @@ struct MiAlebrijeApp: App {
         if options.developerHome {
             DeveloperHomeScreen()
         } else {
-            RootView(options: options) { [audio] in audio.prepareEffects() }
+            RootView(options: options, thumbnails: thumbnails) { [audio] in audio.prepareEffects() }
                 .environment(session)
                 .environment(router)
+                .environment(thumbnails)
         }
     }
 

@@ -42,7 +42,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Profiles/ProfilePicker.swift`, `ProfileScreen.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 2"
 
-- [ ] **PG7 — Screen 3: header, grid, thumbnails, empty state and guest mode**
+- [~] **PG7 — Screen 3: header, grid, thumbnails, empty state and guest mode** *(written 2026-12-27; waiting for its Mac run. As built: the sparkles are SF Symbols; tests are in `GalleryTests.swift`)*
   - Acceptance: header with avatar, "¡Hola, {nombre}!" and "Salir" (→ State B, no confirmation); title with "¿Sabías que?" (fact toast, no repeats twice in a row); `@Query` of the active profile's alebrijes, newest first, 2/3/4 columns; tiles from `ThumbnailCache` (decoded off the main actor); empty state; guest banner with "Crear perfil" (State A as a sheet); pinned "+ Crear Alebrije" and "Mis Fotos" route to their placeholders.
   - Verify (cloud Mac): `ThumbnailCacheTests`, `GalleryQueryTests` (only the active profile's alebrijes, newest first); UI steps: `gallery` scenario shows its tiles in order; `empty` shows the empty state; guest shows the banner; `hundred` scrolls to the end; screenshots
   - Files: `F/Gallery/{GalleryScreen,GalleryGrid,GalleryTile,GuestBanner,ThumbnailCache}.swift`, tests, `Localizable.xcstrings`
