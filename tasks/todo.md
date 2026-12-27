@@ -48,7 +48,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Gallery/{GalleryScreen,GalleryGrid,GalleryTile,GuestBanner,ThumbnailCache}.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 3"
 
-- [ ] **PG8 — Gallery selection, action bar, delete and pulse**
+- [~] **PG8 — Gallery selection, action bar, delete and pulse** *(written 2026-12-27; waiting for its Mac run. As built: `Router.edit(_:)` and `editingAlebrijeID` for the builder; the action bar is two rows so the bottom doesn't jump)*
   - Acceptance: tap selects (lift, marigold ring, selected trait) and swaps the bottom buttons for "¡A Jugar!", "Editar", "Borrar" and X; X, the same tile or empty space clears; "Borrar" asks "¿Borrar a {nombre}? No se puede deshacer" ("Sí, borrar" / "No") then deletes through `Library` (photos stay); "¡A Jugar!" and "Editar" push their placeholder routes; the last saved tile pulses once (not with Reduce Motion).
   - Verify (cloud Mac): `GallerySelectionTests`; UI steps from `gallery`: select → action bar; "No" keeps the tile; "Sí, borrar" removes it; X restores the bottom buttons; screenshots
   - Files: `F/Gallery/{ActionBar,GallerySelection}.swift`, `GalleryScreen.swift`, tests, `Localizable.xcstrings`

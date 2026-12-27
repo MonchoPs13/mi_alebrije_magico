@@ -55,6 +55,46 @@ final class ShellTests: XCTestCase {
             XCTAssertTrue(app.staticTexts["toast.message"].waitForExistence(timeout: 15))
             attachScreenshot(of: app, named: "screen3-fact")
         }
+
+        step("A tap selects a tile and shows the action bar; X brings the buttons back") {
+            first.tap()
+            XCTAssertTrue(app.buttons["gallery.play"].waitForExistence(timeout: 15))
+            XCTAssertTrue(first.isSelected)
+            XCTAssertFalse(app.buttons["gallery.create"].exists)
+            attachScreenshot(of: app, named: "screen3-selected")
+            app.buttons["gallery.deselect"].tap()
+            XCTAssertTrue(app.buttons["gallery.create"].waitForExistence(timeout: 15))
+        }
+
+        step("Borrar asks first; No keeps Luzbel") {
+            first.tap()
+            XCTAssertTrue(app.buttons["gallery.delete"].waitForExistence(timeout: 15))
+            app.buttons["gallery.delete"].tap()
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 15))
+            XCTAssertEqual(alert.label, "¿Borrar a Luzbel? No se puede deshacer")
+            attachScreenshot(of: app, named: "screen3-delete-alert")
+            alert.buttons["No"].tap()
+            XCTAssertEqual(first.label, "Luzbel")
+        }
+
+        step("Sí, borrar removes it") {
+            if !app.buttons["gallery.delete"].exists { first.tap() }
+            app.buttons["gallery.delete"].tap()
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 15))
+            alert.buttons["Sí, borrar"].tap()
+            let moved = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "label == %@", "Pancho"), object: first)
+            XCTAssertEqual(XCTWaiter.wait(for: [moved], timeout: 15), .completed, "Pancho is first now")
+            XCTAssertTrue(app.buttons["gallery.create"].exists, "The selection went with it")
+        }
+
+        step("¡A Jugar! opens its placeholder") {
+            first.tap()
+            app.buttons["gallery.play"].tap()
+            XCTAssertTrue(app.staticTexts["comingSoon.title"].waitForExistence(timeout: 15))
+        }
     }
 
     @MainActor

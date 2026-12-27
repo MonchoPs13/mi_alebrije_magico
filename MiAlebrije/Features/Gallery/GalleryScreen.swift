@@ -5,8 +5,8 @@ import SwiftUI
 /// Screen 3, Mi Galería (PDF §5 Screen 3): the child's hub, and the root of the navigation stack.
 ///
 /// The header ("¡Hola, {nombre}!" and "Salir"), the title with "¿Sabías que?", the guest banner for guests, the
-/// grid of saved alebrijes (or the empty state), and the two pinned buttons. PG8 adds the selection and its
-/// action bar.
+/// grid of saved alebrijes (or the empty state), and at the bottom either the two pinned buttons or, while a tile
+/// is selected, the action bar.
 struct GalleryScreen: View {
     @Query private var profiles: [Profile]
     @Query private var alebrijes: [Alebrije]
@@ -15,6 +15,11 @@ struct GalleryScreen: View {
     @Environment(ToastCenter.self) private var toasts: ToastCenter?
     @State private var facts = FactProvider(CatalogLoader.app.factKeys)
     @State private var screenWidth: CGFloat = 0
+    @State private var selection = GallerySelection()
+    @State private var pulseID: UUID?
+    @State private var pendingDelete: Alebrije?
+    @Environment(Library.self) private var library
+    @Environment(ThumbnailCache.self) private var thumbnails
 
     /// Creates the gallery.
     /// - Parameter profileID: The active profile, or `nil` for a guest.
@@ -32,17 +37,10 @@ struct GalleryScreen: View {
             if session.isGuest {
                 GuestBanner()
             }
-            GalleryGrid(alebrijes: alebrijes, screenWidth: screenWidth)
+            GalleryGrid(alebrijes: alebrijes, screenWidth: screenWidth, selection: $selection, pulseID: pulseID)
                 .frame(maxHeight: .infinity)
-            VStack(spacing: Metrics.itemSpacing) {
-                BigButton("gallery.create", icon: "plus", meaning: .advance, identifier: "gallery.create") {
-                    router.openWorkshop()
-                }
-                BigButton("nav.photos", icon: "photo.on.rectangle", meaning: .photos, identifier: "gallery.photos") {
-                    router.openPhotos()
-                }
-            }
-            .homeIndicatorClearance()
+            bottomButtons
+                .homeIndicatorClearance()
         }
         .padding(.horizontal, Metrics.screenMargin)
         .padding(.top, Metrics.itemSpacing)
@@ -53,6 +51,60 @@ struct GalleryScreen: View {
             screenWidth = $0
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            // The tile of the alebrije just saved pulses once, then the session forgets it.
+            pulseID = session.lastSavedAlebrijeID
+            session.lastSavedAlebrijeID = nil
+        }
+        .onChange(of: alebrijes.map(\.id)) { _, ids in
+            selection.keep(onlyAmong: ids)
+        }
+        .alert(
+            deleteTitle, isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }),
+            presenting: pendingDelete
+        ) { alebrije in
+            Button("gallery.delete.confirm", role: .destructive) { delete(alebrije) }
+            Button("gallery.delete.cancel", role: .cancel) {}
+        }
+    }
+
+    /// "+ Crear Alebrije" and "Mis Fotos", or the action bar while a tile is selected.
+    @ViewBuilder private var bottomButtons: some View {
+        if let id = selection.selectedID, let selected = alebrijes.first(where: { $0.id == id }) {
+            ActionBar(
+                onPlay: { _ = router.play(.alebrije(id)) },
+                onEdit: { router.edit(id) },
+                onDelete: { pendingDelete = selected },
+                onClose: { selection.clear() })
+        } else {
+            VStack(spacing: Metrics.itemSpacing) {
+                BigButton("gallery.create", icon: "plus", meaning: .advance, identifier: "gallery.create") {
+                    router.openWorkshop()
+                }
+                BigButton("nav.photos", icon: "photo.on.rectangle", meaning: .photos, identifier: "gallery.photos") {
+                    router.openPhotos()
+                }
+            }
+        }
+    }
+
+    /// "¿Borrar a {nombre}? No se puede deshacer".
+    private var deleteTitle: Text {
+        Text(String(format: String(localized: "gallery.delete.title"), pendingDelete?.name ?? ""))
+    }
+
+    /// "Sí, borrar": deletes the alebrije and its thumbnail; its photos stay. A failure shows a toast.
+    private func delete(_ alebrije: Alebrije) {
+        let path = alebrije.thumbnailPath
+        selection.clear()
+        Task {
+            do {
+                try await library.delete(alebrije)
+                thumbnails.remove(path)
+            } catch {
+                toasts?.show(error.messageKey)
+            }
+        }
     }
 
     /// "Mi Galería" with papel picado, and the small "¿Sabías que?" button that shows a fact, never the same one

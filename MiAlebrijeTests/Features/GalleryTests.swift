@@ -111,3 +111,35 @@ struct GalleryQueryTests {
         #expect(try fixture.context.fetch(Queries.alebrijes(of: UUID())).isEmpty, "A guest sees nothing")
     }
 }
+
+@Suite("Screen 3: selection")
+struct GallerySelectionTests {
+    @Test("A tap selects, the same tap clears, another tile moves the selection")
+    func taps() {
+        let first = UUID()
+        let second = UUID()
+        var selection = GallerySelection()
+        #expect(!selection.isActive)
+        selection.tap(first)
+        #expect(selection.selectedID == first)
+        selection.tap(second)
+        #expect(selection.selectedID == second)
+        selection.tap(second)
+        #expect(!selection.isActive)
+    }
+
+    @Test("The X or empty space clears; a deleted alebrije clears too")
+    func clearing() {
+        let id = UUID()
+        var selection = GallerySelection()
+        selection.tap(id)
+        selection.clear()
+        #expect(!selection.isActive)
+
+        selection.tap(id)
+        selection.keep(onlyAmong: [id, UUID()])
+        #expect(selection.selectedID == id)
+        selection.keep(onlyAmong: [UUID()])
+        #expect(!selection.isActive)
+    }
+}

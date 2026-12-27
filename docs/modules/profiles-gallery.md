@@ -17,7 +17,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | 🟡 PG4, waiting for its Mac run |
 | Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel`, `ProfilePicker` | 🟡 written (PG5, PG6), waiting for their Mac runs |
 | Confetti | `MiAlebrije/DesignSystem/Components/ConfettiBurst.swift` | `ConfettiBurst` | 🟡 PG5 |
-| Screen 3 | `MiAlebrije/Features/Gallery/` | `GalleryScreen`, `GalleryGrid`, `GalleryTile`, `GuestBanner`, `ThumbnailCache` | 🟡 grid written (PG7); selection in PG8 |
+| Screen 3 | `MiAlebrije/Features/Gallery/` | `GalleryScreen`, `GalleryGrid`, `GalleryTile`, `GuestBanner`, `ThumbnailCache`, `GallerySelection`, `ActionBar` | 🟡 written (PG7, PG8), waiting for their Mac runs |
 | App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | ✅ PG3 |
 | Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | ✅ PG3 |
 
@@ -90,7 +90,11 @@ The work is injected as `LoadingModel.Steps`, and the clock as `now`/`sleep`, so
 - **Title** "Mi Galería" with papel picado, and a small "¿Sabías que?" that shows a fact as a toast; a `FactProvider` (`NonRepeatingPicker`) never repeats the last one.
 - **Guest banner** (`GuestBanner`), for guests only: "Eres invitado: tus alebrijes no se guardan" with "Crear perfil", which opens `CreateProfileForm` as a sheet.
 - **Grid** (`GalleryGrid`): a `@Query` of `Queries.alebrijes(of:)`, the active profile's alebrijes, newest first. A guest's query uses an ID no profile has, so it's always empty. 2 columns on iPhone; on iPad 3 up to 900 pt of screen width and 4 beyond (the screen width is measured with `onGeometryChange`). With nothing saved: the ghost over twinkling sparkles and "¡Aún no tienes alebrijes! Crea uno para verlo aquí".
-- **Pinned buttons:** "+ Crear Alebrije" (`Router.openWorkshop`) and "Mis Fotos" (`Router.openPhotos`), placeholders until `builder` and `photos`.
+- **Pinned buttons:** "+ Crear Alebrije" (`Router.openWorkshop`) and "Mis Fotos" (`Router.openPhotos`), placeholders until `builder` and `photos`. While a tile is selected, the `ActionBar` takes their place in the same two rows: "¡A Jugar!" (`Router.play(.alebrije(id))`), "Editar" (`Router.edit(id)`, which records `editingAlebrijeID` for the builder), "Borrar" and an X.
+
+**Selection** (`GallerySelection`): a tap on a tile selects it (it lifts, gets a marigold ring and reads as selected); the same tile, the X or empty space clears it, and so does deleting it. **Borrar** asks "¿Borrar a {nombre}? No se puede deshacer" with "Sí, borrar" and "No" (a system alert), then calls `Library.delete`, which removes the row and the thumbnail and keeps the photos; the cache forgets the image. A failure shows its storage message as a toast.
+
+**Pulse:** when the gallery appears it takes `AppSession.lastSavedAlebrijeID` and clears it; that tile pulses once (a spring to 1.2× and back), not with Reduce Motion. `builder` and `ofrenda` set the ID when they save.
 
 **Tiles** (`GalleryTile`) show the saved PNG thumbnail and the name on a deep-navy card; VoiceOver reads the name. They never draw the live `AlebrijeView` (PDF §8: smooth with 100 alebrijes). Images come from `ThumbnailCache`, which `MiAlebrijeApp` creates and puts in the environment:
 
@@ -109,6 +113,7 @@ Nothing here is drawn from image files yet except the avatars: `avatar_calaverit
 |---|---|---|
 | Shell | `MiAlebrijeTests/App/ShellTests.swift` (Mac) | `AppSession` sign in (moves the profile to the front), guest, Salir; `Router` intents, a back swipe only steps back, sheets and reset; each scenario's profiles, alebrijes and thumbnail files |
 | Shell, by hand | `MiAlebrijeUITests/ShellTests.swift` (UI, Mac) | No profiles → "¡Crea tu perfil!", guest in one tap; one profile → "¿Quién juega?", bubble → "¡Hola, Xóchitl!", a placeholder and back, Salir |
+| Screen 3 selection | `GalleryTests.swift` (`GallerySelectionTests`), `ShellTests.swift` (`RouterTests.edit`, UI `testGallery`) | Tap, same tap, another tile, X and deletion; Editar records the alebrije; on device the action bar, "No" keeps, "Sí, borrar" removes, "¡A Jugar!" opens its placeholder; screenshots |
 | Screen 3 | `MiAlebrijeTests/Features/GalleryTests.swift`, `MiAlebrijeUITests/ShellTests.swift` (`testGallery`, `testHundred`, `testNoProfiles`) | The cache decodes once, remembers missing files, keeps 120 and empties on a memory warning; the query lists only the active profile's alebrijes, newest first; on device the `gallery` tiles in order, a fact toast, 100 tiles scroll to the end, the guest banner, empty state and sheet; screenshots |
 | Screen 2 State B | `MiAlebrijeUITests/ShellTests.swift` (`testOneProfile`, `testSixProfiles`) | "Papás" opens the parental sheet; "+ Nuevo perfil" opens the form and "← Atrás" returns; a bubble opens that gallery; no "+ Nuevo perfil" at 6; screenshots |
 | Screen 2 State A | `MiAlebrijeTests/Features/CreateProfileModelTests.swift`, `MiAlebrijeUITests/ShellTests.swift` (`testCreateProfile`) | One avatar preselected; empty name shakes and asks; blocked and taken ("sofia" vs "Sofía") names; typing stops at 12; success saves the chosen avatar; on device, empty then "Luna" reaches "¡Hola, Luna!", with screenshots |

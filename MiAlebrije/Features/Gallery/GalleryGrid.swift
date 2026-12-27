@@ -6,6 +6,8 @@ import SwiftUI
 struct GalleryGrid: View {
     private let alebrijes: [Alebrije]
     private let screenWidth: CGFloat
+    @Binding private var selection: GallerySelection
+    private let pulseID: UUID?
 
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -16,9 +18,13 @@ struct GalleryGrid: View {
     /// - Parameters:
     ///   - alebrijes: The alebrijes, newest first.
     ///   - screenWidth: The screen's width, which picks the iPad column count.
-    init(alebrijes: [Alebrije], screenWidth: CGFloat) {
+    ///   - selection: The selected tile; a tap on a tile changes it, a tap on empty space clears it.
+    ///   - pulseID: The alebrije just saved, whose tile pulses once.
+    init(alebrijes: [Alebrije], screenWidth: CGFloat, selection: Binding<GallerySelection>, pulseID: UUID?) {
         self.alebrijes = alebrijes
         self.screenWidth = screenWidth
+        _selection = selection
+        self.pulseID = pulseID
     }
 
     var body: some View {
@@ -28,12 +34,19 @@ struct GalleryGrid: View {
             ScrollView {
                 LazyVGrid(columns: columns, spacing: Metrics.itemSpacing) {
                     ForEach(Array(alebrijes.enumerated()), id: \.element.id) { index, alebrije in
-                        GalleryTile(alebrije: alebrije)
-                            .accessibilityIdentifier("gallery.tile.\(index)")
+                        GalleryTile(
+                            alebrije: alebrije, isSelected: selection.selectedID == alebrije.id,
+                            pulses: alebrije.id == pulseID
+                        )
+                        .onTapGesture { selection.tap(alebrije.id) }
+                        .accessibilityAction { selection.tap(alebrije.id) }
+                        .accessibilityIdentifier("gallery.tile.\(index)")
                     }
                 }
                 .padding(.vertical, Metrics.itemSpacing)
             }
+            .contentShape(Rectangle())
+            .onTapGesture { selection.clear() }
             .scrollIndicators(.hidden)
             .accessibilityIdentifier("gallery.grid")
         }

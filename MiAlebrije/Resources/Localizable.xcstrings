@@ -553,6 +553,78 @@
         }
       }
     },
+    "gallery.delete" : {
+      "comment" : "Screen 3 action bar, red: asks before deleting the selected alebrije (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borrar"
+          }
+        }
+      }
+    },
+    "gallery.delete.cancel" : {
+      "comment" : "Screen 3 delete alert: keeps the alebrije (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "gallery.delete.confirm" : {
+      "comment" : "Screen 3 delete alert: the destructive button (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, borrar"
+          }
+        }
+      }
+    },
+    "gallery.delete.title" : {
+      "comment" : "Screen 3 delete alert; %@ is the alebrije's name (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar a %@? No se puede deshacer"
+          }
+        }
+      }
+    },
+    "gallery.deselect" : {
+      "comment" : "VoiceOver label of the X in Screen 3's action bar: clears the selected tile.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar selección"
+          }
+        }
+      }
+    },
+    "gallery.edit" : {
+      "comment" : "Screen 3 action bar, green: opens the selected alebrije in the workshop (PDF §5 Screen 3).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Editar"
+          }
+        }
+      }
+    },
     "gallery.empty" : {
       "comment" : "Screen 3 empty state under the ghost painter, when the child has saved nothing yet (PDF §5 Screen 3).",
       "extractionState" : "manual",
