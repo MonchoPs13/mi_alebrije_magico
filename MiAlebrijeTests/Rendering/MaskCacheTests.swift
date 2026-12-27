@@ -48,6 +48,19 @@ struct MaskCacheTests {
         #expect(cache.mask(asset: "head_nope", layer: .lineArt) == nil, "missing art gives no mask")
     }
 
+    @Test("A part's box matches the placeholder art and is worked out once")
+    func visibleBounds() throws {
+        // The dragon tail's line art spans x 676…957 and y 338…560 of the 1024 artboard (placeholder script),
+        // plus the stroke and a pixel of rounding.
+        let cache = MaskCache(art: .app)
+        let bounds = try #require(cache.visibleBounds(asset: "tail_dragon"))
+        #expect(abs(bounds.minX - 0.66) < 0.02 && abs(bounds.maxX - 0.935) < 0.02)
+        #expect(abs(bounds.minY - 0.33) < 0.02 && abs(bounds.maxY - 0.547) < 0.02)
+        _ = cache.visibleBounds(asset: "tail_dragon")
+        #expect(cache.buildCount == 1)
+        #expect(cache.visibleBounds(asset: "tail_nope") == nil)
+    }
+
     @Test("prepare builds every mask of a creature in a pose")
     func prepare() async throws {
         let catalog = try CatalogLoader.load()

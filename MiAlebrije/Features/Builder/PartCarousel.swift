@@ -156,17 +156,19 @@ private struct PartOptionCard: View {
 
     var body: some View {
         Button(action: action) {
+            // The name may use the card's whole width (captions never shrink below 17 pt), so only the drawing
+            // and the bottom edge are inset.
             VStack(spacing: Metrics.itemSpacing / 3) {
                 drawing
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxWidth: .infinity)
+                    .padding([.top, .horizontal], Metrics.tileInset)
                 Text(nameKey)
                     .alebrijeFont(.caption)
                     .foregroundStyle(Color.token(.crema))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .padding(.bottom, Metrics.tileInset)
             }
-            .padding(Metrics.tileInset)
             .background(
                 RoundedRectangle(cornerRadius: Metrics.cornerRadius, style: .continuous)
                     .fill(Color.token(.bgNight))
@@ -229,7 +231,7 @@ private struct ZoomedPart: View {
     private static let maximumZoom = 4.0
 
     var body: some View {
-        let bounds = MaskCache.shared.mask(asset: part.asset(for: .standing), layer: .lineArt)?.visibleBounds()
+        let bounds = MaskCache.shared.visibleBounds(asset: part.asset(for: .standing))
         let zoom = CGFloat(bounds?.zoom(toFill: Self.fill, maximum: Self.maximumZoom) ?? 1)
         let midX = CGFloat(bounds?.midX ?? 0.5)
         let midY = CGFloat(bounds?.midY ?? 0.5)

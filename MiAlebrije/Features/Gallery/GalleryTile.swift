@@ -35,7 +35,6 @@ struct GalleryTile: View {
                 .alebrijeFont(.caption)
                 .foregroundStyle(Color.token(.crema))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
         .padding(Metrics.tileInset)
         .background(

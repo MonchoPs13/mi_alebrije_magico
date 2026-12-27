@@ -23,6 +23,7 @@ final class MaskCache: Sendable {
     private let art: ArtLibrary
     private let storage = Storage()
     private let buildCounter = OSAllocatedUnfairLock(initialState: 0)
+    private let boundsByAsset = OSAllocatedUnfairLock<[String: MaskBounds?]>(initialState: [:])
 
     /// Creates a cache.
     /// - Parameter art: Where the images come from.
@@ -49,6 +50,18 @@ final class MaskCache: Sendable {
         buildCounter.withLock { $0 += 1 }
         storage.cache.setObject(Box(mask), forKey: name as NSString)
         return mask
+    }
+
+    /// The box around a part's line art, worked out once per asset (Screen 4's cards zoom each part with it).
+    /// - Parameter asset: The part's asset for the pose (`PartDefinition.asset(for:)`).
+    /// - Returns: The box, or `nil` when the line art is missing or empty.
+    func visibleBounds(asset: String) -> MaskBounds? {
+        if let cached = boundsByAsset.withLock({ $0[asset] }) {
+            return cached
+        }
+        let bounds = mask(asset: asset, layer: .lineArt)?.visibleBounds()
+        boundsByAsset.withLock { $0[asset] = bounds }
+        return bounds
     }
 
     /// Builds every mask one creature needs in one pose, away from the main thread.

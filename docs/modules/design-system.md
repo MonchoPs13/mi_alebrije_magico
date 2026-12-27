@@ -145,7 +145,7 @@ Five styles, from PDF §3. Apply one with `.alebrijeFont(_:)`:
 | `.title` | Baloo 2 Bold | 28 | No |
 | `.button` | Baloo 2 Bold | 26 | No |
 | `.body` | SF Pro Rounded Semibold | 21 | Yes, like `.body` |
-| `.caption` | SF Pro Rounded Medium | 17 | Yes, like `.callout`, but never below 17 pt |
+| `.caption` | SF Pro Rounded Medium | 17 | Yes, like `.callout`, but never below 17 pt. Already at the minimum, so never give it `.minimumScaleFactor`; a long caption ends in "…" instead |
 
 - **The font file.** Google Fonts now publishes Baloo 2 only as one variable font, `Resources/Fonts/Baloo2-Variable.ttf`, with every weight inside. Its named styles have their own PostScript names, `Baloo2-Bold` and `Baloo2-ExtraBold`, which is how `AppFont` loads them. Source, commit and SHA-256 are in [`Resources/Fonts/README.md`](../../MiAlebrije/Resources/Fonts/README.md). It's registered through `UIAppFonts`.
 - **Fallback.** If a Baloo style can't be loaded, `AppFont` uses SF Pro Rounded at the same size and a matching weight (`fallbackWeight`), so the layout doesn't change. `AppFont.face(isInstalled:)` decides this; tests pass a fake `isInstalled`.
