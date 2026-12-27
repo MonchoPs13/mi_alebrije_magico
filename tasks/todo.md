@@ -54,7 +54,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Gallery/{ActionBar,GallerySelection}.swift`, `GalleryScreen.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 3"
 
-- [~] **PG9 — Finish** · ⛳ checkpoint (module done) *(docs and Linux checks done 2026-12-27; waiting for your screenshot review)*
+- [x] **PG9 — Finish** · ⛳ checkpoint (module done) *(done 2026-12-27: screenshots reviewed and approved after one fix: "Salir", "Crear perfil" and "← Atrás" had their padding outside the button style, so the color only covered the text; [run 52135500673](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52135500673))*
   - Acceptance: every SPEC-profiles-gallery §8 criterion met except the parental gate (marked for `parental`); screenshots of Screens 1–3 in every state on iPhone and iPad attached to the results.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
   - Files: docs below

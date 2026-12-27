@@ -188,6 +188,7 @@ BigButton("nav.next", icon: "arrow.right", iconSide: .trailing, meaning: .advanc
 - **Selection** (`CategoryButton`): the selected one lifts to 1.08× and gets a marigold ring and glow, so color is never the only signal (PDF §11). It carries the `.isSelected` accessibility trait, which VoiceOver reads as "seleccionado".
 - **Fixed-size labels.** Category labels stop growing at the "Large" text size so they fit their 80 pt square. On the iPhone SE, four category buttons with 24 pt margins and 12 pt gaps get about 73 pt each instead of 80 (the PDF's numbers add up to 356 pt in a 327 pt space). `decorator` must check that "Patrones" still fits.
 - **Margins.** Buttons fill the width they're given; the screen adds `Metrics.screenMargin`.
+- **Small one-off buttons** (like "Salir" or "Crear perfil") that use `AlebrijeButtonStyle` directly must put the padding and the minimum height **on the label**, inside the `Button { } label: { … }`, then `.fixedSize()` the button, as `TopBar` does. The style draws its surface only behind the label, so padding added to the `Button` itself lands outside the colored shape and the text touches its edges.
 - Every component takes an `identifier` for UI tests.
 
 ### Layout and motion

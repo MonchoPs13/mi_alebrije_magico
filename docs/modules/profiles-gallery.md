@@ -1,7 +1,7 @@
 # Module: `profiles-gallery`
 
 > **Spec:** [SPEC-profiles-gallery.md](../../SPEC-profiles-gallery.md) · **Code:** [`MiAlebrije/App/`](../../MiAlebrije/App/), [`MiAlebrije/Features/`](../../MiAlebrije/Features/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Loading/) (core) · **Milestone:** M1 · **Depends on:** `design-system`, `persistence`, `rendering`, `core-domain`
-> **Status:** Built (PG1–PG8, 2026-12-27): every test passes on Linux and on the cloud Mac (iPhone and iPad). Waiting for the screenshot review (PG9).
+> **Status:** Done (PG1–PG9, 2026-12-27): every test passes on Linux and on the cloud Mac (iPhone and iPad), and the screenshots were reviewed.
 
 ## 1. Purpose
 
