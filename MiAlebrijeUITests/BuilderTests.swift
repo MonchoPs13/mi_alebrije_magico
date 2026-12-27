@@ -1,7 +1,7 @@
 import XCTest
 
 /// Screen 4 and the workshop frame (SPEC-builder §2.2, §2.3): opening the workshop from the gallery, the ways out
-/// of it, "Siguiente →", the carousel and the categories. Each launch starts from the seeded `gallery` scenario (Xóchitl, five alebrijes).
+/// of it, "Siguiente →", the carousel, the categories, Sorpresa, "Editar" and the parts matrix. Each launch starts from the seeded `gallery` scenario (Xóchitl, five alebrijes).
 final class BuilderTests: XCTestCase {
     override func setUp() {
         continueAfterFailure = true
@@ -141,7 +141,80 @@ final class BuilderTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testEditSavedAlebrije() {
+        let app = launch(scenario: "gallery")
+        let bubble = app.buttons["profile.bubble.0"]
+        XCTAssertTrue(bubble.waitForExistence(timeout: 30))
+        bubble.tap()
+        let pancho = app.descendants(matching: .any)["gallery.tile.1"].firstMatch
+        XCTAssertTrue(pancho.waitForExistence(timeout: 15))
+        XCTAssertEqual(pancho.label, "Pancho")
+        let title = app.staticTexts["builder.title"]
+
+        step("Editar opens Screen 4 with Pancho's parts selected") {
+            pancho.tap()
+            let edit = app.buttons["gallery.edit"]
+            XCTAssertTrue(edit.waitForExistence(timeout: 10))
+            edit.tap()
+            XCTAssertTrue(title.waitForExistence(timeout: 15))
+            XCTAssertTrue(
+                preview(in: app).waitForLabel(containing: "cabeza Xolo, cuerpo Ave, alas Monarca"),
+                preview(in: app).label)
+            XCTAssertTrue(app.buttons["builder.option.head_xolo"].waitForSelection())
+            attachScreenshot(of: app, named: "screen4-edit")
+        }
+
+        step("Nothing changed, so 🏠 Galería leaves at once") {
+            app.buttons["topBar.gallery"].tap()
+            XCTAssertTrue(app.buttons["gallery.create"].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.alerts.firstMatch.exists)
+        }
+    }
+
+    /// Every head × body, with and without wings, in the Screen 4 preview (PDF §5 Screen 4: "QA checks the full
+    /// matrix"). The screenshots are for a person to look at; the drawing itself is checked pixel by pixel by
+    /// `AlebrijeProbeTests`.
+    @MainActor
+    func testPartsMatrix() {
+        let app = launch(scenario: "gallery")
+        let bubble = app.buttons["profile.bubble.0"]
+        XCTAssertTrue(bubble.waitForExistence(timeout: 30))
+        bubble.tap()
+        let create = app.buttons["gallery.create"]
+        XCTAssertTrue(create.waitForExistence(timeout: 15))
+        create.tap()
+        XCTAssertTrue(app.staticTexts["builder.title"].waitForExistence(timeout: 15))
+
+        let heads = [("head_jaguar", "Jaguar"), ("head_xolo", "Xolo")]
+        let bodies = [("body_felino", "Felino"), ("body_ave", "Ave")]
+        let wings = [("wings_monarca", "alas Monarca"), ("none", "sin alas")]
+        for (wingID, wingLabel) in wings {
+            pick(wingID, in: "wings", app: app)
+            for (headID, headName) in heads {
+                pick(headID, in: "head", app: app)
+                for (bodyID, bodyName) in bodies {
+                    pick(bodyID, in: "body", app: app)
+                    let expected = "cabeza \(headName), cuerpo \(bodyName), \(wingLabel)"
+                    XCTAssertTrue(preview(in: app).waitForLabel(containing: expected), preview(in: app).label)
+                    sleep(1)  // let the poof finish
+                    attachScreenshot(of: app, named: "screen4-matrix-\(headID)-\(bodyID)-\(wingID)")
+                }
+            }
+        }
+    }
+
     // MARK: - Helpers
+
+    /// Opens a category and taps one of its options.
+    @MainActor
+    private func pick(_ optionID: String, in category: String, app: XCUIApplication) {
+        app.buttons["builder.category.\(category)"].tap()
+        let option = app.buttons["builder.option.\(optionID)"]
+        XCTAssertTrue(option.waitForExistence(timeout: 10), optionID)
+        option.tap()
+        XCTAssertTrue(option.waitForSelection(), optionID)
+    }
 
     /// The Screen 4 preview, found by its VoiceOver label ("Alebrije: cabeza …").
     @MainActor

@@ -34,7 +34,7 @@ Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builde
   - Verify (cloud Mac): UI: "Sorpresa" changes the preview's label; screenshot
   - Files: `F/Builder/BuilderScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
 
-- [ ] **B6 — Finish** · ⛳ checkpoint (module done)
+- [~] **B6 — Finish** · ⛳ checkpoint (module done) *(tests and docs written 2026-12-27; waiting for the Mac run, then your screenshot review)*
   - Acceptance: "Editar" on a gallery tile opens Screen 4 with that alebrije's parts selected; every head × body, with and without wings, is captured in the preview on both devices; every SPEC-builder §8 criterion met.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
   - Files: `MiAlebrijeUITests/BuilderTests.swift`, docs below

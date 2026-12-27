@@ -17,14 +17,14 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Fantasmita pintor** | The ghost painter mascot that gives tips and fills empty states | `GhostMascot`, `GhostTip` (design system) |
 | **¿Sabías que…?** | "Did you know…?" fact cards | `FactProvider`, `catalog.factKeys` |
 | **Galería / Mi Galería** | The child's home screen with their alebrijes (Screen 3) | root of the navigation stack |
-| **Taller** | Workshop: Screens 4 (build), 5 (decorate) and 6 (name and save) | `Route.isWorkshop`, `DraftState` |
+| **Taller** | Workshop: Screens 4 (build), 5 (decorate) and 6 (name and save) | `Route.isWorkshop`, `DraftState`, `WorkshopFrame` |
 | **Cabeza, Cuerpo, Alas, Cola** | Head, body, wings, tail | `PartSlot.head/.body/.wings/.tail` |
 | **Sin alas** | "No wings" option | `wingsID == nil` |
 | **Pintar, Patrones, Brillo, Flores** | Decorator tools: paint, patterns, shine, flower stickers | `DraftChange.fill/.pattern/.shine/.addSticker` |
 | **Dorado, Arcoíris, Estrellitas** | Shine effects: gold, rainbow, little stars | shine IDs `gold`, `rainbow`, `stars` |
 | **De pie, Sentado, Volar** | Poses: standing, sitting, flying | `Pose.standing/.sitting/.flying` |
 | **Escenario** | Background scene in ¡A Jugar! | `SceneDefinition` |
-| **Sorpresa** | "Surprise" dice that picks random parts | `PartSelection.random` |
+| **Sorpresa** | "Surprise" dice on Screen 4 that picks a random part in every category, always a different creature | `PartSelection.surprise` |
 | **Deshacer, Borrar todo** | Undo, Clear all | `DraftState.undo()`, `DraftChange.clearDecoration` |
 | **¡Guardar!, Terminar ✔, ¡A Jugar!** | Save (stay), Finish (save if needed and go to the gallery), Play | `DraftState.needsSave`, `NavigationModel.finishWorkshop()`, `.play(_:)` |
 | **Galería (button) vs Anterior / Atrás** | Jump to the gallery vs one screen back | `goToGallery()` vs `back()` |
@@ -46,7 +46,9 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Catalog** | `catalog.json`: all content the app offers, by ID |
 | **Config / design** | `AlebrijeConfig`: an alebrije as a recipe of catalog IDs, stored as JSON |
 | **Resolve** | Checking a saved design against the catalog and repairing missing IDs (`Catalog.resolve`) |
-| **Draft** | The alebrije being edited in the workshop, in memory until saved (`DraftState`, `AlebrijeDraft`) |
+| **Draft** | The alebrije being edited in the workshop, in memory until saved (`DraftState` in the core, `AlebrijeDraft` in the app). `AppSession.draft` holds the one draft: "+ Crear Alebrije" and "Editar" start it, leaving the workshop or "Salir" drops it |
+| **Workshop frame** | What Screens 4–6 share: the top bar with "🏠 Galería", the bottom bar, and the "¿Salir sin guardar?" question (`WorkshopFrame`) |
+| **Carousel start** | The first visible option in Screen 4's carousel; the arrows move it a page at a time (`CarouselPaging`) |
 | **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`, `Library.cleanUpOrphans`) |
 | **Library** | The one object that changes saved data (profiles, alebrijes, photos and their files); screens only read with `@Query` ([ADR 0013](adr/0013-one-library-for-writes.md)) |
 | **Save order** | Files first, then the row; for deletes, the row first, then the files (`SavePlan`). A failure undoes the steps already done |

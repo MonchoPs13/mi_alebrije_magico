@@ -4,7 +4,7 @@ Every acceptance criterion in PDF §5 and every target in PDF §12, with what ch
 
 **Status:** ✅ checked by an automated test · 🧩 the rule's logic is tested in `core-domain`; the screen or device part is still pending in the named module · ⏳ pending in the named module · 🖐 manual check (steps written when the module is built)
 
-Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unless they say otherwise. Last updated: 2026-12-20 (`design-system` DS6).
+Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unless they say otherwise. Last updated: 2026-12-27 (`builder` B6).
 
 ## Screen 1 — Pantalla de carga
 
@@ -42,11 +42,13 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S4.1 | Every combination of parts renders with no gaps or overlaps (full heads × bodies matrix, with wings and tails) | rendering, builder | Placement math: `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…"; drawing: `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside its region's lines, for every head × body, with and without wings" and "Draw order…" in all 3 poses. The builder's preview is pending | 🧩 |
-| S4.2 | Swapping a part updates the preview in under 100 ms | builder | — | ⏳ |
-| S4.3 | The active category is always clearly visible | builder | — | ⏳ |
+| S4.1 | Every combination of parts renders with no gaps or overlaps (full heads × bodies matrix, with wings and tails) | rendering, builder | Placement math: `Geometry/CreatureLayoutTests.swift` › "Every attach point lands on its anchor…"; drawing: `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside its region's lines, for every head × body, with and without wings" and "Draw order…" in all 3 poses. On screen: UI `MiAlebrijeUITests/BuilderTests.swift` › `testPartsMatrix` captures every head × body with and without wings in the Screen 4 preview, on iPhone and iPad, for review. Manual: repeat the review when the final parts arrive (PDF §13 M2 exit) | ✅ 🖐 |
+| S4.2 | Swapping a part updates the preview in under 100 ms | builder | The swap is one in-memory edit and the preview redraws in the same frame (`AlebrijeDraftTests`; UI `testSwapParts` sees the new label). Manual: on the oldest supported device, record the screen in slow motion while tapping options; the new part shows within 6 frames at 60 fps | 🖐 |
+| S4.3 | The active category is always clearly visible | builder | `CategoryButton` lifts, rings and glows the active one and gives it the selected trait; UI `testSwapParts` checks each category reads as selected when tapped; screenshots of each category | ✅ |
 | S4.4 | Swapping a part resets that part's decoration; keeping it keeps decoration | core-domain | `Editing/EditingTests.swift` › "Swapping a part resets only…", "Picking the part that's already there…" | ✅ |
-| S4.5 | Sorpresa picks a random part in every category | core-domain, builder | `Editing/EditingTests.swift` › "Sorpresa picks real parts…" | 🧩 |
+| S4.5 | Sorpresa picks a random part in every category | core-domain, builder | `Editing/EditingTests.swift` › "Sorpresa picks real parts…", "Sorpresa always changes something…", "…gives up after 10 draws…"; UI `testSwapParts` › "Sorpresa changes the creature" | ✅ |
+| S4.6 | (PDF §3) "🏠 Galería" in the workshop with unsaved changes asks "¿Salir sin guardar?"; with none it leaves at once; the edge swipe can't leave | core-domain, builder | `Navigation/NavigationTests.swift` › `galleryRequest` matrix; UI `testWorkshopFrame` (no question without changes, edge swipe stays), `testSwapParts` ("Seguir creando" stays, "Sí, salir" leaves and the next draft starts fresh), `testEditSavedAlebrije` (opening a saved alebrije and leaving asks nothing) | ✅ |
+| S4.7 | (PDF §5 Screen 3) "Editar" loads all of the alebrije's parts and decoration | builder | `AlebrijeDraftTests` › "Editing loads the saved design…", "A part the catalog no longer has…"; UI `testEditSavedAlebrije` (Pancho's parts selected, belly painted in the screenshot) | ✅ |
 
 ## Screen 5 — ¡A decorar!
 
@@ -126,7 +128,7 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 |---|---|---|---|---|
 | P.1 | Cold launch to loading screen under 1 s | profiles-gallery | Instruments, oldest device | ⏳ 🖐 |
 | P.2 | Loading screen to Screen 2: 3 s minimum, 5 s maximum | profiles-gallery | — | ⏳ |
-| P.3 | Part swap, fill, pose or background change visible in under 100 ms | builder, decorator, play-photos | — | ⏳ |
+| P.3 | Part swap, fill, pose or background change visible in under 100 ms | builder, decorator, play-photos | Part swap: S4.2 🖐. Fill, pose, background: pending | ⏳ |
 | P.4 | Save alebrije (with thumbnail) under 500 ms | ofrenda | — | ⏳ |
 | P.5 | Take and save a photo under 1 s | play-photos | — | ⏳ |
 | P.6 | 60 fps in the workshop and ¡A Jugar! | decorator, play-photos | — | ⏳ 🖐 |
