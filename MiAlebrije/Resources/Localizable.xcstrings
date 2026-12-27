@@ -781,6 +781,30 @@
         }
       }
     },
+    "profile.new" : {
+      "comment" : "Screen 2 State B: the \"+\" bubble after the profiles that opens \"¡Crea tu perfil!\"; hidden at 6 profiles (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo perfil"
+          }
+        }
+      }
+    },
+    "profile.parents" : {
+      "comment" : "Screen 2 State B: small button with a gear at the top right; opens the parental gate (PDF §5 Screen 2).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Papás"
+          }
+        }
+      }
+    },
     "profile.pick.title" : {
       "comment" : "Screen 2 State B title, above the profile bubbles (PDF §5 Screen 2).",
       "extractionState" : "manual",

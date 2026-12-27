@@ -15,7 +15,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 |---|---|---|---|
 | Loading steps | core `Loading/` | `LoadingStep`, `LoadingProgress` | ✅ PG1 |
 | Screen 1 | `MiAlebrije/Features/Splash/` | `LoadingModel`, `LoadingScreen` | 🟡 PG4, waiting for its Mac run |
-| Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel` | 🟡 State A written (PG5); State B in PG6 |
+| Screen 2 | `MiAlebrije/Features/Profiles/` | `ProfileScreen`, `CreateProfileForm`, `CreateProfileModel`, `ProfilePicker` | 🟡 written (PG5, PG6), waiting for their Mac runs |
 | Confetti | `MiAlebrije/DesignSystem/Components/ConfettiBurst.swift` | `ConfettiBurst` | 🟡 PG5 |
 | App shell | `MiAlebrije/App/` | `AppSession`, `Router`, `RootView`, `ComingSoonScreen`, `LaunchOptions` | ✅ PG3 |
 | Test scenarios (Debug) | `MiAlebrije/App/Debug/TestScenarios.swift` | `TestScenario` | ✅ PG3 |
@@ -70,7 +70,7 @@ The work is injected as `LoadingModel.Steps`, and the clock as `now`/`sleep`, so
 
 ### Screen 2: profiles
 
-`ProfileScreen` shows **State A**, `CreateProfileForm`, when there are no profiles or "+ Nuevo perfil" was tapped, and **State B**, "¿Quién juega?", otherwise. Once a profile is created, the screen keeps the form up through the confetti, even though the list is no longer empty.
+`ProfileScreen` shows **State A**, `CreateProfileForm`, when there are no profiles or "+ Nuevo perfil" was tapped, and **State B**, `ProfilePicker`, otherwise. Once a profile is created, the screen keeps the form up through the confetti, even though the list is no longer empty.
 
 `CreateProfileForm` (PDF §5 Screen 2 State A):
 
@@ -78,6 +78,8 @@ The work is injected as `LoadingModel.Steps`, and the clock as `now`/`sleep`, so
 - "Pon tu nombre aquí": `CreamTextField` with the keyboard rules; `CreateProfileModel` cuts the name at 12 characters as it's typed.
 - "¡A crear!": `CreateProfileModel.create(in:)` calls `Library.createProfile`. An empty name shakes the field; any failure shows its message in a `GhostTip` (`ProfileError.messageKey`: "¡Escribe tu nombre!", "¡Ese nombre ya existe! Prueba otro", "Prueba otro nombre", the 6-profile limit, or a storage message). Success plays the fanfare, shows `ConfettiBurst` for 1.5 s (none with Reduce Motion), then signs in, which opens the empty gallery.
 - The way out depends on `CreateProfileForm.Context`: `.firstProfile` has only "O jugar como invitado"; `.anotherProfile` adds "← Atrás" back to State B; `.sheet` (from the guest banner's "Crear perfil", `Router.Sheet.createProfile`) has "Cerrar" instead of the guest link and closes itself after signing in.
+
+`ProfilePicker` (PDF §5 Screen 2 State B): a bubble per profile, most recently used first (`Queries.profiles`), 2 columns on iPhone and 3 on iPad. VoiceOver reads each bubble as the child's name. A tap signs in (`AppSession.signIn`, which also records the use), and the root switches to that child's gallery. After the profiles comes the dashed "+ Nuevo perfil" bubble, hidden at 6 profiles (`ProfileRules.canCreate`), then "O jugar como invitado". "Papás" is a small gear button at the top right that opens the parental sheet (`Router.Sheet.parental`, still `ComingSoonScreen` until the parental module).
 
 ### Placeholder art
 
@@ -89,6 +91,7 @@ Nothing here is drawn from image files yet except the avatars: `avatar_calaverit
 |---|---|---|
 | Shell | `MiAlebrijeTests/App/ShellTests.swift` (Mac) | `AppSession` sign in (moves the profile to the front), guest, Salir; `Router` intents, a back swipe only steps back, sheets and reset; each scenario's profiles, alebrijes and thumbnail files |
 | Shell, by hand | `MiAlebrijeUITests/ShellTests.swift` (UI, Mac) | No profiles → "¡Crea tu perfil!", guest in one tap; one profile → "¿Quién juega?", bubble → "¡Hola, Xóchitl!", a placeholder and back, Salir |
+| Screen 2 State B | `MiAlebrijeUITests/ShellTests.swift` (`testOneProfile`, `testSixProfiles`) | "Papás" opens the parental sheet; "+ Nuevo perfil" opens the form and "← Atrás" returns; a bubble opens that gallery; no "+ Nuevo perfil" at 6; screenshots |
 | Screen 2 State A | `MiAlebrijeTests/Features/CreateProfileModelTests.swift`, `MiAlebrijeUITests/ShellTests.swift` (`testCreateProfile`) | One avatar preselected; empty name shakes and asks; blocked and taken ("sofia" vs "Sofía") names; typing stops at 12; success saves the chosen avatar; on device, empty then "Luna" reaches "¡Hola, Luna!", with screenshots |
 | Screen 1 | `MiAlebrijeTests/Features/LoadingModelTests.swift`, `MiAlebrijeUITests/ShellTests.swift` (`testLoadingScreen`, `testStoreFailure`) | Fast launch waits until 3 s; slow launch doesn't wait; routes for 0 and 2 profiles; failure then Reintentar finishes without going back; the screen and the failure state on device, with screenshots |
 | Loading steps | `AlebrijeCoreTests/Loading/LoadingProgressTests.swift` | Shares add up to 1; empty at the start and exactly 1.0 at the end in any order; never backwards with repeats; leaving needs every step and 3 s |

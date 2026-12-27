@@ -36,7 +36,7 @@ Spec: [SPEC-profiles-gallery.md](../SPEC-profiles-gallery.md). Plan: [plan.md](p
   - Files: `F/Profiles/{ProfileScreen,CreateProfileForm,CreateProfileModel}.swift`, tests, `Localizable.xcstrings`
   - Docs: module doc "Screen 2"
 
-- [ ] **PG6 — Screen 2 State B: ¿Quién juega?**
+- [~] **PG6 — Screen 2 State B: ¿Quién juega?** *(written 2026-12-27; waiting for its Mac run)*
   - Acceptance: bubbles ordered by last use, 2 columns on iPhone and 3 on iPad; tap signs in and opens that profile's gallery; "+ Nuevo perfil" hidden at 6; guest link; "Papás" (gear, top right) opens the parental sheet.
   - Verify (cloud Mac): UI steps: scenario `sixProfiles` has no "+ Nuevo perfil"; `oneProfile` → tap bubble → gallery; "Papás" opens the parental placeholder; screenshots
   - Files: `F/Profiles/ProfilePicker.swift`, `ProfileScreen.swift`, tests, `Localizable.xcstrings`

@@ -63,6 +63,23 @@ final class ShellTests: XCTestCase {
         let title = app.staticTexts["profile.title"]
         XCTAssertTrue(title.waitForExistence(timeout: 30), "Loading leads to Screen 2, never into the profile")
         XCTAssertEqual(title.label, "¿Quién juega?", "With profiles, State B")
+        attachScreenshot(of: app, named: "screen2-pick")
+
+        step("Papás opens the parental sheet") {
+            app.buttons["profile.parents"].tap()
+            XCTAssertTrue(app.staticTexts["comingSoon.title"].waitForExistence(timeout: 10))
+            app.buttons["comingSoon.close"].tap()
+            XCTAssertTrue(app.buttons["profile.new"].waitForExistence(timeout: 10))
+        }
+
+        step("+ Nuevo perfil opens the form, and ← Atrás comes back") {
+            app.buttons["profile.new"].tap()
+            let back = app.buttons["profile.back"]
+            XCTAssertTrue(back.waitForExistence(timeout: 10))
+            XCTAssertEqual(app.staticTexts["profile.title"].label, "¡Crea tu perfil!")
+            back.tap()
+            XCTAssertTrue(app.buttons["profile.bubble.0"].waitForExistence(timeout: 10))
+        }
 
         step("A bubble opens that profile's gallery") {
             let bubble = app.buttons["profile.bubble.0"]
@@ -86,6 +103,17 @@ final class ShellTests: XCTestCase {
             XCTAssertTrue(pick.waitForExistence(timeout: 10))
             XCTAssertEqual(pick.label, "¿Quién juega?")
         }
+    }
+
+    @MainActor
+    func testSixProfiles() {
+        let app = launch(scenario: "sixProfiles")
+        XCTAssertTrue(app.buttons["profile.bubble.0"].waitForExistence(timeout: 30))
+        attachScreenshot(of: app, named: "screen2-six")
+        // The grid is lazy; on iPhone the last row starts below the screen.
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["profile.bubble.5"].waitForExistence(timeout: 10))
+        XCTAssertFalse(app.buttons["profile.new"].exists, "No + Nuevo perfil at 6 profiles")
     }
 
     @MainActor
