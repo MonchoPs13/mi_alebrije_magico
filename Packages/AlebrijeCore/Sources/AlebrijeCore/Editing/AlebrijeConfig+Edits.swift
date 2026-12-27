@@ -46,6 +46,42 @@ public struct PartSelection: Hashable, Sendable {
             tailID: pick(.tail)
         )
     }
+
+    /// How many times ``surprise(from:current:using:)`` draws before it gives up.
+    public static let surpriseAttempts = 10
+
+    /// What the Sorpresa button picks: a random part for every slot that differs from the creature the child
+    /// already has, so the button always visibly does something (SPEC-builder §2.3).
+    ///
+    /// It draws ``random(from:using:)`` up to ``surpriseAttempts`` times and returns the first pick that differs
+    /// from `current`. If every draw matches (a catalog with almost no parts), it returns the last draw, which
+    /// equals `current`, rather than looping forever.
+    /// - Parameters:
+    ///   - catalog: Where the parts come from.
+    ///   - current: The parts the alebrije has now.
+    ///   - rng: The random source.
+    /// - Returns: The chosen parts.
+    public static func surprise(
+        from catalog: Catalog,
+        current: PartSelection,
+        using rng: inout some RandomNumberGenerator
+    ) -> PartSelection {
+        var pick = random(from: catalog, using: &rng)
+        var attempts = 1
+        while pick == current, attempts < surpriseAttempts {
+            pick = random(from: catalog, using: &rng)
+            attempts += 1
+        }
+        return pick
+    }
+}
+
+extension PartSelection {
+    /// The parts an alebrije has now.
+    /// - Parameter config: The alebrije.
+    public init(_ config: AlebrijeConfig) {
+        self.init(headID: config.headID, bodyID: config.bodyID, wingsID: config.wingsID, tailID: config.tailID)
+    }
 }
 
 extension AlebrijeConfig {

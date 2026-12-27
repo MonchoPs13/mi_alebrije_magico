@@ -34,6 +34,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Names | `Validation/` | `NameValidator`, `BlockedWords` | ✅ |
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
+| Workshop | `Workshop/` | `CarouselPaging` (Screen 4's options carousel) | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
 | Hit-testing | `Rendering/` | `AlphaMask`, `MaskLayer`, `RegionHitTester`; documented in the [rendering module](rendering.md#hit-testing) | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
@@ -271,7 +272,9 @@ stateDiagram-v2
 - `needsSave` decides whether Terminar ✔ saves. ¡Guardar! and ¡A Jugar! always save.
 - After the first save of a new alebrije, `alebrijeID` is set, so pressing ¡Guardar! again updates the same alebrije and never creates a copy (PDF Screen 6).
 
-**Sorpresa:** `PartSelection.random(from: catalog, using: &rng)` picks a random part per slot (wings may be "Sin alas"), then `draft.apply(.replaceParts(selection))`.
+**Sorpresa:** `PartSelection.surprise(from: catalog, current: PartSelection(draft.config), using: &rng)` picks a random part per slot (wings may be "Sin alas") with `PartSelection.random`, drawing again up to `surpriseAttempts` (10) times while the pick equals the current creature, so the button always changes something; then `draft.apply(.replaceParts(selection))`. With a catalog too small to give anything new it returns the current parts instead of looping.
+
+**The options carousel** (`CarouselPaging`): Screen 4 shows 3 options at a time on iPhone and 5 on iPad. The carousel's position is the **start**, the first visible option. `start(showing:)` gives the start for a category's selected part (its page, pulled back so the tray stays full); `previous(from:)` and `next(from:)` move a page for the arrows, never past `lastStart`; `canGoBack(from:)` and `canGoForward(from:)` say when an arrow is dimmed. A swipe may leave the start between pages, and the arrows work from there.
 
 ### Names: profile and alebrije names
 
@@ -444,7 +447,8 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Layout | `Geometry/CreatureLayoutTests.swift`, `Geometry/StickerPoseMapperTests.swift` | Attach lands on anchor (+ offset) for all 12 head × body × pose combinations of the sample, rotation around attach, draw order with/without zOrder and wings, touch → part round trip, body stickers with the PDF sitting transform, identity poses, other parts unchanged, rotating transforms |
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
-| Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa, Sorpresa always changing something and giving up after 10 draws), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Workshop | `Workshop/CarouselPagingTests.swift` | Arrows move a page and stop with the tray full, dimmed at the ends, the selected option's page on iPhone (3) and iPad (5), fewer options than fit, no options, out-of-range starts and sizes |
 | catalog-lint | `Tests/CatalogLintTests/CatalogLinterTests.swift` (separate target) | Argument parsing, sample passes with warnings, broken catalog fails with each error, unreadable file, missing images (groups count), missing strings |
 | Parental gate | `ParentalGate/ParentalGateTests.swift` | Ranges over 1,000 draws covering all 63 pairs, no repeated question, answer digits, clamping, pass, new question on a wrong answer, lock-out on the third, pass after two mistakes, final outcomes |
 | Storage | `Storage/StorageTests.swift` | Path formats, reading paths back (any UUID case), invalid paths, orphans found and kept, unknown files in managed folders, store and outside files never reported, photo and alebrije IDs kept separate |

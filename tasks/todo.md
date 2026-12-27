@@ -6,7 +6,7 @@ One section per module, current module first. Each task is one commit with a Spa
 
 Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builder-m2--the-shared-draft-and-screen-4). `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `F/` means `MiAlebrije/Features/`.
 
-- [ ] **B1 — Sorpresa re-roll and carousel paging (core, Linux)**
+- [x] **B1 — Sorpresa re-roll and carousel paging (core, Linux)** *(done 2026-12-27: 221 core tests, coverage 98.15%. As built: the carousel's position is its first visible option ("start") rather than a page number, because a swipe can stop between pages; `PartSelection(config)` reads an alebrije's parts)*
   - Acceptance: `PartSelection.surprise(from:current:using:)` draws again up to 10 times while the pick equals the current parts, and returns a real part (or "Sin alas") for every slot; with a one-part catalog it returns the current parts without looping forever. `CarouselPaging` (visible count 3 or 5, option count): page count, the page holding an index, the first index of a page, and whether "previous" and "next" are enabled; 0 options and fewer options than one page work.
   - Verify: `make core-test && make core-coverage && make lint`
   - Files: `Core/Editing/AlebrijeConfig+Edits.swift`, `Core/Workshop/CarouselPaging.swift`, `CoreTests/Editing/EditingTests.swift`, `CoreTests/Workshop/CarouselPagingTests.swift`

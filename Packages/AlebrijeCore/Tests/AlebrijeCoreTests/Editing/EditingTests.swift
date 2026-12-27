@@ -177,6 +177,50 @@ struct ConfigEditTests {
         #expect(Set(picks.map(\.bodyID)) == ["body_felino", "body_ave"])
         #expect(Set(picks.map(\.wingsID)) == ["wings_monarca", nil])
     }
+
+    @Test("Sorpresa always changes something when the catalog allows it")
+    func surpriseChanges() throws {
+        let catalog = try CatalogFixture.sample()
+        var rng = SeededGenerator(seed: 7)
+        for _ in 0..<200 {
+            let current = PartSelection.random(from: catalog, using: &rng)
+            let pick = PartSelection.surprise(from: catalog, current: current, using: &rng)
+            #expect(pick != current)
+            #expect(catalog.part(pick.headID)?.slot == .head)
+            #expect(catalog.part(pick.tailID)?.slot == .tail)
+        }
+    }
+
+    @Test("Sorpresa gives up after 10 draws instead of looping forever")
+    func surpriseGivesUp() throws {
+        let catalog = try CatalogFixture.sample()
+        var rng = CountingZeroGenerator()
+        let first = PartSelection.random(from: catalog, using: &rng)
+        let drawsPerPick = rng.calls
+        let pick = PartSelection.surprise(from: catalog, current: first, using: &rng)
+        #expect(pick == first)
+        #expect(rng.calls == drawsPerPick * (1 + PartSelection.surpriseAttempts))
+    }
+
+    @Test("A selection reads an alebrije's parts")
+    func selectionFromConfig() {
+        let selection = PartSelection(EditFixtures.decorated)
+        #expect(
+            selection
+                == PartSelection(
+                    headID: "head_jaguar", bodyID: "body_felino", wingsID: "wings_monarca", tailID: "tail_dragon")
+        )
+    }
+}
+
+/// Always returns 0, so every random pick is the first option; counts how often it's asked.
+private struct CountingZeroGenerator: RandomNumberGenerator {
+    var calls = 0
+
+    mutating func next() -> UInt64 {
+        calls += 1
+        return 0
+    }
 }
 
 @Suite("UndoStack")
