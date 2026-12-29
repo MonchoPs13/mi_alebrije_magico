@@ -90,7 +90,10 @@ struct CatalogLinterTests {
         let dir = try Self.tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let path = dir.appendingPathComponent("Localizable.xcstrings").path
-        let catalog = #"{"sourceLanguage":"es-MX","strings":{"catalog.head_jaguar":{},"fact.01":{}},"version":"1.0"}"#
+        let regions = Self.regionNames.map { #""region.\#($0)":{}"# }.joined(separator: ",")
+        let catalog =
+            #"{"sourceLanguage":"es-MX","strings":{"catalog.head_jaguar":{},"fact.01":{},"#
+            + regions + #"},"version":"1.0"}"#
         try catalog.write(toFile: path, atomically: true, encoding: .utf8)
 
         let report = CatalogLinter.run(.init(catalogPath: Self.sample, stringsPath: path))
@@ -98,5 +101,24 @@ struct CatalogLinterTests {
         #expect(report.lines.contains("warning: strings: missing key 'catalog.head_xolo'"))
         #expect(report.lines.contains("warning: strings: missing key 'fact.02'"))
         #expect(!report.lines.contains { $0.contains("'catalog.head_jaguar'") || $0.contains("'fact.01'") })
+    }
+
+    /// Every region name in the sample catalog.
+    static let regionNames = ["base", "belly", "ears", "legs", "muzzle", "spots", "tip"]
+
+    @Test("A missing region name is an error")
+    func regionStrings() throws {
+        let dir = try Self.tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("Localizable.xcstrings").path
+        let present = Self.regionNames.filter { $0 != "muzzle" }.map { #""region.\#($0)":{}"# }
+        let catalog =
+            #"{"sourceLanguage":"es-MX","strings":{"# + present.joined(separator: ",") + #"},"version":"1.0"}"#
+        try catalog.write(toFile: path, atomically: true, encoding: .utf8)
+
+        let report = CatalogLinter.run(.init(catalogPath: Self.sample, stringsPath: path))
+        #expect(report.exitCode == 1)
+        #expect(report.lines.contains("error: strings: missing key 'region.muzzle'"))
+        #expect(!report.lines.contains { $0.contains("'region.base'") })
     }
 }

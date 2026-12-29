@@ -1009,6 +1009,90 @@
         }
       }
     },
+    "region.base" : {
+      "comment" : "Screen 5, VoiceOver: name of a part's main paintable region, as in \"Pintar cabeza, base\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base"
+          }
+        }
+      }
+    },
+    "region.belly" : {
+      "comment" : "Screen 5, VoiceOver: the belly region of a body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panza"
+          }
+        }
+      }
+    },
+    "region.ears" : {
+      "comment" : "Screen 5, VoiceOver: the ears region of a head.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orejas"
+          }
+        }
+      }
+    },
+    "region.legs" : {
+      "comment" : "Screen 5, VoiceOver: the legs region of a body.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patas"
+          }
+        }
+      }
+    },
+    "region.muzzle" : {
+      "comment" : "Screen 5, VoiceOver: the muzzle region of a head.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hocico"
+          }
+        }
+      }
+    },
+    "region.spots" : {
+      "comment" : "Screen 5, VoiceOver: the spots region of a body or wings.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Manchas"
+          }
+        }
+      }
+    },
+    "region.tip" : {
+      "comment" : "Screen 5, VoiceOver: the tip region of a tail.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Punta"
+          }
+        }
+      }
+    },
     "storage.noSpace" : {
       "comment" : "StorageError.noSpace: the device is full. Wording from PDF §12 \"Data safety\".",
       "extractionState" : "manual",

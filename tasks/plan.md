@@ -2,7 +2,7 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`decorator`](#plan-decorator-m3--screen-5-a-decorar) — draft, waiting for approval
+- [`decorator`](#plan-decorator-m3--screen-5-a-decorar) — approved 2026-12-29, in progress
 - [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — approved 2026-12-27; built, waiting for the screenshot review
 - [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — done 2026-12-27
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
@@ -14,7 +14,7 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 # Plan: `decorator` (M3) — Screen 5, ¡A decorar!
 
-> **Status:** Draft, waiting for approval · **Spec:** [SPEC-decorator.md](../SPEC-decorator.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-29, in progress · **Spec:** [SPEC-decorator.md](../SPEC-decorator.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 

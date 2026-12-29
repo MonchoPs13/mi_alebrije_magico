@@ -9,7 +9,7 @@ struct CatalogLinter {
 
           Checks the catalog's rules (errors and warnings, see docs/architecture/catalog.md).
           --assets   also report images the catalog needs that have no <name>.imageset
-          --strings  also report missing catalog.<id> and fact keys (warnings)
+          --strings  also report missing catalog.<id> and fact keys (warnings) and region.<name> keys (errors)
 
         Exit status: 0 no errors, 1 errors found, 2 bad usage or unreadable file.
         """
@@ -92,7 +92,9 @@ struct CatalogLinter {
         return names
     }
 
-    /// Display-name and fact keys missing from the String Catalog, as warnings.
+    /// Keys missing from the String Catalog. Display names and facts are warnings, because strings may trail
+    /// new art. Region names (`region.<name>`) are errors: Screen 5 reads them to VoiceOver for every region a
+    /// child can paint (SPEC-decorator §2.7).
     static func missingStrings(_ catalog: Catalog, stringsPath: String) -> [CatalogIssue] {
         guard let data = FileManager.default.contents(atPath: stringsPath),
             let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -105,8 +107,13 @@ struct CatalogLinter {
             + catalog.shines.map(\.nameKey) + catalog.stickers.map(\.nameKey) + catalog.scenes.map(\.nameKey)
             + catalog.avatars.map(\.nameKey)
         let needed = Set(itemKeys + catalog.factKeys)
-        return needed.subtracting(strings.keys).sorted().map {
+        let regionKeys = Set(catalog.parts.flatMap(\.regions).map { "region.\($0)" })
+        let missingRegions = regionKeys.subtracting(strings.keys).sorted().map {
+            CatalogIssue(.error, at: "strings", "missing key '\($0)'")
+        }
+        let missingNames = needed.subtracting(strings.keys).sorted().map {
             CatalogIssue(.warning, at: "strings", "missing key '\($0)'")
         }
+        return missingRegions + missingNames
     }
 }

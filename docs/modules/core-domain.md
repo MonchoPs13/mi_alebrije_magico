@@ -35,6 +35,7 @@ PDF sections implemented: §5 (rules inside each screen), §6, §7, §9, §10 (g
 | Navigation | `Navigation/` | `Route`, `PlaySubject`, `PlaySource`, `NavigationModel`, `GalleryRequest`, `LaunchDestination`, `TakePhotoDecision`, `ProfileRules` | ✅ |
 | Layout | `Geometry/` | `CreatureLayout`, `StickerPoseMapper`, `StickerPlacement` | ✅ |
 | Workshop | `Workshop/` | `CarouselPaging` (Screen 4's options carousel) | ✅ |
+| Decorating | `Decorating/` | `StickerCanvas`, `CanvasPlacement`, `PartFinder`, `DecorationTool`, `DecorationSelection`, `DecorationRules` (Screen 5) | ✅ |
 | Storage | `Storage/` | `FileLayout`, `FileOwner`, `OrphanFinder` | ✅ |
 | Hit-testing | `Rendering/` | `AlphaMask` (also `visibleBounds()` and `MaskBounds`, for the Screen 4 cards), `MaskLayer`, `RegionHitTester`; documented in the [rendering module](rendering.md#hit-testing) | ✅ |
 | Parental gate | `ParentalGate/` | `GateQuestion`, `ParentalGate` | ✅ |
@@ -276,6 +277,22 @@ stateDiagram-v2
 
 **The options carousel** (`CarouselPaging`): Screen 4 shows 2 options at a time on iPhone and 5 on iPad. The carousel's position is the **start**, the first visible option. `start(showing:)` gives the start for a category's selected part (its page, pulled back so the tray stays full); `previous(from:)` and `next(from:)` move a page for the arrows, never past `lastStart`; `canGoBack(from:)` and `canGoForward(from:)` say when an arrow is dimmed. A swipe may leave the start between pages, and the arrows work from there.
 
+### Decorating: Screen 5's rules
+
+Every decoration edit is already in `DraftState`; `Decorating/` adds what Screen 5 needs around them (SPEC-decorator §2.1).
+
+- **`StickerCanvas`** moves stickers between the **canvas** (the whole creature De pie, 0…1, y down, as Screen 5 draws it) and their part's own artboard, where they're stored. `placement(of:)` gives a `CanvasPlacement` (center, size, rotation) using the part's `CreatureLayout` transform: the center goes through the transform, the size is multiplied by its scale and its turn is added. `sticker(_:on:id:stickerID:)` is the inverse, used when the fingers lift. `adjusted(_:part:translation:magnification:angle:)` applies a gesture in progress and keeps the size within 0.5×–2× of `Sticker.baseSize`.
+- **`PartFinder.part(at:in:pose:mask:)`** is the part under a point, top part first, like `RegionHitTester`; a part counts where any of its region masks **or its line art** is above 0.5, so a sticker dropped on an outline still lands there. `nil` off the creature.
+- **`DecorationRules`**: `change(for:selection:region:)` turns a tap into a `DraftChange` (Pintar → `.fill`, Patrones → `.pattern` in the last paint chosen, `nil` pattern for "Sin patrón", Brillo → `.shine`, Flores → nothing); `hasDecoration(_:)` decides the "¡Dale color a tu alebrije!" hint; `dropPoint(bodyBounds:)` is where a tapped sticker lands (the center of the body's line-art box). `DecorationSelection(firstOf:)` is the opening selection: the first item of each catalog list.
+
+```swift
+let canvas = StickerCanvas(alebrije)
+let start = canvas.placement(of: sticker)!
+let now = canvas.adjusted(start, part: sticker.part, translation: drag, magnification: pinch, angle: turn)
+let part = PartFinder.part(at: now.center, in: alebrije) { masks.mask(asset: $0, layer: $1) } ?? sticker.part
+let stored = canvas.sticker(now, on: part, id: sticker.id, stickerID: sticker.stickerID)!
+```
+
 ### Names: profile and alebrije names
 
 `NameValidator` applies PDF §5 Screen 2 "Username rules" and Screen 6 "Name rules". The app runs `sanitize` on every keystroke and `validate` when the child taps ¡A crear! or a save button.
@@ -403,6 +420,7 @@ The package also builds a small command-line tool that checks the app's catalog,
 | Every catalog rule | `Catalog.lint(_:)` | errors and warnings |
 | Each image in `catalog.requiredAssetNames()` has a `<name>.imageset` (`--assets`) | file system | error |
 | Each `catalog.<id>` and fact key is in the String Catalog (`--strings`) | `Localizable.xcstrings` JSON | warning |
+| Each region a part lists has a `region.<name>` string, read to VoiceOver on Screen 5 (`--strings`) | `Localizable.xcstrings` JSON | error |
 
 The tool is the only code in the package that reads files. Its logic is in `CatalogLinter` (`Sources/catalog-lint/`), tested by the `CatalogLintTests` target; `CatalogLintCommand` is just the `@main` entry point.
 
@@ -448,6 +466,7 @@ Everything in AlebrijeCore is a value type or a pure function. It holds no globa
 | Geometry | `Geometry/Affine2DTests.swift` | JSON shapes and malformed input, CoreGraphics formula and concatenation order, rotation direction and pivots, inverse round trips, singular transforms, the PDF sitting example |
 | Catalog | `Catalog/CatalogDecodingTests.swift`, `Catalog/CatalogValidationTests.swift`, `Catalog/CatalogResolveTests.swift`, `Catalog/CatalogAssetTests.swift` | Sample and PDF-example catalogs, lookups, colors, variants and draw order, derived names, malformed-JSON paths, warnings; 32 broken catalogs each rejected with an error at the right path; every fallback rule of `resolve`, the v1 fixture resolving against the sample, draw order; asset naming and the exact image list of the sample |
 | Editing | `Editing/EditingTests.swift` | Every edit rule (part reset, same-part no-op, Sin alas, 30-sticker limit, scale clamp, pattern colors, shine toggle, Borrar todo keeps parts, Sorpresa, Sorpresa always changing something and giving up after 10 draws), undo restoring exactly for all 10 decoration actions, 30-step cap, part swap clearing history, save status through saves and undos |
+| Decorating | `Decorating/DecoratingTests.swift` | Canvas ↔ part round trips for every part (De pie and a turned pose), a turned part adds its turn, moving to another part keeps the place, missing wings, gestures clamp 0.5×–2× and ignore bad input; the part under a point (top first, outlines, off the creature); each tool's change, Sin patrón, the pattern color, what counts as decoration, the drop point, the opening selection |
 | Workshop | `Workshop/CarouselPagingTests.swift` | Arrows move a page and stop with the tray full, dimmed at the ends, the selected option's page on iPhone (3) and iPad (5), fewer options than fit, no options, out-of-range starts and sizes |
 | catalog-lint | `Tests/CatalogLintTests/CatalogLinterTests.swift` (separate target) | Argument parsing, sample passes with warnings, broken catalog fails with each error, unreadable file, missing images (groups count), missing strings |
 | Parental gate | `ParentalGate/ParentalGateTests.swift` | Ranges over 1,000 draws covering all 63 pairs, no repeated question, answer digits, clamping, pass, new question on a wrong answer, lock-out on the third, pass after two mistakes, final outcomes |

@@ -2,11 +2,11 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
-## `decorator` — planned (waiting for approval)
+## `decorator` — in progress (approved 2026-12-29)
 
 Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-decorator-m3--screen-5-a-decorar). `Core/`, `CoreTests/` and `F/` as below.
 
-- [ ] **D1 — Stickers on the canvas, the part under a finger, tap rules (core, Linux)**
+- [x] **D1 — Stickers on the canvas, the part under a finger, tap rules (core, Linux)** *(done 2026-12-29: 239 core tests, coverage 98.23%. As built: missing region names are catalog-check **errors** while other missing names stay warnings; `StickerCanvas.sizeRange(for:)` gives the 0.5×–2× limits on the canvas; `DecorationSelection(firstOf:)` is the opening selection)*
   - Acceptance: `StickerCanvas` converts a sticker to its center, size and rotation on the canvas (De pie) and back, for every part, with the scale clamped to 0.5…2 and the part's own turn added; `PartFinder` returns the top part under a point using region masks, then line art, and `nil` off the creature; `DecorationRules` maps (tool, selection, region) to the right `DraftChange` ("Sin patrón" removes the pattern, shine toggles, the pattern color is the last paint), says whether a design has any decoration, and gives the tapped-sticker drop point (center of the body's line art, on the body). `make catalog-check` fails when a part lists a region without a `region.<name>` string.
   - Verify: `make core-test && make core-coverage && make lint && make catalog-check`
   - Files: `Core/Decorating/{StickerCanvas,PartFinder,DecorationRules}.swift`, `CoreTests/Decorating/*`, the catalog lint, `Localizable.xcstrings` (region names)
