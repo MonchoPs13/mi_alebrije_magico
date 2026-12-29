@@ -40,9 +40,9 @@ final class BuilderTests: XCTestCase {
             XCTAssertFalse(galleryButton.exists && galleryButton.isHittable, "The gallery isn't showing")
         }
 
-        step("Siguiente → opens Screen 5 (a placeholder for now)") {
+        step("Siguiente → opens Screen 5") {
             app.buttons["workshop.forward"].tap()
-            XCTAssertTrue(app.staticTexts["comingSoon.title"].waitForExistence(timeout: 10))
+            XCTAssertTrue(app.staticTexts["decorator.title"].waitForExistence(timeout: 10))
             app.buttons["topBar.gallery"].tap()
             XCTAssertTrue(create.waitForExistence(timeout: 10))
         }

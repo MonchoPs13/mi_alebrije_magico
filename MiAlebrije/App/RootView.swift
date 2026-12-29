@@ -42,6 +42,7 @@ struct RootView: View {
                         .navigationDestination(for: Route.self) { route in
                             switch route {
                             case .builder: BuilderScreen()
+                            case .decorator: DecoratorScreen()
                             default: ComingSoonScreen(route: route)
                             }
                         }

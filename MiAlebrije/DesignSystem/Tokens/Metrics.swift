@@ -66,6 +66,11 @@ enum Metrics {
     /// Tallest a part's drawing gets in a Screen 4 option card. With 2 cards on the iPhone, a square drawing
     /// as wide as the card took about 35 pt from the preview on the iPhone SE.
     static let partCardDrawingMaxHeight: CGFloat = 64
+    /// Tallest the Screen 5 canvas gets: about 40% of an iPad mini's height (PDF §5 Screen 5). On smaller
+    /// screens it takes the room the other rows leave.
+    static let decoratorCanvasMaxHeight: CGFloat = 440
+    /// Tallest a picture gets in a Screen 5 tray card (a paint pot, a pattern, a shine or a sticker).
+    static let trayPictureMaxHeight: CGFloat = 56
 
     // MARK: Motion and feedback (PDF §3, §5)
 

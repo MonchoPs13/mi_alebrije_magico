@@ -25,6 +25,18 @@
         }
       }
     },
+    "a11y.paint" : {
+      "comment" : "Screen 5, VoiceOver: a paint pot in the tray (PDF §11). %@ is the color's name, such as \"rosa mexicano\".",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintura %@"
+          }
+        }
+      }
+    },
     "action.clearAll" : {
       "comment" : "Screen 5: round button that clears all decoration, after a confirmation.",
       "extractionState" : "manual",
@@ -517,6 +529,42 @@
         }
       }
     },
+    "decorator.clear.cancel" : {
+      "comment" : "Screen 5: the Borrar todo question's button that keeps everything.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No"
+          }
+        }
+      }
+    },
+    "decorator.clear.confirm" : {
+      "comment" : "Screen 5: the Borrar todo question's button that clears all decoration (the parts stay).",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sí, borrar"
+          }
+        }
+      }
+    },
+    "decorator.clear.title" : {
+      "comment" : "Screen 5: question after tapping Borrar todo.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¿Borrar toda la decoración?"
+          }
+        }
+      }
+    },
     "decorator.hint.paint" : {
       "comment" : "Ghost hint on Screen 5 when \"Siguiente\" is tapped before painting anything. At most 8 words.",
       "extractionState" : "manual",
@@ -525,6 +573,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "¡Dale color a tu alebrije!"
+          }
+        }
+      }
+    },
+    "decorator.hint.stickerLimit" : {
+      "comment" : "Screen 5: what the ghost says when the alebrije already has 30 stickers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Ya no caben más flores!"
+          }
+        }
+      }
+    },
+    "decorator.noPattern" : {
+      "comment" : "Screen 5, Patrones tray: the option that removes a region's pattern.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin patrón"
+          }
+        }
+      }
+    },
+    "decorator.title" : {
+      "comment" : "Screen 5: title, in the title banner.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡A decorar!"
+          }
+        }
+      }
+    },
+    "decorator.trash" : {
+      "comment" : "Screen 5, VoiceOver: the trash can that appears while a sticker is dragged.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Basura"
           }
         }
       }
@@ -1161,6 +1257,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ver Mis fotos"
+          }
+        }
+      }
+    },
+    "tool.paint" : {
+      "comment" : "Screen 5: tool button that fills regions with a paint color.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintar"
+          }
+        }
+      }
+    },
+    "tool.patterns" : {
+      "comment" : "Screen 5: tool button that draws patterns over regions.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrones"
+          }
+        }
+      }
+    },
+    "tool.shine" : {
+      "comment" : "Screen 5: tool button that turns shine effects on and off.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillo"
+          }
+        }
+      }
+    },
+    "tool.stickers" : {
+      "comment" : "Screen 5: tool button for flower stickers.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flores"
           }
         }
       }
