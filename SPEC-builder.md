@@ -66,7 +66,7 @@ From the top:
 
 ### 2.4 Strings and accessibility — PDF §9, §11
 
-New es-MX keys: `builder.title` "¡Arma tu Alebrije!", `builder.noWings` "Sin alas", `builder.surprise` "Sorpresa", `builder.previous`/`builder.nextPage` for the arrows ("Anteriores", "Más"), `workshop.exit.title` "¿Salir sin guardar? Tu alebrije se perderá", `workshop.exit.confirm` "Sí, salir", `workshop.exit.cancel` "Seguir creando". The category names (`category.*`), part names (`catalog.*`) and bar labels (`nav.*`) already exist. Every option, category, arrow and button has a label, a 56 pt or larger touch target and an identifier (§5). Nothing is below 17 pt.
+New es-MX keys: `builder.title` "¡Arma tu Alebrije!", `builder.noWings` "Sin alas", `builder.surprise` "Sorpresa", `builder.previous`/`builder.nextPage` for the arrows ("Anteriores", "Más"; renamed `tray.previousPage`/`tray.nextPage` in decorator D2, when the tray became shared), `workshop.exit.title` "¿Salir sin guardar? Tu alebrije se perderá", `workshop.exit.confirm` "Sí, salir", `workshop.exit.cancel` "Seguir creando". The category names (`category.*`), part names (`catalog.*`) and bar labels (`nav.*`) already exist. Every option, category, arrow and button has a label, a 56 pt or larger touch target and an identifier (§5). Nothing is below 17 pt.
 
 ### 2.5 Gallery wiring
 

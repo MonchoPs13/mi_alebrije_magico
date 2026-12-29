@@ -16,6 +16,7 @@ The module also owns what the three workshop screens share: the **draft** they a
 | Sorpresa and carousel rules | core `Editing/`, `Workshop/`, `Rendering/` | `PartSelection.surprise(from:current:using:)`, `PartSelection(_:)`, `CarouselPaging`, `AlphaMask.visibleBounds()`, `MaskBounds` | ✅ B1, B4 |
 | The draft | `Features/Builder/AlebrijeDraft.swift`, `App/AppSession.swift` | `AlebrijeDraft`; `AppSession.draft`, `startNewDraft(catalog:)`, `startEditing(_:config:catalog:)`, `discardDraft()` | ✅ B2 |
 | Workshop frame | `Features/Workshop/WorkshopFrame.swift` | `WorkshopFrame` | ✅ B3 |
+| Option tray (shared with Screen 5) | `Features/Workshop/OptionTray.swift` | `OptionTray` | ✅ decorator D2 |
 | Screen 4 | `Features/Builder/` | `BuilderScreen`, `PartCarousel`, `PartOption` | ✅ B4, B5 |
 | Sparkle poof | `DesignSystem/Components/SparklePoof.swift` | `SparklePoof` | ✅ B4 |
 | Router additions | `App/Router.swift` | `next()`, `galleryRequest(hasUnsavedChanges:)`; `edit(_:)` and `editingAlebrijeID` removed | ✅ B2, B3 |
@@ -76,6 +77,8 @@ Everything but the preview has `layoutPriority(1)`, so on the iPhone SE the prev
 ### The carousel
 
 `PartCarousel` shows the active category's options (`PartOption.options(for:in:)`: the catalog's parts in order, and for wings "Sin alas" last) in a rounded `bgNightDeep` tray with a purple round arrow on each side.
+
+The tray itself (arrows, paging, snapping, scrolling to the selection) is `OptionTray` in `Features/Workshop/`, shared with Screen 5 since decorator D2; `PartCarousel` only supplies `PartOptionCard`s and the identifier prefix `builder`, so the arrows are still `builder.previousPage` and `builder.nextPage`. Their VoiceOver labels are the shared `tray.previousPage` "Anteriores" and `tray.nextPage` "Más".
 
 - **Layout:** a horizontal `ScrollView` of cards, each `containerRelativeFrame(.horizontal, count: visibleCount, spacing:)`, with `scrollTargetBehavior(.viewAligned)` so it snaps. `visibleCount` is 2 in compact width (iPhone) and 5 in regular (iPad). It was 3 on iPhone until the B6 review: a card was then about 63 pt wide, too narrow for "Monarca" at the 17 pt minimum. Two cards are wider, not taller: the drawing in a card is at most `Metrics.partCardDrawingMaxHeight` (64 pt) tall, so the iPhone SE preview keeps its height.
 - **Position:** `scrollPosition(id:anchor: .leading)` binds the index of the first visible option, the **start**. The core's `CarouselPaging` says where an arrow goes (one page, never leaving the tray half empty) and when it's dimmed (disabled). A swipe can stop between pages; the arrows work from there.
