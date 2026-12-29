@@ -173,7 +173,7 @@ Every button is one of four components, all drawn by `AlebrijeButtonStyle` (PDF 
 | `BigButton(_:icon:iconSide:meaning:identifier:action:)` | Full-width bar, ≥ 64 pt tall, Baloo 2 Bold label, optional SF Symbol before or after it | Every primary action: "Siguiente", "¡A crear!", "Mis Fotos"… |
 | `BigButtonPair { … } trailing: { … }` | Two of them sharing the width, 12 pt apart | "¡A Jugar!" + "¡Guardar!" (Screen 6), "Anterior" + "Siguiente" |
 | `CategoryButton(_:icon:color:isSelected:identifier:action:)` | Square, about 80 × 88 pt, icon over a label | Screen 4 categories, Screen 5 tools |
-| `RoundLabeledButton(_:icon:color:size:identifier:action:)` | Circle of 56 pt (`.regular`) or 72 pt (`.large`), label underneath | Deshacer, Borrar todo, the camera |
+| `RoundLabeledButton(_:icon:color:size:labelPosition:identifier:action:)` | Circle of 56 pt (`.regular`) or 72 pt (`.large`), label underneath (`.below`) or to its left (`.leading`, for a column beside Screen 5's canvas) | Deshacer, Borrar todo, the camera |
 
 ```swift
 BigButton("nav.next", icon: "arrow.right", iconSide: .trailing, meaning: .advance, identifier: "builder.next") {

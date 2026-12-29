@@ -6,6 +6,9 @@ import SwiftUI
 ///
 /// The circle and the label are one button, so tapping the label works too. VoiceOver reads the label. At large
 /// text sizes the label wraps onto a second line instead of pushing the row wider than the screen.
+///
+/// The label goes under the circle, or to its left (`.leading`) where height is scarce, as in the column beside
+/// Screen 5's canvas.
 struct RoundLabeledButton: View {
     /// The two sizes the PDF uses.
     enum Size: Sendable {
@@ -23,10 +26,19 @@ struct RoundLabeledButton: View {
         }
     }
 
+    /// Where the label sits.
+    enum LabelPosition: Sendable {
+        /// Under the circle.
+        case below
+        /// To the left of the circle, right-aligned, wrapping onto a second line past 1.5 diameters.
+        case leading
+    }
+
     private let titleKey: LocalizedStringKey
     private let icon: String
     private let color: ColorToken
     private let size: Size
+    private let labelPosition: LabelPosition
     private let identifier: String
     private let action: () -> Void
 
@@ -36,6 +48,7 @@ struct RoundLabeledButton: View {
     ///   - icon: An SF Symbol name, drawn in the circle.
     ///   - color: The circle's color, such as `.azulFotos` for the camera.
     ///   - size: 56 or 72 pt.
+    ///   - labelPosition: Under the circle (default) or to its left.
     ///   - identifier: The accessibility identifier, for UI tests.
     ///   - action: What happens on tap.
     init(
@@ -43,6 +56,7 @@ struct RoundLabeledButton: View {
         icon: String,
         color: ColorToken,
         size: Size = .regular,
+        labelPosition: LabelPosition = .below,
         identifier: String,
         action: @escaping () -> Void
     ) {
@@ -50,6 +64,7 @@ struct RoundLabeledButton: View {
         self.icon = icon
         self.color = color
         self.size = size
+        self.labelPosition = labelPosition
         self.identifier = identifier
         self.action = action
     }
@@ -58,34 +73,56 @@ struct RoundLabeledButton: View {
         Button(action: action) {
             Text(titleKey)
         }
-        .buttonStyle(RoundLabeledButtonStyle(icon: icon, color: color, diameter: size.diameter))
+        .buttonStyle(
+            RoundLabeledButtonStyle(icon: icon, color: color, diameter: size.diameter, labelPosition: labelPosition)
+        )
         .accessibilityIdentifier(identifier)
     }
 }
 
-/// Draws the circle with the icon, and the button's label (a `Text`) under it in cream.
+/// Draws the circle with the icon, and the button's label (a `Text`) in cream, under it or to its left.
 private struct RoundLabeledButtonStyle: ButtonStyle {
     let icon: String
     let color: ColorToken
     let diameter: CGFloat
+    let labelPosition: RoundLabeledButton.LabelPosition
 
     func makeBody(configuration: Configuration) -> some View {
-        VStack(spacing: Metrics.itemSpacing / 3) {
-            ButtonSurface(fill: color, shape: .circle) {
-                Image(systemName: icon)
-                    .font(.system(size: diameter * 0.42, weight: .bold, design: .rounded))
-                    .frame(width: diameter, height: diameter)
-                    .accessibilityHidden(true)
+        Group {
+            switch labelPosition {
+            case .below:
+                VStack(spacing: Metrics.itemSpacing / 3) {
+                    circle(pressed: configuration.isPressed)
+                    label(configuration, alignment: .center)
+                }
+            case .leading:
+                HStack(spacing: Metrics.itemSpacing / 3) {
+                    label(configuration, alignment: .trailing)
+                        .frame(maxWidth: diameter * 1.5, alignment: .trailing)
+                    circle(pressed: configuration.isPressed)
+                }
             }
-            .pressFeedback(isPressed: configuration.isPressed)
-            configuration.label
-                .alebrijeFont(.caption)
-                .foregroundStyle(Color.token(.crema))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .contentShape(Rectangle())
+    }
+
+    private func circle(pressed: Bool) -> some View {
+        ButtonSurface(fill: color, shape: .circle) {
+            Image(systemName: icon)
+                .font(.system(size: diameter * 0.42, weight: .bold, design: .rounded))
+                .frame(width: diameter, height: diameter)
+                .accessibilityHidden(true)
+        }
+        .pressFeedback(isPressed: pressed)
+    }
+
+    private func label(_ configuration: Configuration, alignment: TextAlignment) -> some View {
+        configuration.label
+            .alebrijeFont(.caption)
+            .foregroundStyle(Color.token(.crema))
+            .multilineTextAlignment(alignment)
+            .lineLimit(2)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

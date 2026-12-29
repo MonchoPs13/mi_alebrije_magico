@@ -82,31 +82,33 @@ private struct DecoratorContent: View {
     }
 
     /// The creature De pie, about 40% of the screen at most, without breathing so a tap lands where the child
-    /// sees it. VoiceOver reads its parts ("Alebrije: cabeza Jaguar, …"); UI tests find it by that label.
+    /// sees it, with Deshacer and Borrar todo in a column at its top right. The column sits beside the creature,
+    /// not over it, so the buttons never hide a part (on the iPhone SE the canvas is only about 115 pt tall).
+    /// VoiceOver reads the creature's parts ("Alebrije: cabeza Jaguar, …"); UI tests find it by that label.
     private func canvas(_ draft: AlebrijeDraft, model: DecoratorModel) -> some View {
-        AlebrijeView(config: draft.config, pose: .standing)
-            .frame(maxWidth: .infinity, maxHeight: Metrics.decoratorCanvasMaxHeight)
-            .frame(maxHeight: .infinity)
-            .overlay(alignment: .topTrailing) {
-                HStack(alignment: .top, spacing: Metrics.itemSpacing / 2) {
-                    RoundLabeledButton(
-                        "action.undo", icon: "arrow.uturn.backward", color: .moradoJugar,
-                        identifier: "decorator.undo", action: { draft.undo() }
-                    )
-                    .disabled(!draft.canUndo)
-                    RoundLabeledButton(
-                        "action.clearAll", icon: "trash", color: .rojoRegresar,
-                        identifier: "decorator.clearAll", action: { confirmingClear = true }
-                    )
-                    .disabled(!DecorationRules.hasDecoration(draft.config))
-                }
+        HStack(alignment: .top, spacing: Metrics.itemSpacing / 2) {
+            AlebrijeView(config: draft.config, pose: .standing)
+                .frame(maxWidth: .infinity, maxHeight: Metrics.decoratorCanvasMaxHeight)
+            VStack(alignment: .trailing, spacing: Metrics.itemSpacing / 2) {
+                RoundLabeledButton(
+                    "action.undo", icon: "arrow.uturn.backward", color: .moradoJugar, labelPosition: .leading,
+                    identifier: "decorator.undo", action: { draft.undo() }
+                )
+                .disabled(!draft.canUndo)
+                RoundLabeledButton(
+                    "action.clearAll", icon: "trash", color: .rojoRegresar, labelPosition: .leading,
+                    identifier: "decorator.clearAll", action: { confirmingClear = true }
+                )
+                .disabled(!DecorationRules.hasDecoration(draft.config))
             }
-            .overlay(alignment: .bottom) {
-                if model.isShowingHint {
-                    GhostTip("decorator.hint.paint", identifier: "decorator.hint")
-                        .transition(.opacity)
-                }
+        }
+        .frame(maxHeight: .infinity)
+        .overlay(alignment: .bottom) {
+            if model.isShowingHint {
+                GhostTip("decorator.hint.paint", identifier: "decorator.hint")
+                    .transition(.opacity)
             }
+        }
     }
 
     private func toolButtons(_ model: DecoratorModel) -> some View {
