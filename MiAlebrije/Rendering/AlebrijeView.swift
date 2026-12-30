@@ -26,6 +26,8 @@ struct AlebrijeView: View {
     var breathing = false
     /// Whether stickers are drawn.
     var showsStickers = true
+    /// What VoiceOver reads after the label, such as Screen 5's decoration summary. `nil` for nothing.
+    var accessibilityValue: String?
 
     @Environment(\.catalog) private var catalog
 
@@ -55,6 +57,7 @@ struct AlebrijeView: View {
             Color.clear
                 .accessibilityElement()
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
+                .accessibilityValue(Text(accessibilityValue ?? ""))
                 .accessibilityAddTraits(.isImage)
         }
     }

@@ -90,13 +90,13 @@ private struct DecoratorContent: View {
         }
     }
 
-    /// The creature De pie, about 40% of the screen at most, without breathing so a tap lands where the child
-    /// sees it, with Deshacer and Borrar todo in a column at its top right. The column sits beside the creature,
+    /// The creature De pie (``DecoratorCanvas``, where taps paint), about 40% of the screen at most, without
+    /// breathing so a tap lands where the child sees it, with Deshacer and Borrar todo in a column at its top right. The column sits beside the creature,
     /// not over it, so the buttons never hide a part (on the iPhone SE the canvas is only about 170 pt tall).
     /// VoiceOver reads the creature's parts ("Alebrije: cabeza Jaguar, …"); UI tests find it by that label.
     private func canvas(_ draft: AlebrijeDraft, model: DecoratorModel) -> some View {
         HStack(alignment: .top, spacing: Metrics.itemSpacing / 2) {
-            AlebrijeView(config: draft.config, pose: .standing)
+            DecoratorCanvas(draft: draft, model: model)
                 .frame(maxWidth: .infinity, maxHeight: Metrics.decoratorCanvasMaxHeight)
             VStack(alignment: .trailing, spacing: Metrics.itemSpacing / 2) {
                 RoundLabeledButton(

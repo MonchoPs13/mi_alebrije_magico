@@ -88,6 +88,14 @@ public enum DecorationRules {
         config.regions.values.contains { !$0.isEmpty } || !config.stickers.isEmpty
     }
 
+    /// How many regions have paint, a pattern or a shine. The Screen 5 canvas reads it to VoiceOver as part of
+    /// its summary ("3 partes decoradas, 2 flores", SPEC-decorator §2.7).
+    /// - Parameter config: The design.
+    /// - Returns: The number of decorated regions; stickers aren't counted.
+    public static func decoratedRegionCount(_ config: AlebrijeConfig) -> Int {
+        config.regions.values.filter { !$0.isEmpty }.count
+    }
+
     /// Where a tapped sticker lands: the center of the body's drawing, on the body (PDF §5 Screen 5: "tap it
     /// to drop it at the creature's center").
     /// - Parameter bodyBounds: The box around the body's line art (`AlphaMask.visibleBounds()`), or `nil` when

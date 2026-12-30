@@ -76,7 +76,88 @@ final class DecoratorTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testPainting() {
+        let app = launch(scenario: "gallery")
+        openDecorator(app)
+        let canvas = canvas(in: app)
+        let undo = app.buttons["decorator.undo"]
+        let clearAll = app.buttons["decorator.clearAll"]
+
+        step("The canvas starts undecorated") {
+            XCTAssertEqual(canvas.value as? String, "Sin decorar")
+        }
+
+        step("Pintar: a tap on the belly paints it; Deshacer takes it back") {
+            tap(canvas, at: Self.belly)
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"))
+            XCTAssertTrue(undo.isEnabled)
+            XCTAssertTrue(clearAll.isEnabled)
+            attachScreenshot(of: app, named: "screen5-painted")
+            undo.tap()
+            XCTAssertTrue(canvas.waitForValue("Sin decorar"))
+            XCTAssertFalse(undo.isEnabled)
+        }
+
+        step("Empty space does nothing") {
+            tap(canvas, at: Self.emptySpace)
+            XCTAssertFalse(undo.isEnabled)
+            XCTAssertEqual(canvas.value as? String, "Sin decorar")
+        }
+
+        step("Patrones and Brillo decorate regions too") {
+            app.buttons["decorator.tool.patterns"].tap()
+            tap(canvas, at: Self.belly)
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"))
+            app.buttons["decorator.tool.shine"].tap()
+            tap(canvas, at: Self.bodyBase)
+            XCTAssertTrue(canvas.waitForValue("2 partes decoradas"))
+            app.buttons["decorator.tool.paint"].tap()
+            app.buttons["decorator.item.paint.color_turquesa"].tap()
+            tap(canvas, at: Self.bodyBase)
+            attachScreenshot(of: app, named: "screen5-decorated")
+        }
+
+        step("With Flores active, a tap on the canvas does nothing") {
+            app.buttons["decorator.tool.stickers"].tap()
+            undo.tap()
+            XCTAssertTrue(canvas.waitForValue("2 partes decoradas"), "The turquoise is undone; the shine stays")
+            tap(canvas, at: Self.belly)
+            undo.tap()
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"), "Deshacer took the shine, not a flower tap")
+        }
+
+        step("Borrar todo asks; No keeps everything, Sí, borrar clears it, Deshacer brings it back") {
+            clearAll.tap()
+            let alert = app.alerts.firstMatch
+            XCTAssertTrue(alert.waitForExistence(timeout: 10))
+            XCTAssertTrue(alert.staticTexts["¿Borrar toda la decoración?"].exists)
+            attachScreenshot(of: app, named: "screen5-clear")
+            alert.buttons["No"].tap()
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"))
+            clearAll.tap()
+            XCTAssertTrue(alert.waitForExistence(timeout: 10))
+            alert.buttons["Sí, borrar"].tap()
+            XCTAssertTrue(canvas.waitForValue("Sin decorar"))
+            XCTAssertFalse(clearAll.isEnabled)
+            undo.tap()
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"))
+        }
+    }
+
     // MARK: - Helpers
+
+    /// Points on the default creature's artboard (De pie), as fractions of the canvas. The felino's belly is the
+    /// ellipse around (0.47, 0.67) in `scripts/make-placeholder-art.py`; its base is the torso above the belly,
+    /// clear of the spots; the top-left corner is empty.
+    private static let belly = CGVector(dx: 0.47, dy: 0.67)
+    private static let bodyBase = CGVector(dx: 0.40, dy: 0.60)
+    private static let emptySpace = CGVector(dx: 0.06, dy: 0.06)
+
+    @MainActor
+    private func tap(_ canvas: XCUIElement, at point: CGVector) {
+        canvas.coordinate(withNormalizedOffset: point).tap()
+    }
 
     /// From the gallery (or after the profile picker): "+ Crear Alebrije", then "Siguiente →" on Screen 4.
     @MainActor
@@ -123,6 +204,13 @@ final class DecoratorTests: XCTestCase {
 }
 
 extension XCUIElement {
+    /// Waits until the element's accessibility value is `value`.
+    @MainActor
+    fileprivate func waitForValue(_ value: String, timeout: TimeInterval = 10) -> Bool {
+        let matches = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", value), object: self)
+        return XCTWaiter().wait(for: [matches], timeout: timeout) == .completed
+    }
+
     /// Waits until the element reads as selected.
     @MainActor
     fileprivate func waitForSelection(timeout: TimeInterval = 15) -> Bool {

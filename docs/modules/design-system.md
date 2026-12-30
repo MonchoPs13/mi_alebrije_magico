@@ -238,6 +238,7 @@ The app talks to the child in three ways (PDF §3 "Copy rules": at most 8 words,
 | `FactCard(textKey:)` | A deep-navy card with a marigold border, "¿Sabías que…?" in marigold and the fact in cream | Screens 1, 3 and 6 |
 | `ConfettiBurst()` | 1.5 s of falling confetti in the papel picado colors; ignores touches, hidden from VoiceOver, nothing with Reduce Motion. Added by profiles-gallery PG5 | A new profile (Screen 2); later a saved alebrije |
 | `SparklePoof()` | 0.4 s puff of marigold and cream sparkles flying out from the middle, with a fading ring; ignores touches, hidden from VoiceOver, nothing with Reduce Motion. Give it a new `.id` to replay it. Added by builder B4 | A part swapped on Screen 4; later a sticker placed |
+| `PaintSplash(color:)` | 0.4 s splash from the middle of its frame: a blob of the paint, cream-edged, that grows and fades, with 8 drops flying out; with Reduce Motion only the blob fading. Ignores touches, hidden from VoiceOver. Give it a new `.id` to replay it and remove it after `PaintSplash.duration`. Added by decorator D4 | A region painted on Screen 5 |
 | `ToastCenter` + `.toastOverlay()` | A cream card at the top with a green check, the message, and an optional small blue button | "¡Guardado!", "¡Foto guardada!" + "Ver Mis fotos" |
 
 ```swift

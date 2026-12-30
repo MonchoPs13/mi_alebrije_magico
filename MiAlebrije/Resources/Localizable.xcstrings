@@ -25,6 +25,42 @@
         }
       }
     },
+    "a11y.decoratedRegions" : {
+      "comment" : "Screen 5, VoiceOver: part of the canvas's summary, how many regions have paint, a pattern or a shine. %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld parte decorada"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld partes decoradas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "a11y.noDecoration" : {
+      "comment" : "Screen 5, VoiceOver: the canvas's summary when nothing is decorated yet.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin decorar"
+          }
+        }
+      }
+    },
     "a11y.paint" : {
       "comment" : "Screen 5, VoiceOver: a paint pot in the tray (PDF §11). %@ is the color's name, such as \"rosa mexicano\".",
       "extractionState" : "manual",
@@ -33,6 +69,30 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pintura %@"
+          }
+        }
+      }
+    },
+    "a11y.stickerCount" : {
+      "comment" : "Screen 5, VoiceOver: part of the canvas's summary, how many stickers the alebrije has. %lld is the count.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flor"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld flores"
+                }
+              }
+            }
           }
         }
       }

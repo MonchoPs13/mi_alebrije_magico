@@ -191,6 +191,17 @@ struct DecorationRulesTests {
         #expect(DecorationRules.hasDecoration(config))
     }
 
+    @Test("The summary counts decorated regions, not empty styles or stickers")
+    func decoratedRegionCount() {
+        var config = AlebrijeConfig(headID: "h", bodyID: "b", wingsID: nil, tailID: "t")
+        #expect(DecorationRules.decoratedRegionCount(config) == 0)
+        config.regions[belly] = RegionStyle(colorID: "color_turquesa")
+        config.regions[RegionKey(part: .head, region: "base")] = RegionStyle(shineID: "gold")
+        config.regions[RegionKey(part: .tail, region: "tip")] = RegionStyle()
+        config.stickers = [Sticker(stickerID: "flor", part: .head, position: NormalizedPoint(x: 0.5, y: 0.5))]
+        #expect(DecorationRules.decoratedRegionCount(config) == 2)
+    }
+
     @Test("A tapped sticker lands at the center of the body's drawing")
     func dropPoint() {
         let bounds = MaskBounds(minX: 0.2, minY: 0.4, maxX: 0.6, maxY: 0.8)

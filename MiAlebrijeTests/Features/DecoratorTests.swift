@@ -81,6 +81,22 @@ struct DecoratorModelTests {
         #expect(!model.isShowingHint)
     }
 
+    @Test("The canvas summary counts decorated regions and flowers, in Spanish plurals")
+    func canvasSummary() {
+        var config = AlebrijeConfig.default(from: catalog)
+        #expect(DecoratorCanvas.summary(of: config) == "Sin decorar")
+        config.regions[RegionKey(part: .body, region: "belly")] = RegionStyle(colorID: "color_turquesa")
+        #expect(DecoratorCanvas.summary(of: config) == "1 parte decorada")
+        config.regions[RegionKey(part: .head, region: "base")] = RegionStyle(shineID: "gold")
+        config.regions[RegionKey(part: .tail, region: "tip")] = RegionStyle(patternID: "pattern_rayas")
+        let flower = Sticker(stickerID: "sticker_cempasuchil", part: .body, position: NormalizedPoint(x: 0.5, y: 0.5))
+        config.stickers = [flower, flower]
+        #expect(DecoratorCanvas.summary(of: config) == "3 partes decoradas, 2 flores")
+        config.regions = [:]
+        config.stickers = [flower]
+        #expect(DecoratorCanvas.summary(of: config) == "1 flor")
+    }
+
     @Test("Coming back to the screen hides the hint, so it shows again")
     func hintResets() {
         let model = DecoratorModel(catalog: catalog)
