@@ -189,6 +189,7 @@ final class DecoratorTests: XCTestCase {
 
         step("A sticker dragged from the tray lands where it's dropped; off the creature it flies back") {
             let calaverita = app.buttons["decorator.item.sticker.sticker_calaverita"]
+                .coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
             calaverita.press(forDuration: 1, thenDragTo: canvas.coordinate(withNormalizedOffset: Self.belly))
             XCTAssertTrue(canvas.waitForValue("2 flores"))
             calaverita.press(forDuration: 1, thenDragTo: canvas.coordinate(withNormalizedOffset: Self.emptySpace))
