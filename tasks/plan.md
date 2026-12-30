@@ -2,8 +2,8 @@
 
 One section per module, newest first. Task lists are in [todo.md](todo.md).
 
-- [`decorator`](#plan-decorator-m3--screen-5-a-decorar) — approved 2026-12-29, in progress
-- [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — approved 2026-12-27; built, waiting for the screenshot review
+- [`decorator`](#plan-decorator-m3--screen-5-a-decorar) — approved 2026-12-29; built, waiting for the screenshot review
+- [`builder`](#plan-builder-m2--the-shared-draft-and-screen-4) — done 2026-12-29 (approved 2026-12-27)
 - [`profiles-gallery`](#plan-profiles-gallery-m1--the-app-shell-loading-profiles-and-the-gallery) — done 2026-12-27
 - [`persistence`](#plan-persistence-m1--saved-data-and-image-files) — done 2026-12-22
 - [`rendering`](#plan-rendering-m0--drawing-alebrijes) — done 2026-12-23
@@ -14,7 +14,7 @@ One section per module, newest first. Task lists are in [todo.md](todo.md).
 
 # Plan: `decorator` (M3) — Screen 5, ¡A decorar!
 
-> **Status:** Approved 2026-12-29, in progress · **Spec:** [SPEC-decorator.md](../SPEC-decorator.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Approved 2026-12-29; D1–D7 built, waiting for the screenshot review · **Spec:** [SPEC-decorator.md](../SPEC-decorator.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 
@@ -64,7 +64,7 @@ Screen 6 and saving, final art and sound files, other poses (SPEC-decorator §1 
 
 # Plan: `builder` (M2) — the shared draft and Screen 4
 
-> **Status:** Approved 2026-12-27; B1–B6 built, waiting for the screenshot review · **Spec:** [SPEC-builder.md](../SPEC-builder.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
+> **Status:** Done 2026-12-29 (approved 2026-12-27) · **Spec:** [SPEC-builder.md](../SPEC-builder.md) (approved 2026-12-27) · **Parent:** [SPEC.md](../SPEC.md)
 
 ## Approach
 

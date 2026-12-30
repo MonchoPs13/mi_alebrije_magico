@@ -197,6 +197,40 @@ final class DecoratorTests: XCTestCase {
     }
 
     @MainActor
+    func testEditKeepsDecoration() {
+        let app = launch(scenario: "gallery")
+        let canvas = canvas(in: app)
+
+        step("Editar on Pancho, then Siguiente: Screen 5 shows his painted belly") {
+            let bubble = app.buttons["profile.bubble.0"]
+            XCTAssertTrue(bubble.waitForExistence(timeout: 30))
+            bubble.tap()
+            let pancho = app.descendants(matching: .any)["gallery.tile.1"].firstMatch
+            XCTAssertTrue(pancho.waitForExistence(timeout: 15))
+            XCTAssertEqual(pancho.label, "Pancho")
+            pancho.tap()
+            app.buttons["gallery.edit"].tap()
+            XCTAssertTrue(app.staticTexts["builder.title"].waitForExistence(timeout: 15))
+            app.buttons["workshop.forward"].tap()
+            XCTAssertTrue(app.staticTexts["decorator.title"].waitForExistence(timeout: 15))
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada"))
+            attachScreenshot(of: app, named: "screen5-pancho")
+        }
+
+        step("← Anterior and back keeps the decoration, a new flower included") {
+            // Pancho's body is the Ave, whose belly reaches the felino's base point, so a flower is added instead.
+            app.buttons["decorator.tool.stickers"].tap()
+            app.buttons["decorator.item.sticker.sticker_cempasuchil"].tap()
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada, 1 flor"))
+            app.buttons["workshop.back"].tap()
+            XCTAssertTrue(app.staticTexts["builder.title"].waitForExistence(timeout: 10))
+            app.buttons["workshop.forward"].tap()
+            XCTAssertTrue(app.staticTexts["decorator.title"].waitForExistence(timeout: 10))
+            XCTAssertTrue(canvas.waitForValue("1 parte decorada, 1 flor"))
+        }
+    }
+
+    @MainActor
     func testStickerLimit() {
         let app = launch(scenario: "decorated")
         let canvas = canvas(in: app)

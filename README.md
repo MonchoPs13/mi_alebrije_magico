@@ -51,4 +51,6 @@ tasks/                   plan y lista de tareas actuales
 | `rendering` (dibujar el alebrije, poses, brillos, toques, exportar imágenes) | ✅ Terminado: probado en iPhone y iPad, capturas revisadas |
 | `persistence` (perfiles, alebrijes y fotos guardados en el dispositivo) | ✅ Terminado: sus pruebas pasan en Linux y en la Mac de GitHub (iPhone y iPad) |
 | `profiles-gallery` (pantalla de carga, perfiles sin contraseña, modo invitado, galería con seleccionar, editar y borrar) | ✅ Terminado: sus pruebas pasan en iPhone y iPad y las capturas están revisadas |
-| `builder` → `decorator` → `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |
+| `builder` (armar el alebrije en la pantalla 4: cabeza, cuerpo, alas y cola, con Sorpresa) | ✅ Terminado: sus pruebas pasan en iPhone y iPad y las capturas están revisadas |
+| `decorator` (decorar en la pantalla 5: pintar, patrones, brillo y flores, con deshacer y VoiceOver) | 🔍 Construido: falta tu revisión de las capturas |
+| `ofrenda` → `play-photos` → `parental` → `release-polish` | Pendiente |

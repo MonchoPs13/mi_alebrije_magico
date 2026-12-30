@@ -1,7 +1,7 @@
 # Module: `builder`
 
 > **Spec:** [SPEC-builder.md](../../SPEC-builder.md) · **Code:** [`MiAlebrije/Features/Builder/`](../../MiAlebrije/Features/Builder/), [`MiAlebrije/Features/Workshop/`](../../MiAlebrije/Features/Workshop/) (app), [`Packages/AlebrijeCore/Sources/AlebrijeCore/Workshop/`](../../Packages/AlebrijeCore/Sources/AlebrijeCore/Workshop/) and `Editing/` (core) · **Milestone:** M2 · **Depends on:** `profiles-gallery`, `rendering`, `design-system`, `core-domain`
-> **Status:** Built (B1–B5, 2026-12-27); B6 (finish) waiting for its Mac run and the screenshot review ([tasks/todo.md](../../tasks/todo.md)).
+> **Status:** Done 2026-12-29: every test passes on iPhone and iPad, and the screenshots were approved (with 2 bigger cards on iPhone).
 
 ## 1. Purpose
 

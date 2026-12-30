@@ -2,7 +2,7 @@
 
 One section per module, current module first. Each task is one commit with a Spanish subject. `[~]` means written and committed but waiting for its Mac run (the `Mac` workflow on GitHub, ADR 0010). **Done** means: its tests pass, `make lint` is clean, and the listed docs are updated in the same commit (SPEC.md §8). App-target tasks are "written, not compiled" until the next Mac run; at ⛳ checkpoints the work stops until that run is done.
 
-## `decorator` — in progress (approved 2026-12-29)
+## `decorator` — built, waiting for your screenshot review (approved 2026-12-29)
 
 Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-decorator-m3--screen-5-a-decorar). `Core/`, `CoreTests/` and `F/` as below.
 
@@ -39,7 +39,7 @@ Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-de
   - Verify (cloud Mac): unit tests for the action lists; UI: the `decorated` scenario opens with 30 stickers and adding one shows the limit message
   - Files: `F/Decorator/*`, `MiAlebrije/App/` (scenario), `MiAlebrijeTests/Features/DecoratorTests.swift`, `MiAlebrijeUITests/DecoratorTests.swift`
 
-- [ ] **D7 — Finish** · ⛳ checkpoint (module done)
+- [~] **D7 — Finish** · ⛳ checkpoint (module done) *(docs written 2026-12-30: `docs/modules/decorator.md`, acceptance rows S5.1–S5.9, glossary, overview, READMEs; waiting for the Mac run and your screenshot review)*
   - Acceptance: "Editar" on Pancho opens Screen 5 (via Siguiente) with his pink belly; "← Anterior" to Screen 4 and back keeps the decoration of unchanged parts; every SPEC-decorator §8 criterion met.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
   - Files: `MiAlebrijeUITests/DecoratorTests.swift`, docs below
@@ -47,7 +47,7 @@ Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-de
 
 ---
 
-## `builder` — built, waiting for your screenshot review (approved 2026-12-27)
+## `builder` — done 2026-12-29 (approved 2026-12-27)
 
 Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builder-m2--the-shared-draft-and-screen-4). `Core/` means `Packages/AlebrijeCore/Sources/AlebrijeCore/`, `CoreTests/` means `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/`, `F/` means `MiAlebrije/Features/`.
 
@@ -79,7 +79,7 @@ Spec: [SPEC-builder.md](../SPEC-builder.md). Plan: [plan.md](plan.md#plan-builde
   - Verify (cloud Mac): UI: "Sorpresa" changes the preview's label; screenshot
   - Files: `F/Builder/BuilderScreen.swift`, `MiAlebrijeUITests/BuilderTests.swift`, `Localizable.xcstrings`
 
-- [~] **B6 — Finish** · ⛳ checkpoint (module done) *(tests and docs written 2026-12-27; every test passes on both devices, [run 52173537343](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52173537343); waiting for your screenshot review)*
+- [x] **B6 — Finish** · ⛳ checkpoint (module done) *(done 2026-12-29: screenshots approved with 2 bigger cards on iPhone; the card drawing capped at 64 pt so the preview keeps its room; Screen 4's tests pass on both devices in [run 52618614574](https://github.com/MonchoPs13/mi_alebrije_magico/actions/runs/52618614574))*
   - Acceptance: "Editar" on a gallery tile opens Screen 4 with that alebrije's parts selected; every head × body, with and without wings, is captured in the preview on both devices; every SPEC-builder §8 criterion met.
   - Verify: cloud Mac (all tests, both devices) and Linux (`make core-test && make core-coverage && make lint && make design-check && make catalog-check`); **you** review the screenshots
   - Files: `MiAlebrijeUITests/BuilderTests.swift`, docs below

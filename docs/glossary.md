@@ -49,6 +49,9 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Draft** | The alebrije being edited in the workshop, in memory until saved (`DraftState` in the core, `AlebrijeDraft` in the app). `AppSession.draft` holds the one draft: "+ Crear Alebrije" and "Editar" start it, leaving the workshop or "Salir" drops it |
 | **Workshop frame** | What Screens 4–6 share: the top bar with "🏠 Galería", the bottom bar, and the "¿Salir sin guardar?" question (`WorkshopFrame`) |
 | **Carousel start** | The first visible option in Screen 4's carousel; the arrows move it a page at a time (`CarouselPaging`) |
+| **Option tray** | The row of options under the creature on Screens 4 and 5, paged by arrows, with the selected one ringed (`OptionTray`; Screen 4's part cards, Screen 5's paints, patterns, shines and stickers) |
+| **Tool** | One of Screen 5's four ways to decorate: Pintar, Patrones, Brillo, Flores (`DecorationTool`); the active tool decides what the tray shows and what a tap does |
+| **Canvas** | Screen 5's creature, drawn De pie without breathing, where taps paint and stickers are placed (`DecoratorCanvas`). A point on it is a fraction of the shared artboard (`StickerCanvas`, `CanvasPlacement`) |
 | **Orphan file** | An image file with no database row, cleaned up on launch (`OrphanFinder`, `Library.cleanUpOrphans`) |
 | **Library** | The one object that changes saved data (profiles, alebrijes, photos and their files); screens only read with `@Query` ([ADR 0013](adr/0013-one-library-for-writes.md)) |
 | **Save order** | Files first, then the row; for deletes, the row first, then the files (`SavePlan`). A failure undoes the steps already done |

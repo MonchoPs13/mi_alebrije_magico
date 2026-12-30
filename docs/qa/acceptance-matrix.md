@@ -54,11 +54,15 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 
 | ID | Criterion | Module | Check | Status |
 |---|---|---|---|---|
-| S5.1 | Tapping on a border between regions fills the region under the finger, with no gaps or bleed | rendering, decorator | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "A tap inside any visible region finds that region, for every part of the M0 set" (all 3 poses); the lab's taps: `MiAlebrijeUITests/RenderingLabTests.swift`. Painting from the decorator is pending | 🧩 |
+| S5.1 | Tapping on a border between regions fills the region under the finger, with no gaps or bleed | rendering, decorator | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "A tap inside any visible region finds that region, for every part of the M0 set" (all 3 poses); the lab's taps: `MiAlebrijeUITests/RenderingLabTests.swift`. On Screen 5: UI `MiAlebrijeUITests/DecoratorTests.swift` › `testPainting` (a tap on the belly paints it, empty space does nothing) | ✅ |
 | S5.2 | Fills, patterns and shine never go outside the part's outline | rendering | `MiAlebrijeTests/Rendering/AlebrijeProbeTests.swift` (Mac) › "Paint stays inside its region's lines…" (fills), "A pattern changes its region and stays inside it, in every pose" (puntos, rayas), "Shine changes its region and stays inside it" (gold, rainbow, stars) | ✅ |
 | S5.3 | Undo restores the exact previous state for every action type | core-domain | `Editing/EditingTests.swift` › "Undo restores the exact previous design for every decoration action" (10 cases) | ✅ |
-| S5.4 | With 30 stickers and all shine effects on, the canvas holds 60 fps on the oldest supported device | decorator | — | ⏳ 🖐 |
-| S5.5 | At most 30 stickers; at most 30 undo steps; Borrar todo keeps the parts | core-domain | `Editing/EditingTests.swift` › "The 31st sticker is refused…", "Deshacer goes back at most 30 steps", "Removing a sticker and clearing decoration" | ✅ |
+| S5.4 | With 30 stickers and all shine effects on, the canvas holds 60 fps on the oldest supported device | decorator | The `decorated` scenario seeds Fiesta, every region painted and shining with 30 stickers (`ScenarioTests`); UI `testStickerLimit` opens it on Screen 5. Manual: on the oldest supported device, launch with `-UITestScenario decorated`, open Fiesta (tile, Editar, "Siguiente →") and watch the Core Animation FPS gauge (Instruments) for 30 s while dragging a sticker | 🖐 |
+| S5.5 | At most 30 stickers; at most 30 undo steps; Borrar todo keeps the parts | core-domain, decorator | `Editing/EditingTests.swift` › "The 31st sticker is refused…", "Deshacer goes back at most 30 steps", "Removing a sticker and clearing decoration"; `StickerPlacementTests` › "The 31st sticker isn't added; the ghost says so…"; UI `testStickerLimit` (the ghost's message), `testPainting` (Borrar todo asks; "No" keeps; "Sí, borrar" clears and Deshacer brings it back) | ✅ |
+| S5.6 | (SPEC-decorator §2.3) All four tools fit on the iPhone SE; each shows its own tray, with the first item picked; "Siguiente →" with nothing decorated shows the hint once; "← Anterior" goes back to Screen 4 | decorator | `DecoratorModelTests`; UI `testDecoratorFrame` (both devices, screenshots of each tool and the hint) | ✅ |
+| S5.7 | (PDF §5 Screen 5 "Stickers") Stickers are added by tap and by drag, land on the part under their center, move, resize 0.5×–2×, turn, and are thrown away on the trash; dropped off the creature, nothing changes | decorator | Core `DecoratingTests` (canvas ↔ part, size limits, part under a point); `StickerPlacementTests` (with the app's masks); UI `testStickers` (tap, pinch, turn, each one undo step, trash, drag from the tray on and off the creature) | ✅ |
+| S5.8 | Sticker gestures feel right to a child: easy to grab, no jumps when a finger lifts | decorator | Manual: on an iPhone SE and an iPad, with a child if possible, place, move, pinch, turn and throw away 5 stickers; none jumps, none is hard to grab | 🖐 |
+| S5.9 | (PDF §11) Everything on Screen 5 can be done with VoiceOver | decorator | `DecoratorAccessibilityTests` (one action per region for the active tool, sticker label and actions); `DecoratorModelTests` › summary; UI tests read the canvas summary. Manual: with VoiceOver on, paint a region, add a sticker, make it bigger and remove it, using only swipes and actions | 🧩 🖐 |
 
 ## Screen 6 — ¡Listo para la Ofrenda!
 
@@ -128,7 +132,7 @@ Test paths are relative to `Packages/AlebrijeCore/Tests/AlebrijeCoreTests/` unle
 |---|---|---|---|---|
 | P.1 | Cold launch to loading screen under 1 s | profiles-gallery | Instruments, oldest device | ⏳ 🖐 |
 | P.2 | Loading screen to Screen 2: 3 s minimum, 5 s maximum | profiles-gallery | — | ⏳ |
-| P.3 | Part swap, fill, pose or background change visible in under 100 ms | builder, decorator, play-photos | Part swap: S4.2 🖐. Fill, pose, background: pending | ⏳ |
+| P.3 | Part swap, fill, pose or background change visible in under 100 ms | builder, decorator, play-photos | Part swap: S4.2 🖐. Fill: one in-memory edit, redrawn in the same frame (UI `testPainting` reads the new summary); manual as in S4.2. Pose, background: pending | ⏳ |
 | P.4 | Save alebrije (with thumbnail) under 500 ms | ofrenda | — | ⏳ |
 | P.5 | Take and save a photo under 1 s | play-photos | — | ⏳ |
 | P.6 | 60 fps in the workshop and ¡A Jugar! | decorator, play-photos | — | ⏳ 🖐 |
