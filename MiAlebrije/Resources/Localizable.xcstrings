@@ -1,6 +1,42 @@
 {
   "sourceLanguage" : "es-MX",
   "strings" : {
+    "a11y.action.paint" : {
+      "comment" : "Screen 5, VoiceOver: a custom action on the canvas with Pintar active. %1$@ is the part (\"cabeza\"), %2$@ the region (\"hocico\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintar %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "a11y.action.pattern" : {
+      "comment" : "Screen 5, VoiceOver: a custom action on the canvas with Patrones active. %1$@ is the part (\"cuerpo\"), %2$@ the region (\"panza\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Patrón en %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "a11y.action.shine" : {
+      "comment" : "Screen 5, VoiceOver: a custom action on the canvas with Brillo active. %1$@ is the part (\"cola\"), %2$@ the region (\"punta\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brillo en %1$@, %2$@"
+          }
+        }
+      }
+    },
     "a11y.alebrije" : {
       "comment" : "VoiceOver label of a drawn alebrije (PDF §11). %1$@ head, %2$@ body, %3$@ wings, %4$@ tail: the catalog names.",
       "extractionState" : "manual",
@@ -61,6 +97,54 @@
         }
       }
     },
+    "a11y.onPart.body" : {
+      "comment" : "Screen 5, VoiceOver: the body, after \"en\" in a sticker's label (\"Calaverita en el cuerpo\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "el cuerpo"
+          }
+        }
+      }
+    },
+    "a11y.onPart.head" : {
+      "comment" : "Screen 5, VoiceOver: the head, after \"en\" in a sticker's label (\"Calaverita en la cabeza\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cabeza"
+          }
+        }
+      }
+    },
+    "a11y.onPart.tail" : {
+      "comment" : "Screen 5, VoiceOver: the tail, after \"en\" in a sticker's label (\"Calaverita en la cola\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la cola"
+          }
+        }
+      }
+    },
+    "a11y.onPart.wings" : {
+      "comment" : "Screen 5, VoiceOver: the wings, after \"en\" in a sticker's label (\"Calaverita en las alas\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "las alas"
+          }
+        }
+      }
+    },
     "a11y.paint" : {
       "comment" : "Screen 5, VoiceOver: a paint pot in the tray (PDF §11). %@ is the color's name, such as \"rosa mexicano\".",
       "extractionState" : "manual",
@@ -69,6 +153,66 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pintura %@"
+          }
+        }
+      }
+    },
+    "a11y.sticker" : {
+      "comment" : "Screen 5, VoiceOver: a placed sticker. %1$@ is the sticker's name (\"Calaverita\"), %2$@ the part with its article (\"el cuerpo\").",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ en %2$@"
+          }
+        }
+      }
+    },
+    "a11y.sticker.bigger" : {
+      "comment" : "Screen 5, VoiceOver: a placed sticker's action that makes it a quarter bigger.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Agrandar"
+          }
+        }
+      }
+    },
+    "a11y.sticker.remove" : {
+      "comment" : "Screen 5, VoiceOver: a placed sticker's action that takes it off the alebrije.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quitar"
+          }
+        }
+      }
+    },
+    "a11y.sticker.smaller" : {
+      "comment" : "Screen 5, VoiceOver: a placed sticker's action that makes it smaller.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achicar"
+          }
+        }
+      }
+    },
+    "a11y.sticker.turn" : {
+      "comment" : "Screen 5, VoiceOver: a placed sticker's action that turns it a little clockwise.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girar"
           }
         }
       }

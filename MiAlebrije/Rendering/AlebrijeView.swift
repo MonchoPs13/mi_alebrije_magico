@@ -28,6 +28,8 @@ struct AlebrijeView: View {
     var showsStickers = true
     /// What VoiceOver reads after the label, such as Screen 5's decoration summary. `nil` for nothing.
     var accessibilityValue: String?
+    /// VoiceOver custom actions on the drawing, such as Screen 5's "Pintar cabeza, hocico".
+    var customActions: [AlebrijeAction] = []
 
     @Environment(\.catalog) private var catalog
 
@@ -59,6 +61,11 @@ struct AlebrijeView: View {
                 .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
                 .accessibilityValue(Text(accessibilityValue ?? ""))
                 .accessibilityAddTraits(.isImage)
+                .accessibilityActions {
+                    ForEach(customActions) { action in
+                        Button(action.name, action: action.perform)
+                    }
+                }
         }
     }
 
@@ -102,6 +109,16 @@ private struct BreathingIf: ViewModifier {
             content
         }
     }
+}
+
+/// A VoiceOver custom action on an ``AlebrijeView``.
+struct AlebrijeAction: Identifiable {
+    /// What VoiceOver reads; unique among one view's actions.
+    let name: String
+    /// What the action does.
+    let perform: () -> Void
+
+    var id: String { name }
 }
 
 #Preview("Three poses") {

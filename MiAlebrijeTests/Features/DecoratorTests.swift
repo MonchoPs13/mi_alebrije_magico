@@ -158,3 +158,52 @@ struct StickerPlacementTests {
         #expect(model.isShowingStickerLimit)
     }
 }
+
+@Suite("Screen 5 VoiceOver")
+@MainActor
+struct DecoratorAccessibilityTests {
+    private let catalog = CatalogLoader.app
+    private var alebrije: ResolvedAlebrije { catalog.resolve(.default(from: catalog)) }
+
+    @Test("The canvas offers one action per region for the active tool, none for Flores")
+    func regionActions() {
+        let regionCount = alebrije.partsInDrawOrder.map(\.regions.count).reduce(0, +)
+        let paint = DecoratorAccessibility.regionActions(for: .paint, on: alebrije)
+        #expect(paint.count == regionCount)
+        #expect(Set(paint.map(\.region)).count == regionCount)
+        #expect(
+            paint.contains { $0.name == "Pintar cuerpo, panza" && $0.region == RegionKey(part: .body, region: "belly") }
+        )
+        #expect(paint.first?.region.part == .head, "Head first")
+        #expect(
+            DecoratorAccessibility.regionActions(for: .patterns, on: alebrije).contains {
+                $0.name == "Patrón en cuerpo, panza"
+            })
+        #expect(
+            DecoratorAccessibility.regionActions(for: .shine, on: alebrije).contains {
+                $0.name == "Brillo en cola, punta"
+            })
+        #expect(DecoratorAccessibility.regionActions(for: .stickers, on: alebrije).isEmpty)
+    }
+
+    @Test("A placed sticker reads its name and part")
+    func stickerLabel() {
+        let sticker = Sticker(stickerID: "sticker_calaverita", part: .body, position: NormalizedPoint(x: 0.5, y: 0.5))
+        #expect(DecoratorAccessibility.stickerLabel(sticker) == "Calaverita en el cuerpo")
+        var onHead = sticker
+        onHead.part = .head
+        #expect(DecoratorAccessibility.stickerLabel(onHead) == "Calaverita en la cabeza")
+    }
+
+    @Test("Agrandar and Achicar stay within 0.5×–2×; Girar turns; Quitar doesn't resize")
+    func stickerActions() {
+        #expect(DecoratorAccessibility.StickerAction.bigger.magnification > 1)
+        #expect(DecoratorAccessibility.StickerAction.smaller.magnification < 1)
+        #expect(DecoratorAccessibility.StickerAction.turn.angle > 0)
+        #expect(DecoratorAccessibility.StickerAction.remove.magnification == 1)
+        let names = DecoratorAccessibility.StickerAction.allCases.map {
+            Bundle.main.localizedString(forKey: $0.nameKey, value: nil, table: nil)
+        }
+        #expect(names == ["Agrandar", "Achicar", "Girar", "Quitar"])
+    }
+}

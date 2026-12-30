@@ -95,6 +95,14 @@ struct ScenarioTests {
         if scenario == .gallery {
             #expect(alebrijes.map(\.name) == TestScenario.alebrijeNames, "Newest first")
         }
+        if scenario == .decorated, let fiesta = alebrijes.first {
+            let config = try ConfigCodec.decode(fiesta.configData)
+            #expect(fiesta.name == "Fiesta")
+            #expect(config.stickers.count == AlebrijeConfig.maxStickers)
+            let regionCount = CatalogLoader.app.resolve(config).partsInDrawOrder.map(\.regions.count).reduce(0, +)
+            #expect(config.regions.count == regionCount)
+            #expect(config.regions.values.allSatisfy { $0.shineID != nil && $0.colorID != nil }, "Every region shines")
+        }
         for alebrije in alebrijes.prefix(5) {
             let file = fixture.folder.url.appending(path: alebrije.thumbnailPath)
             #expect(FileManager.default.fileExists(atPath: file.path))

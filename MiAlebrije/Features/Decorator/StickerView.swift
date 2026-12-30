@@ -10,6 +10,7 @@ import SwiftUI
 /// nothing (the sticker ended off the creature), the sticker snaps back where it was.
 ///
 /// The touch area is at least ``Metrics/minimumTouchTarget`` square, even when the sticker is drawn smaller.
+/// VoiceOver reads it as "Calaverita en el cuerpo", with the actions Agrandar, Achicar, Girar and Quitar.
 struct StickerView: View {
     /// The sticker.
     let sticker: Sticker
@@ -27,6 +28,8 @@ struct StickerView: View {
     let onMove: (CGPoint?) -> Void
     /// The placement when the fingers lift.
     let onEnd: (CanvasPlacement) -> Void
+    /// A VoiceOver action: Agrandar, Achicar, Girar or Quitar.
+    let onAction: (DecoratorAccessibility.StickerAction) -> Void
 
     @State private var translation = CGSize.zero
     @State private var magnification: CGFloat = 1
@@ -54,6 +57,11 @@ struct StickerView: View {
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityIdentifier(identifier)
+        .accessibilityActions {
+            ForEach(DecoratorAccessibility.StickerAction.allCases) { action in
+                Button(LocalizedStringKey(action.nameKey)) { onAction(action) }
+            }
+        }
     }
 
     /// Where the sticker shows now: before a gesture, or as the fingers have moved it.

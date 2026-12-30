@@ -34,7 +34,7 @@ Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-de
   - Verify (cloud Mac): UI: tap a sticker → it's on the body; drag it to the trash → gone; pinch and rotate it; Deshacer brings it back; screenshots including the trash
   - Files: `F/Decorator/{StickerView,StickerTrash,DecoratorCanvas,DecoratorScreen}.swift`, `MiAlebrijeUITests/DecoratorTests.swift`, `Localizable.xcstrings`
 
-- [ ] **D6 — VoiceOver actions and the `decorated` scenario**
+- [~] **D6 — VoiceOver actions and the `decorated` scenario** *(written 2026-12-30; waiting for its Mac run. As built: `DecoratorAccessibility` holds the action lists and the sticker label; `AlebrijeView.customActions` carries the canvas's actions; the scenario seeds one alebrije, Fiesta, which opens on Screen 5 by its tile, Editar and "Siguiente →" (3 taps), not at launch; UI tests can't trigger custom actions, so unit tests check them)*
   - Acceptance: tray items read their names ("Pintura rosa mexicano"); the canvas offers one custom action per region for the active tool ("Pintar cabeza, hocico"); each placed sticker is an element ("Calaverita en el cuerpo") with Agrandar, Achicar, Girar and Quitar; `-UITestScenario decorated` opens Screen 5 with 30 stickers and every region shining.
   - Verify (cloud Mac): unit tests for the action lists; UI: the `decorated` scenario opens with 30 stickers and adding one shows the limit message
   - Files: `F/Decorator/*`, `MiAlebrije/App/` (scenario), `MiAlebrijeTests/Features/DecoratorTests.swift`, `MiAlebrijeUITests/DecoratorTests.swift`

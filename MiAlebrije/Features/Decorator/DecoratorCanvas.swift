@@ -61,7 +61,8 @@ struct DecoratorCanvas: View {
         // No identifier on the drawing: see `AlebrijeView`. Taps go to a plain overlay exactly the size of the
         // artboard, so a tap's location is a fraction of it.
         AlebrijeView(
-            config: config, pose: Self.pose, showsStickers: false, accessibilityValue: Self.summary(of: config)
+            config: config, pose: Self.pose, showsStickers: false, accessibilityValue: Self.summary(of: config),
+            customActions: regionActions(alebrije)
         )
         .overlay {
             Color.clear
@@ -118,14 +119,40 @@ struct DecoratorCanvas: View {
                 if let placement = canvas.placement(of: sticker) {
                     StickerView(
                         sticker: sticker, placement: placement, canvas: canvas, side: side,
-                        label: Self.localized("catalog.\(sticker.stickerID)"),
+                        label: DecoratorAccessibility.stickerLabel(sticker),
                         identifier: "decorator.sticker.\(index)",
                         onMove: { draggedCenter = $0 },
-                        onEnd: { finish(sticker, at: $0, alebrije: alebrije) })
+                        onEnd: { finish(sticker, at: $0, alebrije: alebrije) },
+                        onAction: { perform($0, on: sticker, at: placement, canvas: canvas) })
                 }
             }
         }
         .frame(width: side, height: side, alignment: .topLeading)
+    }
+
+    /// The canvas's VoiceOver actions: one per region for the active tool.
+    private func regionActions(_ alebrije: ResolvedAlebrije) -> [AlebrijeAction] {
+        DecoratorAccessibility.regionActions(for: model.tool, on: alebrije).map { action in
+            AlebrijeAction(name: action.name) { decorate(action.region, splashAt: nil) }
+        }
+    }
+
+    /// A placed sticker's VoiceOver action: bigger, smaller, turned (one undo step each), or removed.
+    private func perform(
+        _ action: DecoratorAccessibility.StickerAction, on sticker: Sticker, at placement: CanvasPlacement,
+        canvas: StickerCanvas
+    ) {
+        if action == .remove {
+            try? draft.apply(.removeSticker(sticker.id))
+            sound?.play(.pop)
+            return
+        }
+        let changed = canvas.adjusted(
+            placement, part: sticker.part, translation: NormalizedPoint(x: 0, y: 0),
+            magnification: action.magnification, angle: action.angle)
+        if let updated = canvas.sticker(changed, on: sticker.part, id: sticker.id, stickerID: sticker.stickerID) {
+            try? draft.apply(.updateSticker(updated))
+        }
     }
 
     /// The trash's square at the canvas's bottom-left corner, in points.
@@ -166,21 +193,33 @@ struct DecoratorCanvas: View {
         return true
     }
 
-    /// Applies the active tool to the region under a tap, with its splash, sound and haptic.
+    /// Finds the region under a tap and decorates it; empty space and bare outlines do nothing.
     /// - Parameters:
     ///   - location: The tap, in the canvas's coordinates.
     ///   - alebrije: The resolved design on the canvas.
     private func tap(at location: CGPoint, alebrije: ResolvedAlebrije) {
-        guard
-            let region = RegionHitTester.region(at: location, side: side, in: alebrije, pose: Self.pose),
-            let change = DecorationRules.change(for: model.tool, selection: model.selection, region: region)
-        else { return }
+        guard let region = RegionHitTester.region(at: location, side: side, in: alebrije, pose: Self.pose) else {
+            return
+        }
+        decorate(region, splashAt: location)
+    }
+
+    /// Applies the active tool to a region, from a tap or a VoiceOver action.
+    /// - Parameters:
+    ///   - region: The region.
+    ///   - location: Where a paint splash plays, in the canvas's coordinates; `nil` for none.
+    private func decorate(_ region: RegionKey, splashAt location: CGPoint?) {
+        guard let change = DecorationRules.change(for: model.tool, selection: model.selection, region: region) else {
+            return
+        }
         // Fills, patterns and shines never throw; only a 31st sticker does.
         try? draft.apply(change)
         switch model.tool {
         case .paint:
             let color = catalog.color(model.selection.colorID).map { Color.content($0.rgba) } ?? .unpainted
-            splash = Splash(location: location, color: color)
+            if let location {
+                splash = Splash(location: location, color: color)
+            }
             sound?.play(.splash)
             haptics?.play(.tap)
         case .patterns:

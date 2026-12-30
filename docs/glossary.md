@@ -65,7 +65,7 @@ The app is in Spanish (es-MX); the code and docs are in English. This page expla
 | **Route** | A screen pushed above Mi Galería (`Route.builder`, `.decorator`, `.ofrenda`, `.photos`, `.play`). The `Router` holds the path; screens call its intents ([navigation](architecture/navigation.md)) |
 | **Sheet** | A screen shown over the current one: "Crear perfil" and "Papás" (`Router.Sheet`) |
 | **Root switch** | Loading → profiles → gallery, chosen by `RootView` from the loading state and the session; not a push, so there is no "back" |
-| **Test scenario** | A seeded in-memory store for UI tests, chosen with `-UITestScenario <name>` in Debug builds (`TestScenario`: `empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`) |
+| **Test scenario** | A seeded in-memory store for UI tests, chosen with `-UITestScenario <name>` in Debug builds (`TestScenario`: `empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`, `decorated`) |
 | **Thumbnail cache** | `ThumbnailCache`: decoded gallery thumbnails kept in memory, read off the main actor and dropped on a memory warning |
 | **Rendering lab** | `RenderingLabScreen`: a developer screen to try the renderer by hand: switch parts and poses, tap to paint, read the tapped region's key |
 | **Checkpoint / cloud Mac run** | A run of the `Mac` GitHub workflow that compiles and tests the app on a Mac hosted by GitHub ([ADR 0010](adr/0010-cloud-mac.md)); app code is "written, not compiled" until one passes |

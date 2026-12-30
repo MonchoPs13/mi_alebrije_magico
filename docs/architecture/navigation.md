@@ -47,4 +47,4 @@ A route or sheet whose screen a later module builds shows `ComingSoonScreen` ("Â
 ## Developer entry points (Debug builds only)
 
 - `-DeveloperHome YES` opens the developer home (design showcase, rendering lab) instead of Screen 1. `LaunchTests` and `RenderingLabTests` use it.
-- `-UITestScenario <name>` starts on an in-memory store seeded with a `TestScenario` (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`), so UI tests begin where they need to.
+- `-UITestScenario <name>` starts on an in-memory store seeded with a `TestScenario` (`empty`, `oneProfile`, `sixProfiles`, `gallery`, `hundred`, `decorated`), so UI tests begin where they need to.

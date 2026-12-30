@@ -36,6 +36,7 @@ It also owns the **app shell** that later modules plug into: who is playing (`Ap
 | `sixProfiles` | Xóchitl, Mateo, Sofía, Diego, Valentina, Emilio (the limit) | none |
 | `gallery` | Xóchitl | Luzbel, Pancho, Coco, Tita, Nube (newest first) |
 | `hundred` | Xóchitl | 100 |
+| `decorated` | Xóchitl | 1, Fiesta: every region painted and shining, and 30 stickers (added by decorator D6, for Screen 5's sticker limit and 60 fps check) |
 
 Each profile and alebrije is a minute older than the one before, so the order on screen is known.
 

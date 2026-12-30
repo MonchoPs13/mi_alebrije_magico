@@ -196,6 +196,45 @@ final class DecoratorTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testStickerLimit() {
+        let app = launch(scenario: "decorated")
+        let canvas = canvas(in: app)
+
+        step("Fiesta opens on Screen 5 with 30 flowers and every region decorated") {
+            let create = app.buttons["gallery.create"]
+            if !create.waitForExistence(timeout: 5) {
+                let bubble = app.buttons["profile.bubble.0"]
+                XCTAssertTrue(bubble.waitForExistence(timeout: 30))
+                bubble.tap()
+            }
+            let fiesta = app.descendants(matching: .any)["gallery.tile.0"].firstMatch
+            XCTAssertTrue(fiesta.waitForExistence(timeout: 15))
+            XCTAssertEqual(fiesta.label, "Fiesta")
+            fiesta.tap()
+            app.buttons["gallery.edit"].tap()
+            XCTAssertTrue(app.staticTexts["builder.title"].waitForExistence(timeout: 15))
+            app.buttons["workshop.forward"].tap()
+            XCTAssertTrue(app.staticTexts["decorator.title"].waitForExistence(timeout: 15))
+            XCTAssertTrue(
+                waitUntil { (canvas.value as? String)?.hasSuffix(", 30 flores") == true },
+                "\(String(describing: canvas.value))")
+            XCTAssertTrue(app.descendants(matching: .any)["decorator.sticker.29"].firstMatch.exists)
+            attachScreenshot(of: app, named: "screen5-decorated-30")
+        }
+
+        step("A 31st flower isn't added; the ghost says so") {
+            app.buttons["decorator.tool.stickers"].tap()
+            app.buttons["decorator.item.sticker.sticker_calaverita"].tap()
+            let hint = app.staticTexts["decorator.hint.stickerLimit"]
+            XCTAssertTrue(hint.waitForExistence(timeout: 10))
+            XCTAssertEqual(hint.label, "¡Ya no caben más flores!")
+            XCTAssertTrue((canvas.value as? String)?.hasSuffix(", 30 flores") == true)
+            attachScreenshot(of: app, named: "screen5-stickerLimit")
+            XCTAssertTrue(waitUntil(timeout: 8) { !hint.exists }, "It goes away after 3 s")
+        }
+    }
+
     // MARK: - Helpers
 
     /// Points on the default creature's artboard (De pie), as fractions of the canvas. The felino's belly is the
