@@ -35,6 +35,9 @@ struct StickerView: View {
     @State private var magnification: CGFloat = 1
     @State private var angle = Angle.zero
     @State private var isMoving = false
+    /// True while the fingers are down. SwiftUI resets it both when the gesture ends and when it's cancelled,
+    /// unlike `onEnded`, which a combined pinch and turn doesn't always call; the change is saved when it resets.
+    @GestureState private var isTouching = false
 
     var body: some View {
         let shown = livePlacement
@@ -53,6 +56,9 @@ struct StickerView: View {
         .contentShape(Rectangle())
         .scaleEffect(isMoving ? Metrics.selectedCategoryScale : 1)
         .gesture(gesture)
+        .onChange(of: isTouching) { _, touching in
+            if !touching { finish() }
+        }
         .position(shown.center.cgPoint(side: side))
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label))
@@ -77,6 +83,7 @@ struct StickerView: View {
     /// when one finger lifts before the other.
     private var gesture: some Gesture {
         SimultaneousGesture(DragGesture(minimumDistance: 1), SimultaneousGesture(MagnifyGesture(), RotateGesture()))
+            .updating($isTouching) { _, touching, _ in touching = true }
             .onChanged { value in
                 if let drag = value.first { translation = drag.translation }
                 if let pinch = value.second?.first { magnification = pinch.magnification }
@@ -84,15 +91,20 @@ struct StickerView: View {
                 isMoving = true
                 onMove(livePlacement.center.cgPoint(side: side))
             }
-            .onEnded { _ in
-                let final = livePlacement
-                isMoving = false
-                translation = .zero
-                magnification = 1
-                angle = .zero
-                onMove(nil)
-                onEnd(final)
-            }
+            .onEnded { _ in finish() }
+    }
+
+    /// The fingers lifted (or the system took the touch away): hands the final placement to the canvas once, and
+    /// goes back to showing the stored sticker.
+    private func finish() {
+        guard isMoving else { return }
+        let final = livePlacement
+        isMoving = false
+        translation = .zero
+        magnification = 1
+        angle = .zero
+        onMove(nil)
+        onEnd(final)
     }
 }
 

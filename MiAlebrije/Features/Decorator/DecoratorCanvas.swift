@@ -60,55 +60,64 @@ struct DecoratorCanvas: View {
         let alebrije = catalog.resolve(config)
         // No identifier on the drawing: see `AlebrijeView`. Taps go to a plain overlay exactly the size of the
         // artboard, so a tap's location is a fraction of it.
-        AlebrijeView(
-            config: config, pose: Self.pose, showsStickers: false, accessibilityValue: Self.summary(of: config),
-            customActions: regionActions(alebrije)
-        )
-        .overlay {
-            Color.clear
-                .contentShape(Rectangle())
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.width
-                } action: {
-                    side = $0
+        // The drawing is hidden from VoiceOver and UI tests: its own element's frame spans the parts' moved squares.
+        // The canvas's element is instead the plain overlay that takes taps, exactly the size of the artboard (like
+        // the rendering lab's touch area), so UI tests can tap fractions of its frame.
+        AlebrijeView(config: config, pose: Self.pose, showsStickers: false)
+            .accessibilityHidden(true)
+            .overlay {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: {
+                        side = $0
+                    }
+                    .onTapGesture(coordinateSpace: .local) { location in tap(at: location, alebrije: alebrije) }
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(AlebrijeView.accessibilityLabel(for: alebrije)))
+                    .accessibilityValue(Text(Self.summary(of: config)))
+                    .accessibilityAddTraits(.isImage)
+                    .accessibilityActions {
+                        ForEach(DecoratorAccessibility.regionActions(for: model.tool, on: alebrije)) { action in
+                            Button(action.name) { decorate(action.region, splashAt: nil) }
+                        }
+                    }
+            }
+            .overlay(alignment: .topLeading) { stickers(alebrije) }
+            .overlay(alignment: .bottomLeading) {
+                if let draggedCenter {
+                    StickerTrash(isOpen: isOverTrash(draggedCenter))
                 }
-                .onTapGesture(coordinateSpace: .local) { location in tap(at: location, alebrije: alebrije) }
-                .accessibilityHidden(true)
-        }
-        .overlay(alignment: .topLeading) { stickers(alebrije) }
-        .overlay(alignment: .bottomLeading) {
-            if let draggedCenter {
-                StickerTrash(isOpen: isOverTrash(draggedCenter))
             }
-        }
-        // On the whole canvas, placed stickers included, so a drop on top of one still lands.
-        .dropDestination(for: String.self) { items, location in
-            drop(items.first, at: location, alebrije: alebrije)
-        }
-        .overlay {
-            if let splash {
-                PaintSplash(color: splash.color)
-                    .id(splash.id)
-                    .frame(width: side * Self.splashSize, height: side * Self.splashSize)
-                    .position(splash.location)
+            // On the whole canvas, placed stickers included, so a drop on top of one still lands.
+            .dropDestination(for: String.self) { items, location in
+                drop(items.first, at: location, alebrije: alebrije)
             }
-        }
-        .task(
-            id: PartsKey(
-                headID: config.headID, bodyID: config.bodyID, wingsID: config.wingsID, tailID: config.tailID)
-        ) {
-            await MaskCache.shared.prepare(for: alebrije, pose: Self.pose)
-        }
-        .task(id: splash?.id) {
-            // Take the splash away once it has played, so its timeline stops redrawing.
-            guard splash != nil else { return }
-            do {
-                try await Task.sleep(for: PaintSplash.duration)
-                splash = nil
-            } catch {
-                // A newer splash replaced this one; it clears itself.
+            .overlay {
+                if let splash {
+                    PaintSplash(color: splash.color)
+                        .id(splash.id)
+                        .frame(width: side * Self.splashSize, height: side * Self.splashSize)
+                        .position(splash.location)
+                }
             }
-        }
+            .task(
+                id: PartsKey(
+                    headID: config.headID, bodyID: config.bodyID, wingsID: config.wingsID, tailID: config.tailID)
+            ) {
+                await MaskCache.shared.prepare(for: alebrije, pose: Self.pose)
+            }
+            .task(id: splash?.id) {
+                // Take the splash away once it has played, so its timeline stops redrawing.
+                guard splash != nil else { return }
+                do {
+                    try await Task.sleep(for: PaintSplash.duration)
+                    splash = nil
+                } catch {
+                    // A newer splash replaced this one; it clears itself.
+                }
+            }
     }
 
     /// The placed stickers, later ones on top, each where its part puts it on the canvas.
@@ -128,13 +137,6 @@ struct DecoratorCanvas: View {
             }
         }
         .frame(width: side, height: side, alignment: .topLeading)
-    }
-
-    /// The canvas's VoiceOver actions: one per region for the active tool.
-    private func regionActions(_ alebrije: ResolvedAlebrije) -> [AlebrijeAction] {
-        DecoratorAccessibility.regionActions(for: model.tool, on: alebrije).map { action in
-            AlebrijeAction(name: action.name) { decorate(action.region, splashAt: nil) }
-        }
     }
 
     /// A placed sticker's VoiceOver action: bigger, smaller, turned (one undo step each), or removed.

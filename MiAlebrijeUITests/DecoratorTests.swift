@@ -158,7 +158,7 @@ final class DecoratorTests: XCTestCase {
             app.buttons["decorator.item.sticker.sticker_cempasuchil"].tap()
             XCTAssertTrue(canvas.waitForValue("1 flor"))
             XCTAssertTrue(placed.waitForExistence(timeout: 10))
-            XCTAssertEqual(placed.label, "Cempasúchil")
+            XCTAssertEqual(placed.label, "Cempasúchil en el cuerpo")
             XCTAssertTrue(canvas.frame.contains(CGPoint(x: placed.frame.midX, y: placed.frame.midY)))
             attachScreenshot(of: app, named: "screen5-sticker")
         }

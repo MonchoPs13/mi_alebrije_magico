@@ -21,7 +21,7 @@ Screen 5, "¡A decorar!" (PDF §5 Screen 5): the second workshop step, where the
 | Stickers | `Features/Decorator/StickerView.swift`, `StickerPlacement.swift` | `StickerView`, `StickerTrash`, `StickerPlacement` | ✅ D5 |
 | VoiceOver | `Features/Decorator/DecoratorAccessibility.swift` | `DecoratorAccessibility` (region actions, sticker label and actions) | ✅ D6 |
 | Paint splash | `DesignSystem/Components/PaintSplash.swift` | `PaintSplash` | ✅ D4 |
-| Shared changes | `Rendering/AlebrijeView.swift`, `DesignSystem/Components/TitleBanner.swift`, `RoundLabeledButton.swift` | `AlebrijeView.accessibilityValue`, `.customActions` (`AlebrijeAction`); `TitleBanner(showsPapelPicado:)`; `RoundLabeledButton(labelPosition:)` | ✅ D3–D6 |
+| Shared changes | `DesignSystem/Components/TitleBanner.swift`, `RoundLabeledButton.swift` | `TitleBanner(showsPapelPicado:)`; `RoundLabeledButton(labelPosition:)` | ✅ D3 |
 
 ## 3. How it works
 
@@ -44,7 +44,7 @@ Screen 5, "¡A decorar!" (PDF §5 Screen 5): the second workshop step, where the
 
 The canvas is an `AlebrijeView` De pie, without breathing (so a tap lands where the child sees it) and without its stickers (they're drawn on top as views). The view is square and shows the shared 1024 × 1024 artboard, so **a point on the canvas is a fraction of the artboard** (`NormalizedPoint(location, side:)`), the same space the core's `CreatureLayout` uses.
 
-Layers, bottom to top: the drawing; a clear overlay exactly the size of the artboard that takes taps; the placed stickers; the paint splash; the trash. The drop target for tray stickers is on the whole canvas, so a drop on top of a placed sticker still lands.
+Layers, bottom to top: the drawing; a clear overlay exactly the size of the artboard that takes taps; the placed stickers; the paint splash; the trash. The drawing is hidden from VoiceOver: the clear overlay is the canvas's accessibility element (label, summary, actions), because an element inside `AlebrijeView` gets a frame spanning the parts' moved squares, which put UI-test taps in the wrong place. The drop target for tray stickers is on the whole canvas, so a drop on top of a placed sticker still lands.
 
 Masks are built away from the main thread when the screen appears and whenever a part changes (`MaskCache.prepare`), so the first tap doesn't wait.
 
@@ -79,7 +79,7 @@ Everything works without dragging (PDF §11):
 
 - Tray items read their names ("Pintura rosa mexicano"); tools read their name and selected state.
 - The canvas reads the creature ("Alebrije: cabeza Jaguar, …") and, as its value, a summary of the decoration (`DecoratorCanvas.summary(of:)`: "Sin decorar", "3 partes decoradas, 2 flores", with Spanish plurals from the String Catalog).
-- The canvas has one custom action per region for the active tool ("Pintar cabeza, hocico", "Patrón en cuerpo, panza", "Brillo en cola, punta"), passed to `AlebrijeView.customActions`. Flores has none: tapping a tray sticker already places it.
+- The canvas has one custom action per region for the active tool ("Pintar cabeza, hocico", "Patrón en cuerpo, panza", "Brillo en cola, punta"). Flores has none: tapping a tray sticker already places it.
 - Each placed sticker is an element, "Calaverita en el cuerpo", with the actions Agrandar (×1.25), Achicar (×0.8), Girar (30°) and Quitar.
 
 ## 4. Data flow
@@ -109,10 +109,10 @@ sequenceDiagram
 
 ## 6. Invariants and gotchas
 
-- **Never put an accessibility identifier on `AlebrijeView`**: every element under it gets the parts' moved frames. UI tests find the canvas by its label ("Alebrije: …") and tap fractions of its frame, which is exactly the artboard.
+- **Never put an accessibility identifier on `AlebrijeView`, and don't use its own element to aim taps**: elements under it get frames spanning the parts' moved squares. The canvas hides the drawing and makes its tap overlay the element; UI tests find it by its label ("Alebrije: …") and tap fractions of its frame, which is exactly the artboard.
 - The canvas must not breathe or animate its position: taps are hit-tested against the still layout.
 - Stickers are stored De pie on their part; don't store canvas coordinates.
-- A sticker gesture touches the draft only when the fingers lift; otherwise one drag would fill the undo stack.
+- A sticker gesture touches the draft only when the fingers lift; otherwise one drag would fill the undo stack. "Lift" is a `@GestureState` resetting, not `onEnded`: a combined pinch and turn doesn't always call `onEnded`, and the sticker stayed mid-gesture with the trash showing.
 - The paint splash is removed after `PaintSplash.duration`; leaving it would keep its timeline redrawing.
 - UI tests can't trigger VoiceOver custom actions or screenshot mid-drag, so action lists are unit-tested and the trash has no screenshot.
 
