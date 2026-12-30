@@ -37,7 +37,7 @@ The builder's `PartCarousel` becomes a generic **`OptionTray`** in `Features/Wor
 
 Inside `WorkshopFrame` (top bar, exit question, bottom bar), top to bottom:
 
-1. **Title** "¡A decorar!" with papel picado (`TitleBanner`, no calaveritas, as the PDF shows).
+1. **Title** "¡A decorar!" with papel picado (`TitleBanner`, no calaveritas, as the PDF shows). *(Changed at the D3 checkpoint, 2026-12-30: when the rows have less than 540 pt (`Metrics.decoratorShortHeight`, the iPhone SE) the papel picado is left out, so the canvas gets about 60 pt more for tapping regions.)*
 2. **Canvas** — the creature De pie, about 40% of the screen's height (it shrinks first on the iPhone SE, like Screen 4's preview), drawn by `AlebrijeView` without its stickers; stickers are drawn on top as views so they can be touched. No breathing, so a tap lands where the child sees it. In its top-right corner, two small `RoundLabeledButton`s: **Deshacer** (dimmed when there's nothing to undo) and **Borrar todo** (dimmed when there's no decoration).
 3. **Options tray** (`OptionTray`) — content follows the tool:
    - Pintar: the paint pots, as colored circles;

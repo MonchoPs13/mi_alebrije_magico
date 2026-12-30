@@ -208,7 +208,7 @@ VStack(spacing: Metrics.itemSpacing * 2) {
 |---|---|
 | `.contentColumn(glowAt:)` | Caps the content at 600 pt wide and centers it, over a `NightBackground`. When the screen is wider than the column plus margins (iPad), each side gets scattered stars and its own string of papel picado. It adds no side margins: the screen adds `Metrics.screenMargin` |
 | `NightBackground(glowAt:)` | `bgNight` under the safe areas, with an optional warm marigold radial glow (about 280 pt) behind the character |
-| `TitleBanner(_:decorations:identifier:)` | Papel picado (52 pt) above the title in `.display`, marigold with a 2 pt cream outline, optionally between two calaveritas. The title stays on one line and shrinks to 60% (about 26 pt) to fit; it never wraps (changed in builder B4: "¡Arma tu Alebrije!" took two lines on the iPhone SE). VoiceOver reads the title once, as a heading |
+| `TitleBanner(_:decorations:showsPapelPicado:identifier:)` | Papel picado (52 pt) above the title (left out with `showsPapelPicado: false`, as Screen 5 does on short screens) in `.display`, marigold with a 2 pt cream outline, optionally between two calaveritas. The title stays on one line and shrinks to 60% (about 26 pt) to fit; it never wraps (changed in builder B4: "¡Arma tu Alebrije!" took two lines on the iPhone SE). VoiceOver reads the title once, as a heading |
 | `PapelPicadoView` | Flags 40 pt wide with 6 pt gaps, as many as fit, in pink, marigold, green, purple, turquoise and blue. Each has a scalloped edge and cut-out flower and diamonds (holes, filled with the even-odd rule). They sway ±4° over 3.2 s, each a little out of step |
 | `CalaveritaView` | A small cream sugar skull with pink flower eyes |
 

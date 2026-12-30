@@ -69,6 +69,9 @@ enum Metrics {
     /// Tallest the Screen 5 canvas gets: about 40% of an iPad mini's height (PDF §5 Screen 5). On smaller
     /// screens it takes the room the other rows leave.
     static let decoratorCanvasMaxHeight: CGFloat = 440
+    /// Below this much height for its rows, Screen 5 leaves out the title's papel picado. The iPhone SE has about
+    /// 480 pt; taller iPhones have 600 pt or more.
+    static let decoratorShortHeight: CGFloat = 540
     /// Tallest a picture gets in a Screen 5 tray card (a paint pot, a pattern, a shine or a sticker).
     static let trayPictureMaxHeight: CGFloat = 56
 

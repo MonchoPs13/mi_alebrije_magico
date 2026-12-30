@@ -9,6 +9,9 @@ import SwiftUI
 /// ```
 ///
 /// VoiceOver reads the title once, as a heading; the papel picado and calaveritas are hidden from it.
+///
+/// A screen short on height (Screen 5 on the iPhone SE) can leave the papel picado out with
+/// `showsPapelPicado: false`.
 struct TitleBanner: View {
     /// What sits beside the title.
     enum Decorations: Sendable {
@@ -20,6 +23,7 @@ struct TitleBanner: View {
 
     private let titleKey: LocalizedStringKey
     private let decorations: Decorations
+    private let showsPapelPicado: Bool
     private let identifier: String?
 
     /// Height of the papel picado string.
@@ -31,17 +35,24 @@ struct TitleBanner: View {
     /// - Parameters:
     ///   - titleKey: The title's key in `Localizable.xcstrings`.
     ///   - decorations: What sits beside the title.
+    ///   - showsPapelPicado: Whether the papel picado string sits above the title.
     ///   - identifier: The title's accessibility identifier, for UI tests.
-    init(_ titleKey: LocalizedStringKey, decorations: Decorations = .none, identifier: String? = nil) {
+    init(
+        _ titleKey: LocalizedStringKey, decorations: Decorations = .none, showsPapelPicado: Bool = true,
+        identifier: String? = nil
+    ) {
         self.titleKey = titleKey
         self.decorations = decorations
+        self.showsPapelPicado = showsPapelPicado
         self.identifier = identifier
     }
 
     var body: some View {
         VStack(spacing: Metrics.itemSpacing) {
-            PapelPicadoView()
-                .frame(height: Self.papelPicadoHeight)
+            if showsPapelPicado {
+                PapelPicadoView()
+                    .frame(height: Self.papelPicadoHeight)
+            }
             HStack(spacing: Metrics.itemSpacing) {
                 if decorations == .calaveritas {
                     CalaveritaView().frame(width: Self.calaveritaSize, height: Self.calaveritaSize)

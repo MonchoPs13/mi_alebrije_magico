@@ -56,18 +56,9 @@ private struct DecoratorContent: View {
         WorkshopFrame(
             onBack: { router.back() }, forward: .next, onForward: { forward() },
             content: { draft in
-                VStack(spacing: Metrics.itemSpacing) {
-                    TitleBanner("decorator.title", identifier: "decorator.title")
-                        .layoutPriority(1)
-                    canvas(draft, model: model)
-                    DecoratorTray(model: model, visibleCount: sizeClass == .regular ? 6 : 3) { item in
-                        model.select(item)
-                        haptics?.play(.tap)
-                    }
-                    .id(model.tool)
-                    .layoutPriority(1)
-                    toolButtons(model)
-                        .layoutPriority(1)
+                GeometryReader { geometry in
+                    rows(draft, model: model, isShort: geometry.size.height < Metrics.decoratorShortHeight)
+                        .frame(width: geometry.size.width, height: geometry.size.height)
                 }
                 .alert("decorator.clear.title", isPresented: $confirmingClear) {
                     Button("decorator.clear.confirm", role: .destructive) {
@@ -81,9 +72,27 @@ private struct DecoratorContent: View {
         .onAppear { model.hideHint() }
     }
 
+    /// The screen's rows, top to bottom. When the room for them is short (the iPhone SE), the title leaves out its
+    /// papel picado so the canvas gets about 60 pt more.
+    private func rows(_ draft: AlebrijeDraft, model: DecoratorModel, isShort: Bool) -> some View {
+        VStack(spacing: Metrics.itemSpacing) {
+            TitleBanner("decorator.title", showsPapelPicado: !isShort, identifier: "decorator.title")
+                .layoutPriority(1)
+            canvas(draft, model: model)
+            DecoratorTray(model: model, visibleCount: sizeClass == .regular ? 6 : 3) { item in
+                model.select(item)
+                haptics?.play(.tap)
+            }
+            .id(model.tool)
+            .layoutPriority(1)
+            toolButtons(model)
+                .layoutPriority(1)
+        }
+    }
+
     /// The creature De pie, about 40% of the screen at most, without breathing so a tap lands where the child
     /// sees it, with Deshacer and Borrar todo in a column at its top right. The column sits beside the creature,
-    /// not over it, so the buttons never hide a part (on the iPhone SE the canvas is only about 115 pt tall).
+    /// not over it, so the buttons never hide a part (on the iPhone SE the canvas is only about 170 pt tall).
     /// VoiceOver reads the creature's parts ("Alebrije: cabeza Jaguar, …"); UI tests find it by that label.
     private func canvas(_ draft: AlebrijeDraft, model: DecoratorModel) -> some View {
         HStack(alignment: .top, spacing: Metrics.itemSpacing / 2) {
