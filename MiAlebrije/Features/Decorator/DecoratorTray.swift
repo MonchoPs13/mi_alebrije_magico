@@ -98,6 +98,7 @@ private struct DecoratorItemCard: View {
                 }
         }
         .buttonStyle(.plain)
+        .modifier(StickerDrag(item: item))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
@@ -162,6 +163,25 @@ private struct PatternSwatch: View {
                 .resizable()
                 .scaledToFit()
                 .foregroundStyle(Color.token(.crema))
+        }
+    }
+}
+
+/// Lets a sticker card be dragged onto the canvas (PDF §5 Screen 5: "drag stickers onto the alebrije"); other
+/// cards aren't draggable. The canvas accepts the sticker's catalog ID.
+private struct StickerDrag: ViewModifier {
+    let item: DecoratorItem
+
+    func body(content: Content) -> some View {
+        if case .sticker(let stickerID) = item {
+            content.draggable(stickerID) {
+                ArtLibrary.app.image(stickerID)?
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: Metrics.trayPictureMaxHeight, height: Metrics.trayPictureMaxHeight)
+            }
+        } else {
+            content
         }
     }
 }

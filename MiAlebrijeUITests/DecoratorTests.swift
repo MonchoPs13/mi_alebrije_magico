@@ -145,6 +145,57 @@ final class DecoratorTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testStickers() {
+        let app = launch(scenario: "gallery")
+        openDecorator(app)
+        let canvas = canvas(in: app)
+        let undo = app.buttons["decorator.undo"]
+        let placed = app.descendants(matching: .any)["decorator.sticker.0"].firstMatch
+        app.buttons["decorator.tool.stickers"].tap()
+
+        step("Tapping a sticker in the tray drops it on the body") {
+            app.buttons["decorator.item.sticker.sticker_cempasuchil"].tap()
+            XCTAssertTrue(canvas.waitForValue("1 flor"))
+            XCTAssertTrue(placed.waitForExistence(timeout: 10))
+            XCTAssertEqual(placed.label, "Cempasúchil")
+            XCTAssertTrue(canvas.frame.contains(CGPoint(x: placed.frame.midX, y: placed.frame.midY)))
+            attachScreenshot(of: app, named: "screen5-sticker")
+        }
+
+        step("Pinching and turning a sticker: each gesture is one undo step") {
+            let before = placed.frame
+            placed.pinch(withScale: 2, velocity: 1)
+            XCTAssertTrue(waitUntil { placed.frame.width > before.width + 4 }, "It grew: \(before) → \(placed.frame)")
+            placed.rotate(0.6, withVelocity: 1)
+            attachScreenshot(of: app, named: "screen5-sticker-big")
+            undo.tap()
+            XCTAssertTrue(placed.exists, "The first Deshacer undid the turn only")
+            undo.tap()
+            XCTAssertTrue(waitUntil { abs(placed.frame.width - before.width) < 2 }, "The second undid the pinch")
+            XCTAssertEqual(canvas.value as? String, "1 flor")
+        }
+
+        step("Dragging a sticker onto the trash removes it; Deshacer brings it back") {
+            let trash = canvas.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: Self.trashCenter, dy: canvas.frame.height - Self.trashCenter))
+            placed.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+                .press(forDuration: 0.2, thenDragTo: trash, withVelocity: .slow, thenHoldForDuration: 0.5)
+            XCTAssertTrue(canvas.waitForValue("Sin decorar"))
+            XCTAssertFalse(placed.exists)
+            undo.tap()
+            XCTAssertTrue(canvas.waitForValue("1 flor"))
+        }
+
+        step("A sticker dragged from the tray lands where it's dropped; off the creature it flies back") {
+            let calaverita = app.buttons["decorator.item.sticker.sticker_calaverita"]
+            calaverita.press(forDuration: 1, thenDragTo: canvas.coordinate(withNormalizedOffset: Self.belly))
+            XCTAssertTrue(canvas.waitForValue("2 flores"))
+            calaverita.press(forDuration: 1, thenDragTo: canvas.coordinate(withNormalizedOffset: Self.emptySpace))
+            XCTAssertFalse(canvas.waitForValue("3 flores", timeout: 3))
+        }
+    }
+
     // MARK: - Helpers
 
     /// Points on the default creature's artboard (De pie), as fractions of the canvas. The felino's belly is the
@@ -153,6 +204,19 @@ final class DecoratorTests: XCTestCase {
     private static let belly = CGVector(dx: 0.47, dy: 0.67)
     private static let bodyBase = CGVector(dx: 0.40, dy: 0.60)
     private static let emptySpace = CGVector(dx: 0.06, dy: 0.06)
+    /// The trash's center from the canvas's bottom-left corner, in points: half of its 56 pt circle.
+    private static let trashCenter: CGFloat = 28
+
+    /// Waits until `condition` holds, checking it four times a second.
+    @MainActor
+    private func waitUntil(timeout: TimeInterval = 10, _ condition: () -> Bool) -> Bool {
+        let deadline = Date().addingTimeInterval(timeout)
+        while Date() < deadline {
+            if condition() { return true }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
+        }
+        return condition()
+    }
 
     @MainActor
     private func tap(_ canvas: XCUIElement, at point: CGVector) {

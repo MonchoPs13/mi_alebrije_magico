@@ -13,6 +13,11 @@ import SwiftUI
 /// Empty space, a bare outline, and any tap while Flores is active do nothing. The masks are built away from the
 /// main thread when the screen appears or a part changes, so the first tap doesn't wait for them.
 ///
+/// Stickers (SPEC-decorator §2.5) are drawn here as ``StickerView``s on top of the creature, not inside
+/// `AlebrijeView`, so a finger can move them. A sticker dragged from the tray and dropped on the creature lands on
+/// the part under the drop; dropped off it, nothing changes and it flies back. While a placed sticker is dragged,
+/// the ``StickerTrash`` shows at the bottom-left corner; dropping the sticker there removes it.
+///
 /// VoiceOver reads the creature ("Alebrije: cabeza Jaguar, …") and, as its value, a summary of the decoration
 /// ("3 partes decoradas, 2 flores"). UI tests find it by that label and tap fractions of its frame, which is
 /// exactly the artboard.
@@ -47,48 +52,118 @@ struct DecoratorCanvas: View {
     @Environment(\.hapticPlayer) private var haptics
     @State private var side: CGFloat = 0
     @State private var splash: Splash?
+    /// The center of the placed sticker being dragged, in points; `nil` when none is.
+    @State private var draggedCenter: CGPoint?
 
     var body: some View {
         let config = draft.config
         let alebrije = catalog.resolve(config)
         // No identifier on the drawing: see `AlebrijeView`. Taps go to a plain overlay exactly the size of the
         // artboard, so a tap's location is a fraction of it.
-        AlebrijeView(config: config, pose: Self.pose, accessibilityValue: Self.summary(of: config))
-            .overlay {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.width
-                    } action: {
-                        side = $0
-                    }
-                    .onTapGesture(coordinateSpace: .local) { location in tap(at: location, alebrije: alebrije) }
-                    .accessibilityHidden(true)
+        AlebrijeView(
+            config: config, pose: Self.pose, showsStickers: false, accessibilityValue: Self.summary(of: config)
+        )
+        .overlay {
+            Color.clear
+                .contentShape(Rectangle())
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.width
+                } action: {
+                    side = $0
+                }
+                .onTapGesture(coordinateSpace: .local) { location in tap(at: location, alebrije: alebrije) }
+                .accessibilityHidden(true)
+        }
+        .overlay(alignment: .topLeading) { stickers(alebrije) }
+        .overlay(alignment: .bottomLeading) {
+            if let draggedCenter {
+                StickerTrash(isOpen: isOverTrash(draggedCenter))
             }
-            .overlay {
-                if let splash {
-                    PaintSplash(color: splash.color)
-                        .id(splash.id)
-                        .frame(width: side * Self.splashSize, height: side * Self.splashSize)
-                        .position(splash.location)
+        }
+        // On the whole canvas, placed stickers included, so a drop on top of one still lands.
+        .dropDestination(for: String.self) { items, location in
+            drop(items.first, at: location, alebrije: alebrije)
+        }
+        .overlay {
+            if let splash {
+                PaintSplash(color: splash.color)
+                    .id(splash.id)
+                    .frame(width: side * Self.splashSize, height: side * Self.splashSize)
+                    .position(splash.location)
+            }
+        }
+        .task(
+            id: PartsKey(
+                headID: config.headID, bodyID: config.bodyID, wingsID: config.wingsID, tailID: config.tailID)
+        ) {
+            await MaskCache.shared.prepare(for: alebrije, pose: Self.pose)
+        }
+        .task(id: splash?.id) {
+            // Take the splash away once it has played, so its timeline stops redrawing.
+            guard splash != nil else { return }
+            do {
+                try await Task.sleep(for: PaintSplash.duration)
+                splash = nil
+            } catch {
+                // A newer splash replaced this one; it clears itself.
+            }
+        }
+    }
+
+    /// The placed stickers, later ones on top, each where its part puts it on the canvas.
+    private func stickers(_ alebrije: ResolvedAlebrije) -> some View {
+        let canvas = StickerCanvas(alebrije)
+        return ZStack(alignment: .topLeading) {
+            ForEach(Array(draft.config.stickers.enumerated()), id: \.element.id) { index, sticker in
+                if let placement = canvas.placement(of: sticker) {
+                    StickerView(
+                        sticker: sticker, placement: placement, canvas: canvas, side: side,
+                        label: Self.localized("catalog.\(sticker.stickerID)"),
+                        identifier: "decorator.sticker.\(index)",
+                        onMove: { draggedCenter = $0 },
+                        onEnd: { finish(sticker, at: $0, alebrije: alebrije) })
                 }
             }
-            .task(
-                id: PartsKey(
-                    headID: config.headID, bodyID: config.bodyID, wingsID: config.wingsID, tailID: config.tailID)
-            ) {
-                await MaskCache.shared.prepare(for: alebrije, pose: Self.pose)
-            }
-            .task(id: splash?.id) {
-                // Take the splash away once it has played, so its timeline stops redrawing.
-                guard splash != nil else { return }
-                do {
-                    try await Task.sleep(for: PaintSplash.duration)
-                    splash = nil
-                } catch {
-                    // A newer splash replaced this one; it clears itself.
-                }
-            }
+        }
+        .frame(width: side, height: side, alignment: .topLeading)
+    }
+
+    /// The trash's square at the canvas's bottom-left corner, in points.
+    private var trashFrame: CGRect {
+        CGRect(
+            x: 0, y: side - Metrics.secondaryButtonSize, width: Metrics.secondaryButtonSize,
+            height: Metrics.secondaryButtonSize)
+    }
+
+    /// Whether a dragged sticker's center is over the trash, with a finger's width to spare.
+    private func isOverTrash(_ center: CGPoint) -> Bool {
+        trashFrame.insetBy(dx: -Metrics.itemSpacing, dy: -Metrics.itemSpacing).contains(center)
+    }
+
+    /// A placed sticker's gesture ended: into the trash, onto a part (one undo step), or back where it was.
+    private func finish(_ sticker: Sticker, at placement: CanvasPlacement, alebrije: ResolvedAlebrije) {
+        if isOverTrash(placement.center.cgPoint(side: side)) {
+            try? draft.apply(.removeSticker(sticker.id))
+            sound?.play(.pop)
+            haptics?.play(.tap)
+        } else if let moved = StickerPlacement.moved(sticker, to: placement, on: alebrije) {
+            // Moving a sticker never throws; only a 31st new one does.
+            try? draft.apply(.updateSticker(moved))
+        }
+    }
+
+    /// A sticker dragged from the tray was let go over the canvas.
+    /// - Returns: Whether it was placed; when it wasn't, the system flies it back to the tray.
+    private func drop(_ stickerID: String?, at location: CGPoint, alebrije: ResolvedAlebrije) -> Bool {
+        guard
+            side > 0, let stickerID, catalog.stickers.contains(where: { $0.id == stickerID }),
+            let sticker = StickerPlacement.dropped(
+                stickerID, at: NormalizedPoint(location, side: side), on: alebrije)
+        else { return false }
+        guard model.add(sticker, to: draft) else { return false }
+        sound?.play(.stamp)
+        haptics?.play(.tap)
+        return true
     }
 
     /// Applies the active tool to the region under a tap, with its splash, sound and haptic.

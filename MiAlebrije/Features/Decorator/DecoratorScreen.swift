@@ -43,6 +43,8 @@ private struct DecoratorContent: View {
     @Environment(Router.self) private var router
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.hapticPlayer) private var haptics
+    @Environment(\.soundPlayer) private var sound
+    @Environment(\.catalog) private var catalog
     @State private var model: DecoratorModel
     @State private var confirmingClear = false
 
@@ -80,8 +82,7 @@ private struct DecoratorContent: View {
                 .layoutPriority(1)
             canvas(draft, model: model)
             DecoratorTray(model: model, visibleCount: sizeClass == .regular ? 6 : 3) { item in
-                model.select(item)
-                haptics?.play(.tap)
+                pick(item, draft: draft)
             }
             .id(model.tool)
             .layoutPriority(1)
@@ -101,7 +102,11 @@ private struct DecoratorContent: View {
             VStack(alignment: .trailing, spacing: Metrics.itemSpacing / 2) {
                 RoundLabeledButton(
                     "action.undo", icon: "arrow.uturn.backward", color: .moradoJugar, labelPosition: .leading,
-                    identifier: "decorator.undo", action: { draft.undo() }
+                    identifier: "decorator.undo",
+                    action: {
+                        draft.undo()
+                        sound?.play(.pop)
+                    }
                 )
                 .disabled(!draft.canUndo)
                 RoundLabeledButton(
@@ -113,7 +118,10 @@ private struct DecoratorContent: View {
         }
         .frame(maxHeight: .infinity)
         .overlay(alignment: .bottom) {
-            if model.isShowingHint {
+            if model.isShowingStickerLimit {
+                GhostTip("decorator.hint.stickerLimit", identifier: "decorator.hint.stickerLimit")
+                    .transition(.opacity)
+            } else if model.isShowingHint {
                 GhostTip("decorator.hint.paint", identifier: "decorator.hint")
                     .transition(.opacity)
             }
@@ -131,6 +139,20 @@ private struct DecoratorContent: View {
                         haptics?.play(.select)
                     })
             }
+        }
+    }
+
+    /// A tray item was tapped: it becomes the pick, and a sticker also drops onto the middle of the body.
+    private func pick(_ item: DecoratorItem, draft: AlebrijeDraft) {
+        model.select(item)
+        guard case .sticker(let stickerID) = item else {
+            haptics?.play(.tap)
+            return
+        }
+        let sticker = StickerPlacement.tapped(stickerID, on: catalog.resolve(draft.config))
+        if model.add(sticker, to: draft) {
+            sound?.play(.stamp)
+            haptics?.play(.tap)
         }
     }
 

@@ -63,6 +63,19 @@ struct StickerCanvasTests {
         #expect(headTransform.applying(to: onHead.position).isApproximatelyEqual(to: shown.center, tolerance: 1e-9))
     }
 
+    @Test("A dropped sticker is centered on the drop, upright on screen, at scale 1", arguments: PartSlot.allCases)
+    func newSticker(slot: PartSlot) throws {
+        let canvas = StickerCanvas(layout: CreatureLayout(resolved(), pose: .sitting))
+        let drop = NormalizedPoint(x: 0.55, y: 0.45)
+        let sticker = try #require(canvas.newSticker("s", at: drop, on: slot))
+        #expect(sticker.part == slot && sticker.stickerID == "s")
+        #expect(abs(sticker.scale - 1) < 1e-9)
+        let shown = try #require(canvas.placement(of: sticker))
+        #expect(shown.center.isApproximatelyEqual(to: drop))
+        #expect(abs(shown.rotation) < 1e-9)
+        #expect(StickerCanvas(resolved(wings: nil)).newSticker("s", at: drop, on: .wings) == nil)
+    }
+
     @Test("Missing wings have no placement and take no sticker")
     func missingPart() {
         let canvas = StickerCanvas(resolved(wings: nil))

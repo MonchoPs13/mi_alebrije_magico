@@ -119,4 +119,39 @@ final class DecoratorModel {
     func hideHint() {
         isShowingHint = false
     }
+
+    /// Whether the ghost is saying "¡Ya no caben más flores!" (for ``stickerLimitHintDuration`` after a 31st
+    /// sticker was tried).
+    private(set) var isShowingStickerLimit = false
+    /// How long the sticker-limit message stays.
+    static let stickerLimitHintDuration: Duration = .seconds(3)
+    /// Counts limit messages, so an older one's timer doesn't hide a newer one.
+    private var stickerLimitCount = 0
+
+    /// Adds a sticker to the draft, or shows the limit message when it already has 30.
+    /// - Parameters:
+    ///   - sticker: The new sticker.
+    ///   - draft: The draft being decorated.
+    /// - Returns: Whether the sticker was added.
+    @discardableResult
+    func add(_ sticker: Sticker, to draft: AlebrijeDraft) -> Bool {
+        do {
+            try draft.apply(.addSticker(sticker))
+            return true
+        } catch {
+            showStickerLimit()
+            return false
+        }
+    }
+
+    private func showStickerLimit() {
+        isShowingStickerLimit = true
+        stickerLimitCount += 1
+        let count = stickerLimitCount
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.stickerLimitHintDuration)
+            guard let self, self.stickerLimitCount == count else { return }
+            self.isShowingStickerLimit = false
+        }
+    }
 }

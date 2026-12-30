@@ -62,6 +62,25 @@ public struct StickerCanvas: Hashable, Sendable {
         )
     }
 
+    /// A new sticker dropped on the canvas: centered on the drop, upright, and at scale 1 on its part.
+    ///
+    /// ```swift
+    /// let stored = canvas.newSticker("sticker_cempasuchil", at: drop, on: .head)   // on the head's artboard
+    /// ```
+    /// - Parameters:
+    ///   - stickerID: The sticker art's catalog ID.
+    ///   - center: Where it was dropped, on the canvas.
+    ///   - part: The part under the drop (``PartFinder``).
+    ///   - id: The placed sticker's identity; a new one by default.
+    /// - Returns: The sticker, or `nil` when the part isn't on the creature.
+    public func newSticker(_ stickerID: String, at center: NormalizedPoint, on part: PartSlot, id: UUID = UUID())
+        -> Sticker?
+    {
+        guard let transform = layout.transform(for: part) else { return nil }
+        let placement = CanvasPlacement(center: center, size: Sticker.baseSize * transform.scale, rotation: 0)
+        return sticker(placement, on: part, id: id, stickerID: stickerID)
+    }
+
     /// The sticker a placement on the canvas makes when it's attached to a part.
     /// - Parameters:
     ///   - placement: Where the sticker shows on the canvas.
