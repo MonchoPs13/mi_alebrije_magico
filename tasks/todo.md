@@ -12,7 +12,7 @@ Spec: [SPEC-decorator.md](../SPEC-decorator.md). Plan: [plan.md](plan.md#plan-de
   - Files: `Core/Decorating/{StickerCanvas,PartFinder,DecorationRules}.swift`, `CoreTests/Decorating/*`, the catalog lint, `Localizable.xcstrings` (region names)
   - Docs: `docs/modules/core-domain.md` (`Decorating/`)
 
-- [~] **D2 — The shared option tray** *(written 2026-12-29; waiting for its Mac run. As built: the tray takes an identifier prefix, so Screen 4's arrows keep `builder.previousPage`/`builder.nextPage`; the arrow labels moved to shared `tray.*` strings)*
+- [~] **D2 — The shared option tray** *(built 2026-12-29; ⛳ waiting for your review. Mac: run 52618614574 passed every test on both devices except one iPad simulator hiccup in the Launch showcase; after moving Deshacer and Borrar todo into a column beside the creature (8703940), run 52627511844 passed everything on iPad and Intel run 52631679799 passed every test it reached on the iPhone SE before the 60-minute limit (two older tests passed on retry). On the SE the creature is about 110 pt tall. As built: the tray takes an identifier prefix, so Screen 4's arrows keep `builder.previousPage`/`builder.nextPage`; the arrow labels moved to shared `tray.*` strings)*
   - Acceptance: `OptionTray` in `F/Workshop/` holds the tray, arrows, paging, snapping and scroll-to-selection, with the card supplied by the caller; `PartCarousel` is a thin use of it; Screen 4 looks and behaves the same.
   - Verify (cloud Mac): every `BuilderTests` UI test and unit test unchanged and passing
   - Files: `F/Workshop/OptionTray.swift`, `F/Builder/PartCarousel.swift`
