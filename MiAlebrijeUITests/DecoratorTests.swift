@@ -16,7 +16,14 @@ final class DecoratorTests: XCTestCase {
 
         step("Screen 5 opens with Pintar active and every tool on screen") {
             XCTAssertEqual(title.label, "¡A decorar!")
-            XCTAssertTrue(canvas(in: app).exists)
+            let canvas = canvas(in: app)
+            XCTAssertTrue(canvas.exists)
+            XCTAssertTrue(canvas.label.hasPrefix("Alebrije: "), canvas.label)
+            XCTAssertEqual(canvas.value as? String, "Sin decorar")
+            XCTAssertEqual(
+                app.images.matching(NSPredicate(format: "label BEGINSWITH %@", "Alebrije: ")).count, 1,
+                "VoiceOver reads the creature once")
+            XCTAssertEqual(canvas.frame.width, canvas.frame.height, accuracy: 1, "The canvas is the square artboard")
             for tool in ["paint", "patterns", "shine", "stickers"] {
                 XCTAssertTrue(app.buttons["decorator.tool.\(tool)"].isHittable, "\(tool) fits on screen")
             }
@@ -313,10 +320,10 @@ final class DecoratorTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["decorator.title"].waitForExistence(timeout: 15))
     }
 
-    /// The Screen 5 canvas, found by its VoiceOver label ("Alebrije: cabeza …").
+    /// The Screen 5 canvas: the overlay that takes taps, exactly the artboard, read as "Alebrije: cabeza …".
     @MainActor
     private func canvas(in app: XCUIApplication) -> XCUIElement {
-        app.images.matching(NSPredicate(format: "label BEGINSWITH %@", "Alebrije: ")).firstMatch
+        app.images["decorator.canvas"].firstMatch
     }
 
     @MainActor

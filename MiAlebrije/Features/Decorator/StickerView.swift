@@ -4,7 +4,8 @@ import SwiftUI
 /// One placed sticker on Screen 5's canvas, which the child drags, pinches (0.5× to 2×) and turns with two
 /// fingers, all at once (PDF §5 Screen 5 "Stickers", SPEC-decorator §2.5).
 ///
-/// While the fingers move, the sticker follows them here, in the view, and reports its center so the canvas
+/// The fingers are read by ``StickerGestures`` (UIKit recognizers, which always say when they stop). While the
+/// fingers move, the sticker follows them here, in the view, and reports its center so the canvas
 /// can show and open the trash. Nothing touches the draft until the fingers lift; then `onEnd` gets the final
 /// placement, and the canvas turns it into one `updateSticker` (one undo step) or a removal. If the canvas does
 /// nothing (the sticker ended off the creature), the sticker snaps back where it was.
@@ -35,9 +36,6 @@ struct StickerView: View {
     @State private var magnification: CGFloat = 1
     @State private var angle = Angle.zero
     @State private var isMoving = false
-    /// True while the fingers are down. SwiftUI resets it both when the gesture ends and when it's cancelled,
-    /// unlike `onEnded`, which a combined pinch and turn doesn't always call; the change is saved when it resets.
-    @GestureState private var isTouching = false
 
     var body: some View {
         let shown = livePlacement
@@ -54,11 +52,11 @@ struct StickerView: View {
         .rotationEffect(.radians(shown.rotation))
         .frame(width: touch, height: touch)
         .contentShape(Rectangle())
-        .scaleEffect(isMoving ? Metrics.selectedCategoryScale : 1)
-        .gesture(gesture)
-        .onChange(of: isTouching) { _, touching in
-            if !touching { finish() }
+        .overlay {
+            StickerGestures(onChange: move, onEnd: finish)
+                .accessibilityHidden(true)
         }
+        .scaleEffect(isMoving ? Metrics.selectedCategoryScale : 1)
         .position(shown.center.cgPoint(side: side))
         .accessibilityElement()
         .accessibilityLabel(Text(verbatim: label))
@@ -79,19 +77,14 @@ struct StickerView: View {
             magnification: magnification, angle: angle.radians)
     }
 
-    /// Drag, pinch and turn together. A part that stops early keeps its last value, so the sticker doesn't jump
-    /// when one finger lifts before the other.
-    private var gesture: some Gesture {
-        SimultaneousGesture(DragGesture(minimumDistance: 1), SimultaneousGesture(MagnifyGesture(), RotateGesture()))
-            .updating($isTouching) { _, touching, _ in touching = true }
-            .onChanged { value in
-                if let drag = value.first { translation = drag.translation }
-                if let pinch = value.second?.first { magnification = pinch.magnification }
-                if let turn = value.second?.second { angle = turn.rotation }
-                isMoving = true
-                onMove(livePlacement.center.cgPoint(side: side))
-            }
-            .onEnded { _ in finish() }
+    /// The fingers moved, pinched or turned the sticker (see ``StickerGestures``): it follows them.
+    /// - Parameter change: The change since the fingers went down.
+    private func move(_ change: StickerGestures.Change) {
+        translation = change.translation
+        magnification = change.magnification
+        angle = .radians(change.rotation)
+        isMoving = true
+        onMove(livePlacement.center.cgPoint(side: side))
     }
 
     /// The fingers lifted (or the system took the touch away): hands the final placement to the canvas once, and

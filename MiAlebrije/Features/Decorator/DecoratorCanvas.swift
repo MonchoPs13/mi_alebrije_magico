@@ -19,8 +19,8 @@ import SwiftUI
 /// the ``StickerTrash`` shows at the bottom-left corner; dropping the sticker there removes it.
 ///
 /// VoiceOver reads the creature ("Alebrije: cabeza Jaguar, …") and, as its value, a summary of the decoration
-/// ("3 partes decoradas, 2 flores"). UI tests find it by that label and tap fractions of its frame, which is
-/// exactly the artboard.
+/// ("3 partes decoradas, 2 flores"). UI tests find it as `decorator.canvas` and tap fractions of its frame, which
+/// is exactly the artboard.
 struct DecoratorCanvas: View {
     /// The draft being decorated.
     let draft: AlebrijeDraft
@@ -58,13 +58,12 @@ struct DecoratorCanvas: View {
     var body: some View {
         let config = draft.config
         let alebrije = catalog.resolve(config)
-        // No identifier on the drawing: see `AlebrijeView`. Taps go to a plain overlay exactly the size of the
-        // artboard, so a tap's location is a fraction of it.
-        // The drawing is hidden from VoiceOver and UI tests: its own element's frame spans the parts' moved squares.
-        // The canvas's element is instead the plain overlay that takes taps, exactly the size of the artboard (like
-        // the rendering lab's touch area), so UI tests can tap fractions of its frame.
-        AlebrijeView(config: config, pose: Self.pose, showsStickers: false)
-            .accessibilityHidden(true)
+        // No identifier on the drawing: see `AlebrijeView`. The drawing has no element of its own; the canvas's
+        // only element is the plain overlay that takes taps, exactly the size of the artboard (like the rendering
+        // lab's touch area), so a tap's location is a fraction of it and UI tests can tap fractions of its frame.
+        // Hiding the drawing's element with `.accessibilityHidden` instead left it showing with the parts' moved
+        // squares as its frame, and it took this overlay's value.
+        AlebrijeView(config: config, pose: Self.pose, showsStickers: false, isAccessibilityElement: false)
             .overlay {
                 Color.clear
                     .contentShape(Rectangle())
@@ -78,6 +77,7 @@ struct DecoratorCanvas: View {
                     .accessibilityLabel(Text(AlebrijeView.accessibilityLabel(for: alebrije)))
                     .accessibilityValue(Text(Self.summary(of: config)))
                     .accessibilityAddTraits(.isImage)
+                    .accessibilityIdentifier("decorator.canvas")
                     .accessibilityActions {
                         ForEach(DecoratorAccessibility.regionActions(for: model.tool, on: alebrije)) { action in
                             Button(action.name) { decorate(action.region, splashAt: nil) }

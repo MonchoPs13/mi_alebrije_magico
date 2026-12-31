@@ -14,7 +14,8 @@ import SwiftUI
 /// in its draw order by ``PartView``; the whole creature is then flattened with `.drawingGroup()` (PDF §8).
 ///
 /// VoiceOver reads it as one image named by its parts, "Alebrije: cabeza Jaguar, cuerpo Felino…". A screen can
-/// replace that label, for example with the alebrije's name.
+/// replace that label, for example with the alebrije's name, or turn the element off with
+/// `isAccessibilityElement: false` and put its own on a view laid over the drawing (Screen 5's canvas does).
 struct AlebrijeView: View {
     /// The design to draw.
     let config: AlebrijeConfig
@@ -26,6 +27,9 @@ struct AlebrijeView: View {
     var breathing = false
     /// Whether stickers are drawn.
     var showsStickers = true
+    /// Whether VoiceOver and UI tests see the drawing as one labeled image. Off when the screen lays its own
+    /// element over it, so there is only one.
+    var isAccessibilityElement = true
 
     @Environment(\.catalog) private var catalog
 
@@ -52,10 +56,12 @@ struct AlebrijeView: View {
         // VoiceOver and UI tests see a plain labeled square laid over the drawing instead of the parts.
         .accessibilityHidden(true)
         .overlay {
-            Color.clear
-                .accessibilityElement()
-                .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
-                .accessibilityAddTraits(.isImage)
+            if isAccessibilityElement {
+                Color.clear
+                    .accessibilityElement()
+                    .accessibilityLabel(Text(Self.accessibilityLabel(for: alebrije)))
+                    .accessibilityAddTraits(.isImage)
+            }
         }
     }
 
