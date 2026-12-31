@@ -82,7 +82,7 @@ AlebrijeView(config: draft.config, pose: .sitting, breathing: true)
     .frame(width: 300, height: 300)
 ```
 
-`AlebrijeView` resolves the config with the catalog (unknown IDs fall back to defaults, PDF §7), builds the `CreatureLayout`, and stacks one `PartView` per part in the draw order, each moved by its transform. The stack is flattened with `.drawingGroup()` (PDF §8). The view is square, transparent around the creature, and reads to VoiceOver as one image, "Alebrije: cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón" (or "…sin alas…"); a screen can replace that label with the alebrije's name, or pass `isAccessibilityElement: false` and put its own element on an overlay (Screen 5's canvas does, so there's one element, exactly the artboard).
+`AlebrijeView` resolves the config with the catalog (unknown IDs fall back to defaults, PDF §7), builds the `CreatureLayout`, and stacks one `PartView` per part in the draw order, each moved by its transform. The stack is flattened with `.drawingGroup()` (PDF §8). The view is square, transparent around the creature, and reads to VoiceOver as one image, "Alebrije: cabeza Jaguar, cuerpo Felino, alas Monarca, cola Dragón" (or "…sin alas…"); a screen can replace that label with the alebrije's name, or pass `isAccessibilityElement: false` and put its own element on a clear view beside it in a square `ZStack` (Screen 5's canvas does, so there's one element, exactly the artboard; a view laid over `AlebrijeView` with `.overlay` got a frame spanning the parts' moved squares there).
 
 Options: `animated` (shine moves), `breathing` (the idle pulse of PDF §5 Screens 1 and 4, still under Reduce Motion) and `showsStickers`.
 
